@@ -419,7 +419,7 @@
   <script>
     (function () {
       try {
-        if (window.self !== window.top) {
+        if (window.self !== window.top || /[?&]embed=1(?:&|$)/.test(window.location.search)) {
           document.documentElement.classList.add("in-iframe");
           document.body.classList.add("in-iframe");
         }
