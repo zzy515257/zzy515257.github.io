@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>概率投影头与变分分布映射</title>
+  <style>
+    :root {
+      --bg-page: #121212;
+      --bg-card: #1b1b1e;
+      --bg-sub: #141417;
+      --bg-node: #202127;
+      --border: #2a2a30;
+      --border-soft: #34353f;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --blue: #7cc4ff;
+      --blue-bg: rgba(124, 196, 255, 0.14);
+      --purple: #c4a5ff;
+      --purple-bg: rgba(196, 165, 255, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      background: var(--bg-page);
+    }
+
+    html.in-iframe,
+    body.in-iframe {
+      background: transparent;
+    }
+
+    body {
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+
+    body.in-iframe {
+      padding: 0;
+    }
+
+    .widget {
+      width: 100%;
+      max-width: 860px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .diagram-card {
+      position: relative;
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 14px;
+      overflow: hidden;
+    }
+
+    .conn-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .conn-path {
+      fill: none;
+      stroke-width: 1.5;
+      stroke-dasharray: 4 4;
+      animation: flowDash 1.4s linear infinite;
+      transition: opacity 0.22s ease, stroke-width 0.22s ease;
+    }
+
+    .conn-path.dimmed {
+      opacity: 0.24;
+      animation-duration: 2.8s;
+    }
+
+    .conn-path.active {
+      opacity: 0.92;
+      stroke-width: 1.9;
+    }
+
+    @keyframes flowDash {
+      to { stroke-dashoffset: -16; }
+    }
+
+    .diagram-grid {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 92px minmax(200px, 1.15fr) 56px 72px minmax(195px, 1fr);
+      align-items: center;
+      gap: 10px;
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .col-badges-spacer {
+      height: 100%;
+    }
+
+    .op-badge {
+      position: absolute;
+      z-index: 3;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      background: #1f2028;
+      border: 1px solid #3c3e4c;
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 10.5px;
+      color: #d1d5db;
+      text-align: center;
+      line-height: 1.25;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+
+    .node-card {
+      background: #1a1b20;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 10px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .node-head {
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    .node-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .node-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .in-pill {
+      background: #23242c;
+      border: 1px solid #323440;
+      border-radius: 9px;
+      padding: 5px 6px;
+      text-align: center;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .in-pill.highlight {
+      border-color: rgba(124, 196, 255, 0.55);
+      background: #252936;
+    }
+
+    .in-label {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      line-height: 1.15;
+    }
+
+    .in-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .matrix-row {
+      background: #22232b;
+      border: 1px solid #2e303a;
+      border-radius: 9px;
+      padding: 7px 9px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .matrix-row:hover {
+      border-color: #4b5563;
+      color: var(--text-main);
+    }
+
+    .matrix-row.active-mu {
+      background: #232a38;
+      border-color: var(--blue);
+      color: var(--text-main);
+      box-shadow: 0 0 0 1px rgba(124, 196, 255, 0.22);
+    }
+
+    .matrix-row.active-v {
+      background: #282438;
+      border-color: var(--purple);
+      color: var(--text-main);
+      box-shadow: 0 0 0 1px rgba(196, 165, 255, 0.22);
+    }
+
+    .vec-pill {
+      background: #22232b;
+      border: 1px solid #2e303a;
+      border-radius: 9px;
+      padding: 7px 6px;
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .vec-pill:hover {
+      border-color: #4b5563;
+      color: var(--text-main);
+    }
+
+    .vec-pill.active-mu {
+      background: #232a38;
+      border-color: var(--blue);
+      color: var(--text-main);
+      box-shadow: 0 0 0 1px rgba(124, 196, 255, 0.22);
+    }
+
+    .vec-pill.active-v {
+      background: #282438;
+      border-color: var(--purple);
+      color: var(--text-main);
+      box-shadow: 0 0 0 1px rgba(196, 165, 255, 0.22);
+    }
+
+    .op-badge.bias {
+      border-color: rgba(124, 196, 255, 0.4);
+      color: #bfdbfe;
+    }
+
+    .op-badge.act {
+      border-color: rgba(196, 165, 255, 0.45);
+      color: #ddd6fe;
+    }
+
+    .dist-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dist-card {
+      background: #16171c;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 8px 10px 6px;
+      cursor: pointer;
+      transition: border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
+    }
+
+    .dist-card:hover {
+      border-color: #4b5563;
+    }
+
+    .dist-card.active {
+      background: #191d26;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 1px rgba(124, 196, 255, 0.22);
+    }
+
+    .dist-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 4px;
+      font-size: 11.5px;
+    }
+
+    .dist-name {
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .dist-params {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .dist-card.active .dist-params {
+      color: #dbeafe;
+    }
+
+    .dist-canvas {
+      display: block;
+      width: 100%;
+      height: 68px;
+    }
+
+    /* Formula trace card */
+    .trace-card {
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .trace-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .trace-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .trace-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .trace-line {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #e5e7eb;
+      word-break: break-word;
+    }
+
+    .trace-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin-top: 6px;
+      flex-shrink: 0;
+    }
+
+    .trace-dot.mu { background: var(--blue); }
+    .trace-dot.sig { background: var(--purple); }
+
+    .hl-mu { color: var(--blue); font-weight: 600; }
+    .hl-sig { color: var(--purple); font-weight: 600; }
+
+    /* Controls card */
+    .controls-card {
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .controls-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dim-tabs {
+      display: inline-flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .dim-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .dim-btn:hover { color: var(--text-main); }
+
+    .dim-btn.active {
+      background: #232a3d;
+      color: var(--text-main);
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.25);
+    }
+
+    .reset-btn {
+      background: #202127;
+      color: var(--text-main);
+      border: 1px solid #383a46;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .reset-btn:hover {
+      background: #2a2c36;
+      border-color: #525566;
+    }
+
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px 20px;
+    }
+
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      color: #d1d5db;
+    }
+
+    .slider-badge {
+      background: #23242c;
+      border: 1px solid #323440;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+      min-width: 44px;
+      text-align: center;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      background: #32343e;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid #121212;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    /* Responsive adjustments for smaller containers / mobile */
+    @media (max-width: 720px) {
+      .widget { padding: 14px; }
+      .diagram-card { padding: 12px 10px; }
+      .diagram-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+      .conn-svg { display: none; }
+      #inputBox {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+      }
+      #inputBox .node-head {
+        grid-column: 1 / -1;
+      }
+      .col-badges-spacer,
+      .op-badge {
+        display: none !important;
+      }
+      .sliders-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="widget" id="widgetRoot">
+    <!-- Top Interactive Neural Projection + Distribution Diagram -->
+    <div class="diagram-card" id="diagramArea">
+      <svg class="conn-svg" id="connSvg" aria-hidden="true"></svg>
+      <div class="op-badge bias" id="biasBadge">+b<sub>μ</sub></div>
+      <div class="op-badge act" id="actBadge">exp(0.5v)<br/>激活</div>
+
+      <div class="diagram-grid" id="diagramGrid">
+        <!-- Col 1: Input features -->
+        <div class="node-card" id="inputBox">
+          <div class="node-head">
+            <div class="node-title">输入特征</div>
+            <div class="node-sub">h'<sub>k</sub> (4维)</div>
+          </div>
+          <div class="in-pill" id="inPill0"><div class="in-label">h'₁</div><div class="in-val" id="inVal0">1.0</div></div>
+          <div class="in-pill" id="inPill1"><div class="in-label">h'₂</div><div class="in-val" id="inVal1">2.0</div></div>
+          <div class="in-pill" id="inPill2"><div class="in-label">h'₃</div><div class="in-val" id="inVal2">-1.0</div></div>
+          <div class="in-pill" id="inPill3"><div class="in-label">h'₄</div><div class="in-val" id="inVal3">0.5</div></div>
+        </div>
+
+        <!-- Col 2: Linear heads -->
+        <div class="col-stack">
+          <div class="node-card" id="fcMuBox">
+            <div class="node-head">
+              <div class="node-title">均值线性头 fc_mu</div>
+              <div class="node-sub">W<sub>μ</sub> (3×4)</div>
+            </div>
+            <div class="matrix-row" data-dim="0" data-head="mu" id="wMuRow0"><span>0.5</span><span>0.5</span><span>0.0</span><span>0.0</span></div>
+            <div class="matrix-row" data-dim="1" data-head="mu" id="wMuRow1"><span>0.0</span><span>-0.5</span><span>0.2</span><span>0.0</span></div>
+            <div class="matrix-row" data-dim="2" data-head="mu" id="wMuRow2"><span>1.0</span><span>0.5</span><span>0.0</span><span>0.0</span></div>
+          </div>
+
+          <div class="node-card" id="fcLogvarBox">
+            <div class="node-head">
+              <div class="node-title">对数方差头 fc_logvar</div>
+              <div class="node-sub">W<sub>v</sub> (3×4)</div>
+            </div>
+            <div class="matrix-row" data-dim="0" data-head="v" id="wVRow0"><span>-1.0</span><span>-1.0</span><span>0.2</span><span>0.0</span></div>
+            <div class="matrix-row" data-dim="1" data-head="v" id="wVRow1"><span>0.0</span><span>-0.5</span><span>0.4</span><span>0.0</span></div>
+            <div class="matrix-row" data-dim="2" data-head="v" id="wVRow2"><span>-2.0</span><span>-1.0</span><span>0.6</span><span>0.0</span></div>
+          </div>
+        </div>
+
+        <!-- Col 3: Spacer for floating operator badges -->
+        <div class="col-badges-spacer" aria-hidden="true"></div>
+
+        <!-- Col 4: Latent parameters mu_k and sigma_k -->
+        <div class="col-stack">
+          <div class="node-card" id="muBox">
+            <div class="node-head">
+              <div class="node-title">μ_k</div>
+              <div class="node-sub">3维均值</div>
+            </div>
+            <div class="vec-pill" data-dim="0" id="muPill0">1.50</div>
+            <div class="vec-pill" data-dim="1" id="muPill1">-0.80</div>
+            <div class="vec-pill" data-dim="2" id="muPill2">2.00</div>
+          </div>
+
+          <div class="node-card" id="sigmaBox">
+            <div class="node-head">
+              <div class="node-title">σ_k</div>
+              <div class="node-sub">标准差</div>
+            </div>
+            <div class="vec-pill" data-dim="0" id="sigPill0">0.20</div>
+            <div class="vec-pill" data-dim="1" id="sigPill1">0.50</div>
+            <div class="vec-pill" data-dim="2" id="sigPill2">0.10</div>
+          </div>
+        </div>
+
+        <!-- Col 5: Three Gaussian distribution plots -->
+        <div class="dist-col">
+          <div class="dist-card" data-dim="0" id="distCard0">
+            <div class="dist-head">
+              <span class="dist-name">维度 1 分布</span>
+              <span class="dist-params" id="distParam0">μ=1.50 σ=0.20</span>
+            </div>
+            <canvas class="dist-canvas" id="distCanvas0"></canvas>
+          </div>
+
+          <div class="dist-card" data-dim="1" id="distCard1">
+            <div class="dist-head">
+              <span class="dist-name">维度 2 分布</span>
+              <span class="dist-params" id="distParam1">μ=-0.80 σ=0.50</span>
+            </div>
+            <canvas class="dist-canvas" id="distCanvas1"></canvas>
+          </div>
+
+          <div class="dist-card" data-dim="2" id="distCard2">
+            <div class="dist-head">
+              <span class="dist-name">维度 3 分布</span>
+              <span class="dist-params" id="distParam2">μ=2.00 σ=0.10</span>
+            </div>
+            <canvas class="dist-canvas" id="distCanvas2"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Middle Formula Trace Card -->
+    <div class="trace-card">
+      <div class="trace-head">
+        <span class="trace-title" id="traceTitle">当前追踪：第 1 维线性投影展开式</span>
+        <span class="trace-hint">点击矩阵行或切换维度按钮查看逐项乘加</span>
+      </div>
+      <div class="trace-line">
+        <span class="trace-dot mu"></span>
+        <span id="traceMuExpr"></span>
+      </div>
+      <div class="trace-line">
+        <span class="trace-dot sig"></span>
+        <span id="traceSigExpr"></span>
+      </div>
+    </div>
+
+    <!-- Bottom Interactive Controls -->
+    <div class="controls-card">
+      <div class="controls-top">
+        <div class="dim-tabs">
+          <button class="dim-btn active" data-dim="0" id="dimBtn0">维度 1</button>
+          <button class="dim-btn" data-dim="1" id="dimBtn1">维度 2</button>
+          <button class="dim-btn" data-dim="2" id="dimBtn2">维度 3</button>
+        </div>
+        <button class="reset-btn" id="resetBtn">恢复示例初始值</button>
+      </div>
+
+      <div class="sliders-grid">
+        <div class="slider-item">
+          <div class="slider-head">
+            <span>输入特征 h'₁</span>
+            <span class="slider-badge" id="sliderBadge0">1.0</span>
+          </div>
+          <input type="range" id="slider0" min="-2.0" max="2.5" step="0.1" value="1.0" />
+        </div>
+
+        <div class="slider-item">
+          <div class="slider-head">
+            <span>输入特征 h'₂</span>
+            <span class="slider-badge" id="sliderBadge1">2.0</span>
+          </div>
+          <input type="range" id="slider1" min="-2.0" max="2.5" step="0.1" value="2.0" />
+        </div>
+
+        <div class="slider-item">
+          <div class="slider-head">
+            <span>输入特征 h'₃</span>
+            <span class="slider-badge" id="sliderBadge2">-1.0</span>
+          </div>
+          <input type="range" id="slider2" min="-2.0" max="2.5" step="0.1" value="-1.0" />
+        </div>
+
+        <div class="slider-item">
+          <div class="slider-head">
+            <span>输入特征 h'₄</span>
+            <span class="slider-badge" id="sliderBadge3">0.5</span>
+          </div>
+          <input type="range" id="slider3" min="-2.0" max="2.5" step="0.1" value="0.5" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      try {
+        if (window.self !== window.top) {
+          document.documentElement.classList.add("in-iframe");
+          document.body.classList.add("in-iframe");
+        }
+      } catch (e) {
+        document.documentElement.classList.add("in-iframe");
+        document.body.classList.add("in-iframe");
+      }
+    })();
+
+    const INIT_H = [1.0, 2.0, -1.0, 0.5];
+    const W_MU = [
+      [0.5, 0.5, 0.0, 0.0],
+      [0.0, -0.5, 0.2, 0.0],
+      [1.0, 0.5, 0.0, 0.0]
+    ];
+    const B_MU = [0.0, 0.4, 0.0];
+    const W_V = [
+      [-1.0, -1.0, 0.2, 0.0],
+      [0.0, -0.5, 0.4, 0.0],
+      [-2.0, -1.0, 0.6, 0.0]
+    ];
+    const SUB = ["₁", "₂", "₃"];
+
+    let state = {
+      h: [...INIT_H],
+      activeDim: 0,
+      animRaf: null
+    };
+
+    const widgetRoot = document.getElementById("widgetRoot");
+    const diagramArea = document.getElementById("diagramArea");
+    const connSvg = document.getElementById("connSvg");
+
+    const sliders = [0, 1, 2, 3].map((i) => document.getElementById("slider" + i));
+    const sliderBadges = [0, 1, 2, 3].map((i) => document.getElementById("sliderBadge" + i));
+    const inVals = [0, 1, 2, 3].map((i) => document.getElementById("inVal" + i));
+    const inPills = [0, 1, 2, 3].map((i) => document.getElementById("inPill" + i));
+
+    const wMuRows = [0, 1, 2].map((i) => document.getElementById("wMuRow" + i));
+    const wVRows = [0, 1, 2].map((i) => document.getElementById("wVRow" + i));
+    const muPills = [0, 1, 2].map((i) => document.getElementById("muPill" + i));
+    const sigPills = [0, 1, 2].map((i) => document.getElementById("sigPill" + i));
+    const distCards = [0, 1, 2].map((i) => document.getElementById("distCard" + i));
+    const distParams = [0, 1, 2].map((i) => document.getElementById("distParam" + i));
+    const distCanvases = [0, 1, 2].map((i) => document.getElementById("distCanvas" + i));
+    const dimBtns = [0, 1, 2].map((i) => document.getElementById("dimBtn" + i));
+
+    const traceTitle = document.getElementById("traceTitle");
+    const traceMuExpr = document.getElementById("traceMuExpr");
+    const traceSigExpr = document.getElementById("traceSigExpr");
+    const resetBtn = document.getElementById("resetBtn");
+
+    function computeLatent(hVec) {
+      const mus = [];
+      const vs = [];
+      const sigmas = [];
+      for (let d = 0; d < 3; d++) {
+        let mu = B_MU[d];
+        let v = 0;
+        for (let j = 0; j < 4; j++) {
+          mu += W_MU[d][j] * hVec[j];
+          v += W_V[d][j] * hVec[j];
+        }
+        mus.push(mu);
+        vs.push(v);
+        sigmas.push(Math.exp(0.5 * v));
+      }
+      return { mus, vs, sigmas };
+    }
+
+    function fmt1(n) {
+      const v = Math.abs(n) < 1e-9 ? 0 : n;
+      return v.toFixed(1);
+    }
+
+    function fmt2(n) {
+      const v = Math.abs(n) < 1e-9 ? 0 : n;
+      return v.toFixed(2);
+    }
+
+    function drawGaussian(canvas, mu, sigma, isActive, globalYMax) {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const w = rect.width;
+      const h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const xMin = -3.5;
+      const xMax = 4.5;
+      const padL = 8;
+      const padR = 8;
+      const padT = 8;
+      const baseY = h - 18;
+      const plotW = w - padL - padR;
+      const plotH = baseY - padT;
+
+      const toPxX = (x) => padL + ((x - xMin) / (xMax - xMin)) * plotW;
+
+      const safeSigma = Math.max(0.03, sigma);
+      const pdf = (x) => {
+        const z = (x - mu) / safeSigma;
+        return Math.exp(-0.5 * z * z) / (safeSigma * Math.sqrt(2 * Math.PI));
+      };
+
+      const peak = pdf(mu);
+      const yMax = Math.max(globalYMax, peak * 1.12);
+      const toPxY = (y) => baseY - (y / yMax) * plotH;
+
+      // Baseline axis
+      ctx.save();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, baseY);
+      ctx.lineTo(w - padR, baseY);
+      ctx.stroke();
+
+      // Axis labels (-3.5, 0, +4.5)
+      ctx.fillStyle = "#9ca3af";
+      ctx.font = "10px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.textBaseline = "top";
+      ctx.textAlign = "left";
+      ctx.fillText("-3.5", padL, baseY + 4);
+      ctx.textAlign = "center";
+      ctx.fillText("0", toPxX(0), baseY + 4);
+      ctx.textAlign = "right";
+      ctx.fillText("+4.5", w - padR, baseY + 4);
+      ctx.restore();
+
+      // Gaussian curve points
+      const steps = 140;
+      const pts = [];
+      for (let i = 0; i <= steps; i++) {
+        const x = xMin + (i / steps) * (xMax - xMin);
+        pts.push({ x: toPxX(x), y: toPxY(pdf(x)) });
+      }
+
+      // Area fill
+      ctx.save();
+      const grad = ctx.createLinearGradient(0, padT, 0, baseY);
+      if (isActive) {
+        grad.addColorStop(0, "rgba(124, 196, 255, 0.34)");
+        grad.addColorStop(1, "rgba(124, 196, 255, 0.03)");
+      } else {
+        grad.addColorStop(0, "rgba(156, 163, 175, 0.22)");
+        grad.addColorStop(1, "rgba(156, 163, 175, 0.02)");
+      }
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, baseY);
+      for (const p of pts) ctx.lineTo(p.x, p.y);
+      ctx.lineTo(pts[pts.length - 1].x, baseY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Curve stroke
+      ctx.strokeStyle = isActive ? "#7cc4ff" : "#9ca3af";
+      ctx.lineWidth = isActive ? 2 : 1.5;
+      ctx.beginPath();
+      pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+      ctx.stroke();
+
+      // Vertical dashed mean marker
+      const muClamped = Math.min(xMax, Math.max(xMin, mu));
+      const mx = toPxX(muClamped);
+      const my = toPxY(pdf(muClamped));
+      ctx.strokeStyle = isActive ? "rgba(219, 234, 254, 0.78)" : "rgba(209, 213, 219, 0.5)";
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(mx, padT);
+      ctx.lineTo(mx, baseY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Peak dot
+      if (mu >= xMin && mu <= xMax) {
+        ctx.fillStyle = isActive ? "#7cc4ff" : "#d1d5db";
+        ctx.beginPath();
+        ctx.arc(mx, my, isActive ? 2.8 : 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function relPoint(el, xFrac, yFrac) {
+      const base = diagramArea.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      return {
+        x: r.left - base.left + r.width * xFrac,
+        y: r.top - base.top + r.height * yFrac
+      };
+    }
+
+    function bezierH(p1, p2) {
+      const dx = (p2.x - p1.x) * 0.5;
+      return `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} C ${(p1.x + dx).toFixed(1)} ${p1.y.toFixed(1)}, ${(p2.x - dx).toFixed(1)} ${p2.y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+    }
+
+    let lastConnectorKey = "";
+
+    function updateConnectors(force) {
+      const svgRect = connSvg.getBoundingClientRect();
+      if (!svgRect.width || !svgRect.height || window.innerWidth <= 720) {
+        if (connSvg.innerHTML !== "") connSvg.innerHTML = "";
+        lastConnectorKey = "";
+        return;
+      }
+
+      const d = state.activeDim;
+      const key = `${Math.round(svgRect.width)}x${Math.round(svgRect.height)}:${d}`;
+      if (!force && key === lastConnectorKey) {
+        return;
+      }
+      lastConnectorKey = key;
+
+      const inputBox = document.getElementById("inputBox");
+      const fcMuBox = document.getElementById("fcMuBox");
+      const fcLogvarBox = document.getElementById("fcLogvarBox");
+      const muBox = document.getElementById("muBox");
+      const sigmaBox = document.getElementById("sigmaBox");
+      const biasBadge = document.getElementById("biasBadge");
+      const actBadge = document.getElementById("actBadge");
+
+      // Position operator badges directly on the center wires between fc_* and mu_k/sigma_k
+      const muWireLeft = relPoint(fcMuBox, 1, 0.56);
+      const muWireRight = relPoint(muBox, 0, 0.56);
+      biasBadge.style.left = ((muWireLeft.x + muWireRight.x) * 0.5).toFixed(1) + "px";
+      biasBadge.style.top = ((muWireLeft.y + muWireRight.y) * 0.5).toFixed(1) + "px";
+
+      const vWireLeft = relPoint(fcLogvarBox, 1, 0.56);
+      const vWireRight = relPoint(sigmaBox, 0, 0.56);
+      actBadge.style.left = ((vWireLeft.x + vWireRight.x) * 0.5).toFixed(1) + "px";
+      actBadge.style.top = ((vWireLeft.y + vWireRight.y) * 0.5).toFixed(1) + "px";
+
+      const inRightTop = relPoint(inputBox, 1, 0.36);
+      const inRightBot = relPoint(inputBox, 1, 0.64);
+      const fcMuLeft = relPoint(fcMuBox, 0, 0.5);
+      const fcVLeft = relPoint(fcLogvarBox, 0, 0.5);
+
+      const fcMuRow = relPoint(wMuRows[d], 1, 0.5);
+      const muPillLeft = relPoint(muPills[d], 0, 0.5);
+
+      const fcVRow = relPoint(wVRows[d], 1, 0.5);
+      const sigPillLeft = relPoint(sigPills[d], 0, 0.5);
+
+      let paths = [];
+      // Input -> linear heads
+      paths.push(`<path class="conn-path active" stroke="#7cc4ff" d="${bezierH(inRightTop, fcMuLeft)}" />`);
+      paths.push(`<path class="conn-path active" stroke="#c4a5ff" d="${bezierH(inRightBot, fcVLeft)}" />`);
+
+      // Linear heads -> mu_k & sigma_k (active dim bright, others subtle)
+      for (let i = 0; i < 3; i++) {
+        const isAct = i === d;
+        const p1 = relPoint(wMuRows[i], 1, 0.5);
+        const p2 = relPoint(muPills[i], 0, 0.5);
+        paths.push(`<path class="conn-path ${isAct ? "active" : "dimmed"}" stroke="#7cc4ff" d="${bezierH(p1, p2)}" />`);
+
+        const q1 = relPoint(wVRows[i], 1, 0.5);
+        const q2 = relPoint(sigPills[i], 0, 0.5);
+        paths.push(`<path class="conn-path ${isAct ? "active" : "dimmed"}" stroke="#c4a5ff" d="${bezierH(q1, q2)}" />`);
+      }
+
+      // mu_k & sigma_k -> distribution cards
+      for (let i = 0; i < 3; i++) {
+        const isAct = i === d;
+        const mOut = relPoint(muPills[i], 1, 0.5);
+        const sOut = relPoint(sigPills[i], 1, 0.5);
+        const cardInTop = relPoint(distCards[i], 0, 0.42);
+        const cardInBot = relPoint(distCards[i], 0, 0.62);
+
+        paths.push(`<path class="conn-path ${isAct ? "active" : "dimmed"}" stroke="#7cc4ff" d="${bezierH(mOut, cardInTop)}" />`);
+        paths.push(`<path class="conn-path ${isAct ? "active" : "dimmed"}" stroke="#c4a5ff" d="${bezierH(sOut, cardInBot)}" />`);
+      }
+
+      // Glowing signal dots on active routes
+      const pBias = bezierH(fcMuRow, muPillLeft);
+      const pAct = bezierH(fcVRow, sigPillLeft);
+      const pDistMu = bezierH(relPoint(muPills[d], 1, 0.5), relPoint(distCards[d], 0, 0.42));
+      const pDistSig = bezierH(relPoint(sigPills[d], 1, 0.5), relPoint(distCards[d], 0, 0.62));
+
+      paths.push(`<circle r="2.6" fill="#7cc4ff"><animateMotion dur="1.8s" repeatCount="indefinite" path="${pBias}" /></circle>`);
+      paths.push(`<circle r="2.6" fill="#c4a5ff"><animateMotion dur="1.8s" repeatCount="indefinite" path="${pAct}" /></circle>`);
+      paths.push(`<circle r="2.4" fill="#7cc4ff"><animateMotion dur="1.9s" repeatCount="indefinite" path="${pDistMu}" /></circle>`);
+      paths.push(`<circle r="2.4" fill="#c4a5ff"><animateMotion dur="1.9s" repeatCount="indefinite" path="${pDistSig}" /></circle>`);
+
+      connSvg.innerHTML = paths.join("");
+    }
+
+    function renderAll() {
+      const d = state.activeDim;
+      const { mus, vs, sigmas } = computeLatent(state.h);
+
+      // Update inputs & sliders
+      for (let j = 0; j < 4; j++) {
+        const s = fmt1(state.h[j]);
+        inVals[j].textContent = s;
+        sliderBadges[j].textContent = s;
+        sliders[j].value = state.h[j];
+        // Highlight input feature pills whose weight in active dim is non-zero
+        const nonzero = W_MU[d][j] !== 0 || W_V[d][j] !== 0;
+        inPills[j].classList.toggle("highlight", nonzero);
+      }
+
+      // Update matrix rows, latent pills, dim tabs, distribution cards
+      for (let i = 0; i < 3; i++) {
+        const isAct = i === d;
+        wMuRows[i].classList.toggle("active-mu", isAct);
+        wVRows[i].classList.toggle("active-v", isAct);
+        muPills[i].classList.toggle("active-mu", isAct);
+        sigPills[i].classList.toggle("active-v", isAct);
+        distCards[i].classList.toggle("active", isAct);
+        dimBtns[i].classList.toggle("active", isAct);
+
+        muPills[i].textContent = fmt2(mus[i]);
+        sigPills[i].textContent = fmt2(sigmas[i]);
+        distParams[i].textContent = `μ=${fmt2(mus[i])} σ=${fmt2(sigmas[i])}`;
+      }
+
+      // Shared vertical scale across the 3 distributions (4.4 matches initial 0.10..0.50 proportions)
+      const maxPeak = Math.max(
+        4.4,
+        ...sigmas.map((s) => 1 / (Math.max(0.03, s) * Math.sqrt(2 * Math.PI)) * 1.12)
+      );
+      for (let i = 0; i < 3; i++) {
+        drawGaussian(distCanvases[i], mus[i], sigmas[i], i === d, maxPeak);
+      }
+
+      // Update middle trace formulas
+      const sub = SUB[d];
+      traceTitle.textContent = `当前追踪：第 ${d + 1} 维线性投影展开式`;
+
+      const muTerms = W_MU[d]
+        .map((w, j) => `(${fmt1(w)}×${fmt1(state.h[j])})`)
+        .join(" + ");
+      traceMuExpr.innerHTML =
+        `μ${sub} = ${muTerms} + ${fmt1(B_MU[d])} = <span class="hl-mu">${fmt2(mus[d])}</span>`;
+
+      const vTerms = W_V[d]
+        .map((w, j) => `(${fmt1(w)}×${fmt1(state.h[j])})`)
+        .join(" + ");
+      traceSigExpr.innerHTML =
+        `v${sub} = ${vTerms} = ${fmt2(vs[d])} → σ${sub} = exp(0.5 × ${fmt2(vs[d])}) = <span class="hl-sig">${fmt2(sigmas[d])}</span>`;
+
+      updateConnectors();
+    }
+
+    function setActiveDim(dim) {
+      if (state.activeDim === dim) return;
+      state.activeDim = dim;
+      renderAll();
+    }
+
+    function animateReset() {
+      if (state.animRaf) cancelAnimationFrame(state.animRaf);
+      const from = [...state.h];
+      const to = [...INIT_H];
+      const start = performance.now();
+      const dur = 320;
+
+      function step(now) {
+        const p = Math.min(1, (now - start) / dur);
+        const ease = 1 - Math.pow(1 - p, 3);
+        state.h = from.map((v, idx) => v + (to[idx] - v) * ease);
+        renderAll();
+        if (p < 1) {
+          state.animRaf = requestAnimationFrame(step);
+        } else {
+          state.h = [...INIT_H];
+          state.animRaf = null;
+          renderAll();
+        }
+      }
+      state.animRaf = requestAnimationFrame(step);
+    }
+
+    function notifyParentHeight() {
+      if (window.self === window.top) return;
+      try {
+        const rect = widgetRoot.getBoundingClientRect();
+        const height = Math.ceil(rect.height);
+        if (height > 0) {
+          window.parent.postMessage({
+            type: "blog-widget-resize",
+            widget: "vae-proj-demo",
+            height: height
+          }, "*");
+        }
+      } catch (e) {}
+    }
+
+    // Bind click selection across matrix rows, latent pills, dist cards, and dim buttons
+    document.querySelectorAll("[data-dim]").forEach((el) => {
+      el.addEventListener("click", () => {
+        const dim = Number(el.getAttribute("data-dim"));
+        if (!Number.isNaN(dim)) setActiveDim(dim);
+      });
+    });
+
+    sliders.forEach((slider, idx) => {
+      slider.addEventListener("input", (e) => {
+        if (state.animRaf) {
+          cancelAnimationFrame(state.animRaf);
+          state.animRaf = null;
+        }
+        state.h[idx] = Number(e.target.value);
+        renderAll();
+      });
+    });
+
+    resetBtn.addEventListener("click", animateReset);
+
+    window.addEventListener("message", (e) => {
+      if (e.data && e.data.type === "blog-widget-ping") {
+        notifyParentHeight();
+      }
+    });
+
+    if (typeof ResizeObserver !== "undefined") {
+      new ResizeObserver(() => {
+        renderAll();
+        notifyParentHeight();
+      }).observe(widgetRoot);
+    }
+
+    window.addEventListener("resize", () => {
+      renderAll();
+      notifyParentHeight();
+    });
+
+    renderAll();
+    notifyParentHeight();
+  </script>
+</body>
+</html>
