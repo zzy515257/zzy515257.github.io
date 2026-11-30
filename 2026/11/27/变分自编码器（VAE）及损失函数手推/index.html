@@ -94,7 +94,7 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="http://example.com/images/redefine-og.webp">
 <meta property="article:published_time" content="2026-11-27T14:40:56.000Z">
-<meta property="article:modified_time" content="2026-11-27T14:40:56.994Z">
+<meta property="article:modified_time" content="2026-11-30T02:29:28.000Z">
 <meta property="article:author" content="Zoe Raina">
 <meta property="article:tag" content="Model Learn">
 <meta name="twitter:card" content="summary">
@@ -1319,8 +1319,8 @@
     
         <span class="article-date article-meta-item">
             <i class="fa-regular fa-wrench"></i>&nbsp;
-            <span class="desktop">2026-11-27 22:40:56</span>
-            <span class="mobile">2026-11-27 22:40:56</span>
+            <span class="desktop">2026-11-30 10:29:28</span>
+            <span class="mobile">2026-11-30 10:29:28</span>
             <span class="hover-info">Updated</span>
         </span>
     
@@ -1627,8 +1627,10 @@ q_\phi(z|x) = \mathcal{N}(z; \mu_\phi(x), \sigma_\phi^2(x))</script><p>,Encoder�
                      data-src="C:\Users\zzy15\AppData\Roaming\Typora\typora-user-images\image-20261127194928555.png"
                       alt="image-20261127194928555" style="zoom:50%;" 
                 ></p>
+<iframe class="blog-widget" src="https://zzy515257.github.io/widgets/vae-proj-demo.html?embed=1" width="100%" height="725" style="width:100%;height:725px;border:none;border-radius:18px;overflow:hidden;display:flex;margin:1.5rem 0;"></iframe>
+
 <hr>
-<p>VAE还有个要求,就是让每个输入x映射到隐空间的分布都要酒量接近标准正态分布,者通过KL散度来约束,将KL散度加入Loss函数里,最终VAE的Loss由两部分构成</p>
+<p>VAE还有个要求,就是让每个输入x映射到隐空间的分布都要近量接近标准正态分布,者通过KL散度来约束,将KL散度加入Loss函数里,最终VAE的Loss由两部分构成</p>
 <script type="math/tex; mode=display">
 \mathcal{L}_{VAE} = \underbrace{\mathcal{L}_{recon}(X, \hat{X})}_{\text{重建损失} } + \underbrace{D_{KL}\Big(\mathcal{N}\big(\mu, \text{diag}(\sigma^2)\big) \,\Big\Vert{}\, \mathcal{N}(0, I)\Big)}_{\text{KL 散度正则项} }</script><p>重建Loss是为了让解码器尽可能根据隐变量z还原真实数据x,KL散度的Loss要求每个人脸图片生成的分布尽可能接近标准多元正态分布 .这两个Loss是相互排斥关系,重建损失loss希望在隐空间里把不同的特征区分开来,而KL散度loss希望所有特征的分布尽可能接近多元正态分布</p>
 <p><img  
@@ -1670,7 +1672,7 @@ q_\phi(z|x) = \mathcal{N}(z; \mu_\phi(x), \sigma_\phi^2(x))</script><p>,Encoder�
         
             <li>
                 <strong>Updated at
-                    :</strong> 2026-11-27 22:40:56
+                    :</strong> 2026-11-30 10:29:28
             </li>
         
         <li>
