@@ -94,7 +94,7 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="http://example.com/images/redefine-og.webp">
 <meta property="article:published_time" content="2026-12-02T07:21:55.000Z">
-<meta property="article:modified_time" content="2026-12-02T11:16:09.000Z">
+<meta property="article:modified_time" content="2026-12-02T11:37:32.000Z">
 <meta property="article:author" content="Zoe Raina">
 <meta property="article:tag" content="论文研读">
 <meta name="twitter:card" content="summary">
@@ -1363,8 +1363,8 @@
     
         <span class="article-date article-meta-item">
             <i class="fa-regular fa-wrench"></i>&nbsp;
-            <span class="desktop">2026-12-02 19:16:09</span>
-            <span class="mobile">2026-12-02 19:16:09</span>
+            <span class="desktop">2026-12-02 19:37:32</span>
+            <span class="mobile">2026-12-02 19:37:32</span>
             <span class="hover-info">Updated</span>
         </span>
     
@@ -2395,6 +2395,14 @@ R_{\text{total}} =
 <p><strong>组内标准差 $\sigma_R$</strong>：$\sqrt{\frac{(0.65-0.45)^2 + (0.55-0.45)^2 + (0.20-0.45)^2 + (0.40-0.45)^2}{4} } \approx \mathbf{0.17}$</p>
 </blockquote>
 <p>最终为了确保模型能在动态约束下稳定收敛,模型采用了群组策略序列优化方法(GSPO)</p>
+<script type="math/tex; mode=display">
+\mathcal{L}_{\text{GSPO}}(\theta) = -\frac{1}{G}\sum_{i=1}^{G} \min\Big(s_i(\theta)\hat{A}_i,\; \text{clip}\big(s_i(\theta), 1-\varepsilon, 1+\varepsilon\big)\hat{A}_i\Big)</script><p>其中</p>
+<script type="math/tex; mode=display">
+\hat{A}_i = \frac{R_{\text{total}, i} - \text{mean}(R_{\text{total}})}{\text{std}(R_{\text{total}})}</script><p>这一步在代码里会做 <code>.detach()</code>（断开计算图），所以 $\hat{A}_i$ 只是一个<strong>带正负号的死常数</strong>：</p>
+<ul>
+<li>$R_{\text{total}, i}$ 越高 $\implies \hat{A}_i &gt; 0$ 且数值越大（这份处方开得极好）；</li>
+<li>$R_{\text{total}, i}$ 越低 $\implies \hat{A}_i &lt; 0$ 且绝对值越大（这份处方越界或出幻觉了）。</li>
+</ul>
 <h1 id="5-准确率计算"><a href="#5-准确率计算" class="headerlink" title="5.准确率计算"></a>5.准确率计算</h1><h2 id="1-Jaccard-相似系数"><a href="#1-Jaccard-相似系数" class="headerlink" title="1.Jaccard 相似系数"></a>1.Jaccard 相似系数</h2><script type="math/tex; mode=display">
 \text{Jaccard} = \frac{1}{\vert{}U\vert{}} \sum_{i=1}^{\vert{}U\vert{}} \frac{\vert{}\hat{\mathbf{m}}_i \cap \mathbf{m}_i^*\vert{}}{\vert{}\hat{\mathbf{m}}_i \cup \mathbf{m}_i^*\vert{}}</script><blockquote>
 <p>$\vert{}U\vert{}$：测试集中的总就诊样本数（每次就诊独立评估后取宏平均）。</p>
@@ -2487,7 +2495,7 @@ R_{\text{total}} =
         
             <li>
                 <strong>Updated at
-                    :</strong> 2026-12-02 19:16:09
+                    :</strong> 2026-12-02 19:37:32
             </li>
         
         <li>
