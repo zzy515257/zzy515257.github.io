@@ -94,7 +94,7 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="http://example.com/images/redefine-og.webp">
 <meta property="article:published_time" content="2026-12-02T07:21:55.000Z">
-<meta property="article:modified_time" content="2026-12-02T11:37:32.000Z">
+<meta property="article:modified_time" content="2026-12-03T10:15:53.000Z">
 <meta property="article:author" content="Zoe Raina">
 <meta property="article:tag" content="论文研读">
 <meta name="twitter:card" content="summary">
@@ -1363,8 +1363,8 @@
     
         <span class="article-date article-meta-item">
             <i class="fa-regular fa-wrench"></i>&nbsp;
-            <span class="desktop">2026-12-02 19:37:32</span>
-            <span class="mobile">2026-12-02 19:37:32</span>
+            <span class="desktop">2026-12-03 18:15:53</span>
+            <span class="mobile">2026-12-03 18:15:53</span>
             <span class="hover-info">Updated</span>
         </span>
     
@@ -2210,7 +2210,60 @@ v_{\text{neg}} = \frac{1}{|M_{\text{neg}}|} \sum_{m \in M_{\text{neg}}} \mu_{\te
 B = \inf \left\{ b \in \mathbb{R} \ \middle| \ \frac{1}{|M_{\text{hist}}|} \sum_{m \in M_{\text{hist}}} \mathbb{I}(s(\mu_{\text{risk}}(m), v_{\text{neg}}) \leq b) \geq \delta \right\},</script><blockquote>
 <p>1.s(.,.)表示余弦相似度，𝛿 ∈ [0, 1] 表示控制的严格程度</p>
 <p>2.B越大表示约束越松</p>
+<p>假设某位患者在历次就诊中共用过 10 种历史药物（$\vert{}M_{\text{hist} }\vert{} = 10$）。先把它们各自的风险相似度 $r_m = s(\mu_{\text{risk} }(m), v_{\text{neg} })$ 算出来，并从小到大排好队：</p>
+<script type="math/tex; mode=display">[0.12,\; 0.18,\; 0.25,\; 0.30,\; 0.36,\; 0.41,\; 0.48,\; 0.55,\; \mathbf{0.62},\; 0.89]</script><p>设论文超参数 $\delta = 0.9$（至少覆盖 $10 \times 0.9 = 9$ 种药）。现在拿不同的候选值 $b$ 逐一代入大括号里的条件测试：</p>
+<ul>
+<li>试探 $b = 0.55$：得分 $\le 0.55$ 的药有 8 种，覆盖率 $= \frac{8}{10} = 0.8 &lt; 0.9$ $\longrightarrow$ 不满足条件（太严了，把太多常规药挡在了外面）；</li>
+<li>试探 $b = 0.62$：得分 $\le 0.62$ 的药有 9 种，覆盖率 $= \frac{9}{10} = 0.9 \ge 0.9$ $\longrightarrow$ 满足条件；</li>
+<li>试探 $b = 0.75$、$b = 0.95$ 甚至 $b = 100$：覆盖率分别是 $0.9$、$1.0$、$1.0$，统统 $\ge 0.9$ $\longrightarrow$ 全部满足条件。</li>
+</ul>
+<p>因此，大括号里面收集到的合法集合其实是一条向右无限延伸的射线：$b \in [0.62, +\infty)$。</p>
+<p>最后，最外层的 $\inf$（下确界） 发挥作用，从 $[0.62, +\infty)$ 里掐出最左端的紧致下限，直接锁死：</p>
+<script type="math/tex; mode=display">B = \mathbf{0.62}</script><p>注意看那个异常高值 <code>0.89</code>——它被 $\delta = 0.9$ 自动挡在了边界之外，没有把整个安全防线拉垮。</p>
 </blockquote>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th><strong>符号</strong></th>
+<th><strong>名称</strong></th>
+<th><strong>具体含义</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>$s(\mu_{\text{risk} }(m), v_{\text{neg} })$</strong></td>
+<td>单药风险得分</td>
+<td>某款历史用药 $m$ 的风险因子 $\mu_{\text{risk} }(m)$ 与患者当前负原型 $v_{\text{neg} }$（禁忌症中心）之间的<strong>余弦相似度</strong>。值越大，说明这款药越靠近当前病情的高危禁忌区</td>
+</tr>
+<tr>
+<td><strong>$b \in \mathbb{R}$</strong></td>
+<td><strong>候选阈值（试探红线）</strong></td>
+<td>一个遍历全体实数的占位变量，用来假设：“如果我把风险红线画在数值 $b$ 这里，能框住多少历史用药？”</td>
+</tr>
+<tr>
+<td><strong>$\mathbb{I}(\cdot)$</strong></td>
+<td>示性函数（0-1 开关）</td>
+<td>括号里条件成立（即该药风险得分 $\le b$）时输出 <strong>$1$</strong>，否则输出 <strong>$0$</strong></td>
+</tr>
+<tr>
+<td><strong>$\frac{1}{\vert{}M_{\text{hist} }\vert{} }\sum \mathbb{I}(\cdot)$</strong></td>
+<td>经验覆盖率</td>
+<td>在所有历史用药中，风险得分<strong>不超过候选线 $b$</strong> 的药物所占的比例（范围在 $0$ 到 $1$ 之间）</td>
+</tr>
+<tr>
+<td><strong>$\delta$</strong></td>
+<td><strong>目标覆盖率（分位数超参）</strong></td>
+<td>我们要求红线 $b$ 至少框住的历史用药比例（如 $\delta = 0.9$ 表示要求至少 90% 的历史用药落在安全线以内）</td>
+</tr>
+<tr>
+<td><strong>$\inf { \dots }$</strong></td>
+<td>下确界（取最小值）</td>
+<td>在所有满足“覆盖率 $\ge \delta$”的候选红线 $b$ 中，挑出<strong>最紧、最小的那一个数值</strong>，作为最终的风险边界 $B$</td>
+</tr>
+</tbody>
+</table>
+</div>
 <p>最终的奖励的分R有安全开销和有效奖励供通过组成</p>
 <script type="math/tex; mode=display">
 R = (1 - \rho_t)R_e - \rho_tR_s. \tag{9}</script><p>对于有效奖励$R_e$将真实的药物处方与模型预测的药物之间的Jaccard相似性,根据积极原型$v_{pos}$算出的有效奖励连接</p>
@@ -2495,7 +2548,7 @@ R_{\text{total}} =
         
             <li>
                 <strong>Updated at
-                    :</strong> 2026-12-02 19:37:32
+                    :</strong> 2026-12-03 18:15:53
             </li>
         
         <li>
