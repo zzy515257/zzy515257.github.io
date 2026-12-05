@@ -94,7 +94,7 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="http://example.com/images/redefine-og.webp">
 <meta property="article:published_time" content="2026-12-02T07:21:55.000Z">
-<meta property="article:modified_time" content="2026-12-03T10:15:53.000Z">
+<meta property="article:modified_time" content="2026-12-05T06:46:53.000Z">
 <meta property="article:author" content="Zoe Raina">
 <meta property="article:tag" content="论文研读">
 <meta name="twitter:card" content="summary">
@@ -1374,8 +1374,8 @@
     
         <span class="article-date article-meta-item">
             <i class="fa-regular fa-wrench"></i>&nbsp;
-            <span class="desktop">2026-12-03 18:15:53</span>
-            <span class="mobile">2026-12-03 18:15:53</span>
+            <span class="desktop">2026-12-05 14:46:53</span>
+            <span class="mobile">2026-12-05 14:46:53</span>
             <span class="hover-info">Updated</span>
         </span>
     
@@ -2245,32 +2245,32 @@ B = \inf \left\{ b \in \mathbb{R} \ \middle| \ \frac{1}{|M_{\text{hist}}|} \sum_
 <tr>
 <td><strong>$s(\mu_{\text{risk} }(m), v_{\text{neg} })$</strong></td>
 <td>单药风险得分</td>
-<td>某款历史用药 $m$ 的风险因子 $\mu_{\text{risk} }(m)$ 与患者当前负原型 $v_{\text{neg} }$（禁忌症中心）之间的<strong>余弦相似度</strong>。值越大，说明这款药越靠近当前病情的高危禁忌区</td>
+<td>某款历史用药 $m$ 的风险因子 $\mu_{\text{risk} }(m)$ 与患者当前负原型 $v_{\text{neg} }$（禁忌症中心）之间的余弦相似度。值越大，说明这款药越靠近当前病情的高危禁忌区</td>
 </tr>
 <tr>
-<td><strong>$b \in \mathbb{R}$</strong></td>
-<td><strong>候选阈值（试探红线）</strong></td>
+<td>$b \in \mathbb{R}$</td>
+<td>候选阈值（试探红线）</td>
 <td>一个遍历全体实数的占位变量，用来假设：“如果我把风险红线画在数值 $b$ 这里，能框住多少历史用药？”</td>
 </tr>
 <tr>
-<td><strong>$\mathbb{I}(\cdot)$</strong></td>
+<td>$\mathbb{I}(\cdot)$</td>
 <td>示性函数（0-1 开关）</td>
-<td>括号里条件成立（即该药风险得分 $\le b$）时输出 <strong>$1$</strong>，否则输出 <strong>$0$</strong></td>
+<td>括号里条件成立（即该药风险得分 $\le b$）时输出 $1$，否则输出 $0$</td>
 </tr>
 <tr>
-<td><strong>$\frac{1}{\vert{}M_{\text{hist} }\vert{} }\sum \mathbb{I}(\cdot)$</strong></td>
+<td>$\frac{1}{\vert{}M_{\text{hist} }\vert{} }\sum \mathbb{I}(\cdot)$</td>
 <td>经验覆盖率</td>
-<td>在所有历史用药中，风险得分<strong>不超过候选线 $b$</strong> 的药物所占的比例（范围在 $0$ 到 $1$ 之间）</td>
+<td>在所有历史用药中，风险得分不超过候选线 $b$ 的药物所占的比例（范围在 $0$ 到 $1$ 之间）</td>
 </tr>
 <tr>
-<td><strong>$\delta$</strong></td>
-<td><strong>目标覆盖率（分位数超参）</strong></td>
+<td>$\delta$</td>
+<td>目标覆盖率（分位数超参）</td>
 <td>我们要求红线 $b$ 至少框住的历史用药比例（如 $\delta = 0.9$ 表示要求至少 90% 的历史用药落在安全线以内）</td>
 </tr>
 <tr>
-<td><strong>$\inf { \dots }$</strong></td>
+<td>$\inf { \dots }$</td>
 <td>下确界（取最小值）</td>
-<td>在所有满足“覆盖率 $\ge \delta$”的候选红线 $b$ 中，挑出<strong>最紧、最小的那一个数值</strong>，作为最终的风险边界 $B$</td>
+<td>在所有满足“覆盖率 $\ge \delta$”的候选红线 $b$ 中，挑出最紧、最小的那一个数值，作为最终的风险边界 $B$</td>
 </tr>
 </tbody>
 </table>
@@ -2467,6 +2467,82 @@ R_{\text{total}} =
 <li>$R_{\text{total}, i}$ 越高 $\implies \hat{A}_i &gt; 0$ 且数值越大（这份处方开得极好）；</li>
 <li>$R_{\text{total}, i}$ 越低 $\implies \hat{A}_i &lt; 0$ 且绝对值越大（这份处方越界或出幻觉了）。</li>
 </ul>
+<h2 id="代码解析（“药物双因子解耦模型”训练过程）"><a href="#代码解析（“药物双因子解耦模型”训练过程）" class="headerlink" title="代码解析（“药物双因子解耦模型”训练过程）"></a>代码解析（“药物双因子解耦模型”训练过程）</h2><p>二部分“药物双因子解耦模型”（DFD / VIB，代码在 <code>src/DFD/</code>）完全不用医院病历（MIMIC/eICU）训练，也暂时不用分子结构图（SMILES），而是纯用 PrimeKG 知识图谱里的“药物—疾病”文本关系来做对比学习与解耦训练。</p>
+<p>在 build_embeddings.py 中，程序并不把英文单词直接输进解耦网络，而是先把每个药物和疾病名称加上角色前缀，送进基座大模型（如 <code>Llama-3.1-Aloe-Beta-8B</code>）的输入词嵌入层（<code>embed_tokens</code>）做均值池化，转成固定的 <code>4096</code> 维初始向量：</p>
+<ol>
+<li>药物输入：<code>&quot;Drug: &#123;药物名&#125;&quot;</code> $\xrightarrow{\text{LLM词嵌入均值池化} }$ <code>[4096]</code> 向量（<code>drug_embeddings.pt</code>）</li>
+<li>疗效标签输入：<code>&quot;Indication or disease: &#123;疾病名&#125;&quot;</code> $\xrightarrow{\text{LLM词嵌入均值池化} }$ <code>[4096]</code> 向量（<code>eff_label_embeddings.pt</code>）</li>
+<li>风险标签输入：<code>&quot;Side effect or risk: &#123;疾病名&#125;&quot;</code> $\xrightarrow{\text{LLM词嵌入均值池化} }$ <code>[4096]</code> 向量（<code>risk_label_embeddings.pt</code>）</li>
+</ol>
+<p>以warfarin为例</p>
+<blockquote>
+<p><strong>药物名</strong>：<code>Warfarin</code></p>
+<p><strong>疗效正标签池（4 个）</strong>：    </p>
+<ul>
+<li><code>pulmonary embolism (disease)</code>（肺栓塞）</li>
+<li><code>intracranial embolism</code>（颅内栓塞）</li>
+<li><code>thrombotic disease</code>（血栓性疾病）</li>
+<li><code>thrombophilia</code>（易栓症）</li>
+</ul>
+<p><strong>风险正标签池（12 个，节选前 5 个）</strong>：    </p>
+<ul>
+<li><code>schizophreniform disorder</code>、<code>vasculitis</code>（血管炎）、<code>familial nephrotic syndrome</code>、<code>chronic diarrheal disease</code>、<code>congestive heart failure</code>（充血性心力衰竭）…</li>
+</ul>
+</blockquote>
+<p>在 VIB_data.py 的 <code>DrugEffRiskDataset.__getitem__()</code> 里，每次读取 1 个药物（例如 <code>Warfarin</code>），会随机采样构造出下面 5 个张量 组成一条完整输入</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th>字段名</th>
+<th>张量形状</th>
+<th>对应 <code>Warfarin</code> 的具体内容（由下面文本编码成的 <code>4096</code> 维向量）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>drug_emb</code></strong></td>
+<td><code>[4096]</code></td>
+<td>1 个输入药物： <code>&quot;Drug: Warfarin&quot;</code></td>
+</tr>
+<tr>
+<td><strong><code>eff_pos</code></strong></td>
+<td><code>[2, 4096]</code></td>
+<td>从 Warfarin 的 4 个真适应症里随机抽 2 个（<code>num_eff_pos=2</code>）： 1. <code>&quot;Indication or disease: pulmonary embolism (disease)&quot;</code> 2. <code>&quot;Indication or disease: thrombotic disease&quot;</code></td>
+</tr>
+<tr>
+<td><code>eff_neg</code></td>
+<td><code>[16, 4096]</code></td>
+<td>从全库 <code>1309</code> 个疗效疾病里剔除 Warfarin 真适应症后随机抽 16 个（<code>num_eff_neg=16</code>）： 如 <code>&quot;Indication or disease: type 2 diabetes mellitus&quot;</code> 等 16 个无关疾病</td>
+</tr>
+<tr>
+<td><code>risk_pos</code></td>
+<td><code>[2, 4096]</code></td>
+<td>从 Warfarin 的 12 个真禁忌症里随机抽 2 个（<code>num_risk_pos=2</code>）： 1. <code>&quot;Side effect or risk: vasculitis&quot;</code> 2. <code>&quot;Side effect or risk: congestive heart failure&quot;</code></td>
+</tr>
+<tr>
+<td><code>risk_neg</code></td>
+<td><code>[16, 4096]</code></td>
+<td>从全库 <code>616</code> 个风险疾病里剔除 Warfarin 真禁忌症后抽 16 个（<code>num_risk_neg=16</code>）： - 其中 8 个随机抽取； - 另外 8 个（<code>risk_hard_ratio=0.5</code>）是 KNN 困难负样本：先在 <code>risk_emb</code> 中找与真禁忌症余弦最相似的 Top-100 邻居，挑出“语义很像但实际不是 Warfarin 禁忌症的病”</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>四、模型在训练时怎么用这 5 个张量？</p>
+<p>在 VIB_train.py 和 VIB_model.py 中（<code>train.sh</code> 默认 <code>batch_size=256</code>，<code>epochs=100</code>）：</p>
+<ol>
+<li>前向拆分药物向量：<br>  <code>drug_emb [256, 4096]</code> $\to$ <code>DualFactorEncoder</code>（共享 MLP + 双向门控互斥减法块 <code>DisentangleBlock</code>）$\to$ 拆成 <code>z_eff [256, 128]</code> 和 <code>z_risk [256, 128]</code>。</li>
+<li>疾病概念投影：<br>  <code>eff_pos / eff_neg</code> 经过 <code>proj_eff</code> 投影到 128 维；<code>risk_pos / risk_neg</code> 经过 <code>proj_risk</code> 投影到 128 维（前 <code>3</code> 个 epoch 冻结投影器，之后联合微调）。</li>
+<li>5 项联合损失驱动解耦：    <ul>
+<li><code>loss_cls</code>（主监督）：让 <code>Warfarin</code> 的 <code>z_eff</code> 与 <code>eff_pos</code>（肺栓塞等）余弦相似度尽量高、与 <code>eff_neg</code> 尽量低；让 <code>z_risk</code> 与 <code>risk_pos</code>（血管炎等）尽量高、与 <code>risk_neg</code> 尽量低（正样本加权 <code>pos_weight=3.0</code>）。</li>
+<li><code>loss_orth</code>（正交解耦）：惩罚 Batch 内 <code>mu_eff</code> 和 <code>mu_risk</code> 的跨特征协方差矩阵，强制两个 128 维空间线性独立。</li>
+<li><code>loss_leak</code>（交叉防泄漏）：拿 <code>z_eff</code> 去匹配 <code>risk_pos</code>、<code>z_risk</code> 去匹配 <code>eff_pos</code>，强行把它们的匹配标签都压成 <code>0</code>，不准疗效向量偷记禁忌症（反之亦然）。</li>
+<li><code>loss_var_risk</code>（防塌缩）：要求 <code>mu_risk</code> 每个维度在 Batch 上的标准差 $\ge 0.5$，防止风险分支输出全部趋同的常向量。</li>
+<li><code>loss_ib</code>（KL 正则）：若开启 <code>--stochastic</code>，额外约束潜变量分布接近标准正态分布 $\mathcal{N}(0, I)$。</li>
+</ul>
+</li>
+</ol>
+<p>训练结束后，只保留编码器 <code>DualFactorEncoder</code>（<code>best_model.pt</code>）并冻结权重：之后输入任何药物的 4096 维词嵌入，就能直接拆出纯净的 128 维疗效表示 <code>mu_eff</code> 和 128 维风险表示 <code>mu_risk</code>。</p>
 <h1 id="5-准确率计算"><a href="#5-准确率计算" class="headerlink" title="5.准确率计算"></a>5.准确率计算</h1><h2 id="1-Jaccard-相似系数"><a href="#1-Jaccard-相似系数" class="headerlink" title="1.Jaccard 相似系数"></a>1.Jaccard 相似系数</h2><script type="math/tex; mode=display">
 \text{Jaccard} = \frac{1}{\vert{}U\vert{}} \sum_{i=1}^{\vert{}U\vert{}} \frac{\vert{}\hat{\mathbf{m}}_i \cap \mathbf{m}_i^*\vert{}}{\vert{}\hat{\mathbf{m}}_i \cup \mathbf{m}_i^*\vert{}}</script><blockquote>
 <p>$\vert{}U\vert{}$：测试集中的总就诊样本数（每次就诊独立评估后取宏平均）。</p>
@@ -2559,7 +2635,7 @@ R_{\text{total}} =
         
             <li>
                 <strong>Updated at
-                    :</strong> 2026-12-03 18:15:53
+                    :</strong> 2026-12-05 14:46:53
             </li>
         
         <li>
@@ -2696,7 +2772,7 @@ R_{\text{total}} =
 	<div class="post-toc">
 		<div class="toc-title">On this page</div>
 		<div class="page-title">RES-MR: Risk-Aware Reasoning for Explainable and Safe Medication Recommendation</div>
-		<ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#RES-MR-Risk-Aware-Reasoning-for-Explainable-and-Safe-Medication-Recommendation"><span class="nav-text">RES-MR: Risk-Aware Reasoning for Explainable and Safe Medication Recommendation</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#1-%E6%91%98%E8%A6%81"><span class="nav-text">1.摘要</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#1-%E5%BC%95%E8%A8%80"><span class="nav-text">1.引言</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E4%B9%8B%E5%89%8D%E6%A8%A1%E5%9E%8B%E5%AD%98%E5%9C%A8%E7%9A%84%E9%97%AE%E9%A2%98%EF%BC%9A"><span class="nav-text">1.之前模型存在的问题：</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-RES-MR%E7%BB%99%E5%87%BA%E7%9A%84%E8%A7%A3%E5%86%B3%E5%8A%9E%E6%B3%95"><span class="nav-text">2.RES-MR给出的解决办法</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-RES-MR%E7%9A%84%E4%B8%BB%E8%A6%81%E8%B4%A1%E7%8C%AE"><span class="nav-text">3.RES-MR的主要贡献</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#2-%E7%9B%B8%E5%85%B3%E5%B7%A5%E4%BD%9C"><span class="nav-text">2.相关工作</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E8%8D%AF%E7%89%A9%E6%8E%A8%E8%8D%90"><span class="nav-text">1.药物推荐</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-%E5%AE%89%E5%85%A8%E8%8D%AF%E7%89%A9%E6%8E%A8%E8%8D%90"><span class="nav-text">2.安全药物推荐</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-%E6%9C%80%E8%BF%91%E7%9A%84%E5%A4%A7%E6%A8%A1%E5%9E%8B%E7%A0%94%E7%A9%B6"><span class="nav-text">3.最近的大模型研究</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#3-%E9%97%AE%E9%A2%98%E7%9A%84%E8%A1%A8%E7%A4%BA"><span class="nav-text">3.问题的表示</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#4-%E6%A8%A1%E5%9E%8B"><span class="nav-text">4.模型</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%A8%A1%E5%9E%8B%E6%95%B4%E4%BD%93%E6%9E%B6%E6%9E%84"><span class="nav-text">模型整体架构</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E8%8D%AF%E7%89%A9%E6%8E%A8%E8%8D%90%E7%9A%84%E4%B8%BB%E4%BD%93%E6%A8%A1%E5%9E%8B"><span class="nav-text">药物推荐的主体模型</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%A8%A1%E5%9E%8B%E6%98%AF%E6%80%8E%E4%B9%88%E4%BD%9C%E7%94%A8%E5%A4%A7%E6%A8%A1%E5%9E%8B%E7%9A%84"><span class="nav-text">模型是怎么作用大模型的</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E9%A1%B9%E7%9B%AE%E7%9A%84%E7%BB%84%E6%88%90%E7%BB%93%E6%9E%84"><span class="nav-text">项目的组成结构</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-1%E5%8F%AF%E8%A7%A3%E9%87%8A%E7%9A%84%E4%B8%B4%E5%BA%8A%E6%8E%A8%E7%90%86%E8%92%B8%E9%A6%8F%EF%BC%88Explainable-Clinical-Reasoning-Distillation%EF%BC%89"><span class="nav-text">4.1可解释的临床推理蒸馏（Explainable Clinical Reasoning Distillation）</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E2%80%94-gt-%E4%B8%BB%E8%A6%81%E6%AD%A5%E9%AA%A4"><span class="nav-text">—&gt;主要步骤</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-1-1%E7%9F%A5%E8%AF%86%E5%9B%BE%E8%B0%B1%E6%A3%80%E7%B4%A2-Knowledge-Graph-Retrieval"><span class="nav-text">4.1.1知识图谱检索(Knowledge Graph Retrieval)</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E2%80%94-gt-%E4%B8%BB%E8%A6%81%E6%AD%A5%E9%AA%A4-1"><span class="nav-text">—&gt;主要步骤</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%AE%9E%E4%BE%8B%E6%BC%94%E7%A4%BA%E7%9F%A5%E8%AF%86%E5%9B%BE%E8%B0%B1%E6%A3%80%E7%B4%A2%E8%BF%87%E7%A8%8B"><span class="nav-text">实例演示知识图谱检索过程</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E2%80%94-gt-%E8%AE%BA%E6%96%87%E8%A1%A8%E8%BF%B0"><span class="nav-text">—&gt;论文表述</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-1-2%E7%9B%91%E7%9D%A3%E5%BE%AE%E8%B0%83-Supervised-Fine-tuning"><span class="nav-text">4.1.2监督微调(Supervised Fine-tuning)</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E2%80%94-gt-%E4%B8%BB%E8%A6%81%E6%AD%A5%E9%AA%A4-2"><span class="nav-text">—&gt;主要步骤</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#Low-Rank-Adaptation%E5%90%AB%E4%B9%89"><span class="nav-text">Low-Rank Adaptation含义</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E2%80%94-gt-%E8%AE%BA%E6%96%87%E8%A1%A8%E8%BF%B0-1"><span class="nav-text">—&gt;论文表述</span></a></li></ol></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-2Risk-Aware-Policy-Optimization%EF%BC%88%E9%A3%8E%E9%99%A9%E6%84%8F%E8%AF%86%E6%9C%80%E4%BD%B3%E4%BC%98%E5%8C%96%EF%BC%89"><span class="nav-text">4.2Risk-Aware Policy Optimization（风险意识最佳优化）</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#4-2-1%E5%8F%8C%E5%9B%A0%E7%B4%A0%E8%A7%A3%E8%80%A6"><span class="nav-text">4.2.1双因素解耦</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%85%B1%E4%BA%AB%E7%BC%96%E7%A0%81%E5%99%A8"><span class="nav-text">共享编码器</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E4%BA%92%E6%96%A5%E5%9D%97"><span class="nav-text">互斥块</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%8F%98%E5%88%86%E6%8A%95%E5%BD%B1"><span class="nav-text">变分投影</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E8%AF%AD%E4%B9%89%E5%AF%B9%E9%BD%90"><span class="nav-text">语义对齐</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%90%91%E9%87%8F%E6%AD%A3%E4%BA%A4"><span class="nav-text">向量正交</span></a></li></ol></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-2-2%E5%8E%9F%E5%9E%8B%E6%9E%84%E5%BB%BA"><span class="nav-text">4.2.2原型构建</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-2-3%E5%A5%96%E5%8A%B1%E6%9E%84%E5%BB%BA"><span class="nav-text">4.2.3奖励构建</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-2-4%E5%A5%96%E5%8A%B1%E8%A3%81%E5%89%AA%E5%92%8C%E6%94%BF%E7%AD%96%E6%9B%B4%E6%96%B0"><span class="nav-text">4.2.4奖励裁剪和政策更新</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#5-%E5%87%86%E7%A1%AE%E7%8E%87%E8%AE%A1%E7%AE%97"><span class="nav-text">5.准确率计算</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-Jaccard-%E7%9B%B8%E4%BC%BC%E7%B3%BB%E6%95%B0"><span class="nav-text">1.Jaccard 相似系数</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-F1-score"><span class="nav-text">2.F1-score</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-DDI-Rate%EF%BC%88%E8%8D%AF%E7%89%A9%E4%B8%8D%E8%89%AF%E7%9B%B8%E4%BA%92%E4%BD%9C%E7%94%A8%E7%8E%87"><span class="nav-text">3.DDI Rate（药物不良相互作用率)</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-RIS%EF%BC%88Risk-Intrusion-Score%EF%BC%8C%E9%A3%8E%E9%99%A9%E4%BE%B5%E5%85%A5%E5%BA%A6"><span class="nav-text">4.RIS（Risk Intrusion Score，风险侵入度)</span></a></li></ol></li></ol>
+		<ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#RES-MR-Risk-Aware-Reasoning-for-Explainable-and-Safe-Medication-Recommendation"><span class="nav-text">RES-MR: Risk-Aware Reasoning for Explainable and Safe Medication Recommendation</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#1-%E6%91%98%E8%A6%81"><span class="nav-text">1.摘要</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#1-%E5%BC%95%E8%A8%80"><span class="nav-text">1.引言</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E4%B9%8B%E5%89%8D%E6%A8%A1%E5%9E%8B%E5%AD%98%E5%9C%A8%E7%9A%84%E9%97%AE%E9%A2%98%EF%BC%9A"><span class="nav-text">1.之前模型存在的问题：</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-RES-MR%E7%BB%99%E5%87%BA%E7%9A%84%E8%A7%A3%E5%86%B3%E5%8A%9E%E6%B3%95"><span class="nav-text">2.RES-MR给出的解决办法</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-RES-MR%E7%9A%84%E4%B8%BB%E8%A6%81%E8%B4%A1%E7%8C%AE"><span class="nav-text">3.RES-MR的主要贡献</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#2-%E7%9B%B8%E5%85%B3%E5%B7%A5%E4%BD%9C"><span class="nav-text">2.相关工作</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E8%8D%AF%E7%89%A9%E6%8E%A8%E8%8D%90"><span class="nav-text">1.药物推荐</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-%E5%AE%89%E5%85%A8%E8%8D%AF%E7%89%A9%E6%8E%A8%E8%8D%90"><span class="nav-text">2.安全药物推荐</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-%E6%9C%80%E8%BF%91%E7%9A%84%E5%A4%A7%E6%A8%A1%E5%9E%8B%E7%A0%94%E7%A9%B6"><span class="nav-text">3.最近的大模型研究</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#3-%E9%97%AE%E9%A2%98%E7%9A%84%E8%A1%A8%E7%A4%BA"><span class="nav-text">3.问题的表示</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#4-%E6%A8%A1%E5%9E%8B"><span class="nav-text">4.模型</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%A8%A1%E5%9E%8B%E6%95%B4%E4%BD%93%E6%9E%B6%E6%9E%84"><span class="nav-text">模型整体架构</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E8%8D%AF%E7%89%A9%E6%8E%A8%E8%8D%90%E7%9A%84%E4%B8%BB%E4%BD%93%E6%A8%A1%E5%9E%8B"><span class="nav-text">药物推荐的主体模型</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%A8%A1%E5%9E%8B%E6%98%AF%E6%80%8E%E4%B9%88%E4%BD%9C%E7%94%A8%E5%A4%A7%E6%A8%A1%E5%9E%8B%E7%9A%84"><span class="nav-text">模型是怎么作用大模型的</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E9%A1%B9%E7%9B%AE%E7%9A%84%E7%BB%84%E6%88%90%E7%BB%93%E6%9E%84"><span class="nav-text">项目的组成结构</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-1%E5%8F%AF%E8%A7%A3%E9%87%8A%E7%9A%84%E4%B8%B4%E5%BA%8A%E6%8E%A8%E7%90%86%E8%92%B8%E9%A6%8F%EF%BC%88Explainable-Clinical-Reasoning-Distillation%EF%BC%89"><span class="nav-text">4.1可解释的临床推理蒸馏（Explainable Clinical Reasoning Distillation）</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E2%80%94-gt-%E4%B8%BB%E8%A6%81%E6%AD%A5%E9%AA%A4"><span class="nav-text">—&gt;主要步骤</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-1-1%E7%9F%A5%E8%AF%86%E5%9B%BE%E8%B0%B1%E6%A3%80%E7%B4%A2-Knowledge-Graph-Retrieval"><span class="nav-text">4.1.1知识图谱检索(Knowledge Graph Retrieval)</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E2%80%94-gt-%E4%B8%BB%E8%A6%81%E6%AD%A5%E9%AA%A4-1"><span class="nav-text">—&gt;主要步骤</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%AE%9E%E4%BE%8B%E6%BC%94%E7%A4%BA%E7%9F%A5%E8%AF%86%E5%9B%BE%E8%B0%B1%E6%A3%80%E7%B4%A2%E8%BF%87%E7%A8%8B"><span class="nav-text">实例演示知识图谱检索过程</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E2%80%94-gt-%E8%AE%BA%E6%96%87%E8%A1%A8%E8%BF%B0"><span class="nav-text">—&gt;论文表述</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-1-2%E7%9B%91%E7%9D%A3%E5%BE%AE%E8%B0%83-Supervised-Fine-tuning"><span class="nav-text">4.1.2监督微调(Supervised Fine-tuning)</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E2%80%94-gt-%E4%B8%BB%E8%A6%81%E6%AD%A5%E9%AA%A4-2"><span class="nav-text">—&gt;主要步骤</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#Low-Rank-Adaptation%E5%90%AB%E4%B9%89"><span class="nav-text">Low-Rank Adaptation含义</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E2%80%94-gt-%E8%AE%BA%E6%96%87%E8%A1%A8%E8%BF%B0-1"><span class="nav-text">—&gt;论文表述</span></a></li></ol></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-2Risk-Aware-Policy-Optimization%EF%BC%88%E9%A3%8E%E9%99%A9%E6%84%8F%E8%AF%86%E6%9C%80%E4%BD%B3%E4%BC%98%E5%8C%96%EF%BC%89"><span class="nav-text">4.2Risk-Aware Policy Optimization（风险意识最佳优化）</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#4-2-1%E5%8F%8C%E5%9B%A0%E7%B4%A0%E8%A7%A3%E8%80%A6"><span class="nav-text">4.2.1双因素解耦</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%85%B1%E4%BA%AB%E7%BC%96%E7%A0%81%E5%99%A8"><span class="nav-text">共享编码器</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E4%BA%92%E6%96%A5%E5%9D%97"><span class="nav-text">互斥块</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%8F%98%E5%88%86%E6%8A%95%E5%BD%B1"><span class="nav-text">变分投影</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E8%AF%AD%E4%B9%89%E5%AF%B9%E9%BD%90"><span class="nav-text">语义对齐</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%90%91%E9%87%8F%E6%AD%A3%E4%BA%A4"><span class="nav-text">向量正交</span></a></li></ol></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-2-2%E5%8E%9F%E5%9E%8B%E6%9E%84%E5%BB%BA"><span class="nav-text">4.2.2原型构建</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-2-3%E5%A5%96%E5%8A%B1%E6%9E%84%E5%BB%BA"><span class="nav-text">4.2.3奖励构建</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-2-4%E5%A5%96%E5%8A%B1%E8%A3%81%E5%89%AA%E5%92%8C%E6%94%BF%E7%AD%96%E6%9B%B4%E6%96%B0"><span class="nav-text">4.2.4奖励裁剪和政策更新</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BB%A3%E7%A0%81%E8%A7%A3%E6%9E%90%EF%BC%88%E2%80%9C%E8%8D%AF%E7%89%A9%E5%8F%8C%E5%9B%A0%E5%AD%90%E8%A7%A3%E8%80%A6%E6%A8%A1%E5%9E%8B%E2%80%9D%E8%AE%AD%E7%BB%83%E8%BF%87%E7%A8%8B%EF%BC%89"><span class="nav-text">代码解析（“药物双因子解耦模型”训练过程）</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#5-%E5%87%86%E7%A1%AE%E7%8E%87%E8%AE%A1%E7%AE%97"><span class="nav-text">5.准确率计算</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-Jaccard-%E7%9B%B8%E4%BC%BC%E7%B3%BB%E6%95%B0"><span class="nav-text">1.Jaccard 相似系数</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-F1-score"><span class="nav-text">2.F1-score</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-DDI-Rate%EF%BC%88%E8%8D%AF%E7%89%A9%E4%B8%8D%E8%89%AF%E7%9B%B8%E4%BA%92%E4%BD%9C%E7%94%A8%E7%8E%87"><span class="nav-text">3.DDI Rate（药物不良相互作用率)</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-RIS%EF%BC%88Risk-Intrusion-Score%EF%BC%8C%E9%A3%8E%E9%99%A9%E4%BE%B5%E5%85%A5%E5%BA%A6"><span class="nav-text">4.RIS（Risk Intrusion Score，风险侵入度)</span></a></li></ol></li></ol>
 
 	</div>
 </div>
