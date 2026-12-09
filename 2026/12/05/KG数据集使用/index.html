@@ -94,7 +94,7 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://zzy515257.github.io/images/redefine-og.webp">
 <meta property="article:published_time" content="2026-12-05T07:11:34.000Z">
-<meta property="article:modified_time" content="2026-12-09T11:15:24.000Z">
+<meta property="article:modified_time" content="2026-12-09T13:14:04.000Z">
 <meta property="article:author" content="Zoe Raina">
 <meta property="article:tag" content="Model Learn">
 <meta name="twitter:card" content="summary">
@@ -1396,8 +1396,8 @@
     
         <span class="article-date article-meta-item">
             <i class="fa-regular fa-wrench"></i>&nbsp;
-            <span class="desktop">2026-12-09 19:15:24</span>
-            <span class="mobile">2026-12-09 19:15:24</span>
+            <span class="desktop">2026-12-09 21:14:04</span>
+            <span class="mobile">2026-12-09 21:14:04</span>
             <span class="hover-info">Updated</span>
         </span>
     
@@ -1452,6 +1452,12 @@
 
 		<div class="article-content markdown-body px-2 sm:px-6 md:px-8 pb-8">
 			<h1 id="KG数据集使用"><a href="#KG数据集使用" class="headerlink" title="KG数据集使用"></a>KG数据集使用</h1><p>PrimeKG 全图共有 10 类节点 和 30 种关系，模型抽取了以“药物-疾病”为核心的临床子图</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/blogimage2@main/img/202612092113049.webp"
+                      alt="image-20261209211313592"
+                ></p>
 <h1 id="1-KG数据集结构"><a href="#1-KG数据集结构" class="headerlink" title="1.KG数据集结构"></a>1.KG数据集结构</h1><h2 id="PrimeKG-的节点和边长什么样？"><a href="#PrimeKG-的节点和边长什么样？" class="headerlink" title="PrimeKG 的节点和边长什么样？"></a>PrimeKG 的节点和边长什么样？</h2><p><code>kg.csv</code> 的每一行就是一条图谱边（以双向形式存储约 810 万行，对应 405 万余条无向关系）。每行固定包含 12 列，把“头节点信息 + 边信息 + 尾节点信息”平铺在同一行里：</p>
 <div class="table-container">
 <table>
@@ -1930,7 +1936,7 @@
         
             <li>
                 <strong>Updated at
-                    :</strong> 2026-12-09 19:15:24
+                    :</strong> 2026-12-09 21:14:04
             </li>
         
         <li>
@@ -2007,6 +2013,160 @@
 
         
             
+    <div id="waline"></div>
+    <script type="module" data-swup-reload-script>
+      import { init } from '/js/libs/waline.js';
+
+      (function() {
+        const startPath = location.pathname;
+        const startTime = Date.now();
+        const retryDelay = 200;
+        const retryLimit = 5000;
+        const defaultAvatarUrl = '/images/comment-avatar.svg';
+
+        const applyCommentAvatar = (root) => {
+          if (!root) return;
+          root.querySelectorAll('.wl-user img, .wl-user-avatar img, img.wl-avatar').forEach((img) => {
+            const src = img.getAttribute('src') || '';
+            if (!src || src.includes('gravatar') || src.includes('libravatar') || src.includes('sdn.geekzu.org') || src.includes('cravatar')) {
+              img.setAttribute('src', defaultAvatarUrl);
+            }
+            if (!img.dataset.avatarFallbackBound) {
+              img.dataset.avatarFallbackBound = '1';
+              img.addEventListener('error', () => {
+                if (img.getAttribute('src') !== defaultAvatarUrl) {
+                  img.setAttribute('src', defaultAvatarUrl);
+                }
+              });
+            }
+          });
+        };
+
+        const protectPangu = () => {
+          const pg = window.pangu;
+          if (!pg || pg.__walineProtected) return;
+          pg.__walineProtected = true;
+          const inWaline = (node) => {
+            let cur = node;
+            while (cur) {
+              if (cur.id === 'waline' || (cur.hasAttribute && cur.hasAttribute('data-waline'))) return true;
+              cur = cur.parentNode;
+            }
+            return false;
+          };
+          if (typeof pg.canIgnoreNode === 'function') {
+            const origIgnore = pg.canIgnoreNode.bind(pg);
+            pg.canIgnoreNode = function(node) {
+              return inWaline(node) || origIgnore(node);
+            };
+          }
+          if (typeof pg.spacingNode === 'function') {
+            const origSpacing = pg.spacingNode.bind(pg);
+            pg.spacingNode = function(node) {
+              if (inWaline(node)) return;
+              return origSpacing(node);
+            };
+          }
+        };
+
+        const runWaline = () => {
+          if (location.pathname !== startPath) {
+            return;
+          }
+
+          const container = document.getElementById('waline');
+          if (!container) {
+            if (Date.now() - startTime < retryLimit) {
+              setTimeout(runWaline, retryDelay);
+            }
+            return;
+          }
+
+          if (window.redefineWalineInstance?.destroy) {
+            window.redefineWalineInstance.destroy();
+          }
+
+          container.innerHTML = '';
+          window.redefineWalineInstance = init({
+            el: '#waline',
+            serverURL: 'https://comment-three-taupe.vercel.app',
+            path: location.pathname,
+            dark: 'body[class~="dark-mode"]',
+            reaction: false,
+            requiredMeta: ['nick', 'mail'],
+            emoji: [],
+                      lang: 'zh-CN',
+          login: 'disable',
+          meta: ['nick', 'mail'],
+          });
+
+          if (container.__avatarObserver) {
+            container.__avatarObserver.disconnect();
+          }
+          container.__avatarObserver = new MutationObserver(() => applyCommentAvatar(container));
+          container.__avatarObserver.observe(container, { childList: true, subtree: true });
+          applyCommentAvatar(container);
+        };
+
+        protectPangu();
+        document.addEventListener('DOMContentLoaded', protectPangu);
+        window.addEventListener('load', protectPangu);
+
+        let recoverCount = 0;
+        const scheduleRecover = () => {
+          [400, 1100].forEach((delay) => {
+            setTimeout(() => {
+              if (location.pathname !== startPath || recoverCount >= 2) return;
+              const c = document.getElementById('waline');
+              if (!c) return;
+              const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+              const cards = c.querySelectorAll('.wl-card-item').length;
+              const stuck = Boolean(c.querySelector('.wl-empty') || c.querySelector('.wl-loading'));
+              if (num > 0 && cards === 0 && stuck) {
+                recoverCount += 1;
+                protectPangu();
+                runWaline();
+              }
+            }, delay);
+          });
+        };
+
+        window.__redefineRunWaline = runWaline;
+
+        // Recover if Waline v3.6.0 hits Vue insertBefore bug on 0 -> 1 first comment or initial load
+        if (!window.__redefineWalineEmptyFix) {
+          window.__redefineWalineEmptyFix = true;
+          document.addEventListener('click', (ev) => {
+            const btn = ev.target?.closest?.('#waline button.wl-btn.primary');
+            if (!btn) return;
+            [500, 1200].forEach((delay) => {
+              setTimeout(() => {
+                const c = document.getElementById('waline');
+                if (!c) return;
+                const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+                const cards = c.querySelectorAll('.wl-card-item').length;
+                if (num > 0 && cards === 0 && (c.querySelector('.wl-empty') || c.querySelector('.wl-loading'))) {
+                  protectPangu();
+                  window.__redefineRunWaline?.();
+                }
+              }, delay);
+            });
+          });
+        }
+
+        const startAfterReady = () => {
+          protectPangu();
+          runWaline();
+          scheduleRecover();
+        };
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', () => setTimeout(startAfterReady, 60), { once: true });
+        } else {
+          setTimeout(startAfterReady, 60);
+        }
+      })();
+    </script>
+
 
 
         
@@ -2229,17 +2389,17 @@
 
 
 
-<script src="/js/build/libs/Swup.min.js"></script>
+<script src="/js/libs/Swup.min.js"></script>
 
-<script src="/js/build/libs/SwupSlideTheme.min.js"></script>
+<script src="/js/libs/SwupSlideTheme.min.js"></script>
 
-<script src="/js/build/libs/SwupScriptsPlugin.min.js"></script>
+<script src="/js/libs/SwupScriptsPlugin.min.js"></script>
 
-<script src="/js/build/libs/SwupProgressPlugin.min.js"></script>
+<script src="/js/libs/SwupProgressPlugin.min.js"></script>
 
-<script src="/js/build/libs/SwupScrollPlugin.min.js"></script>
+<script src="/js/libs/SwupScrollPlugin.min.js"></script>
 
-<script src="/js/build/libs/SwupPreloadPlugin.min.js"></script>
+<script src="/js/libs/SwupPreloadPlugin.min.js"></script>
 
 <script>
     window.swup = new Swup({
@@ -2272,12 +2432,12 @@
 
 
 	
-<script src="/js/build/main.js" type="module"></script>
+<script src="/js/main.js" type="module"></script>
 
 
 
     
-<script src="/js/build/libs/odometer.min.js"></script>
+<script src="/js/libs/odometer.min.js"></script>
 
     
 <link rel="stylesheet" href="/assets/odometer-theme-minimal.css">
@@ -2289,7 +2449,7 @@
 
 
   
-<script src="/js/build/libs/Typed.min.js"></script>
+<script src="/js/libs/Typed.min.js"></script>
 
 
 
@@ -2300,7 +2460,7 @@
 
 
 
-<script src="/js/build/libs/moment-with-locales.min.js" data-swup-reload-script=""></script>
+<script src="/js/libs/moment-with-locales.min.js" data-swup-reload-script=""></script>
 
 
 
