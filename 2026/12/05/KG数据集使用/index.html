@@ -94,7 +94,7 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="http://example.com/images/redefine-og.webp">
 <meta property="article:published_time" content="2026-12-05T07:11:34.000Z">
-<meta property="article:modified_time" content="2026-12-05T07:11:34.643Z">
+<meta property="article:modified_time" content="2026-12-09T11:15:24.000Z">
 <meta property="article:author" content="Zoe Raina">
 <meta property="article:tag" content="Model Learn">
 <meta name="twitter:card" content="summary">
@@ -1385,8 +1385,8 @@
     
         <span class="article-date article-meta-item">
             <i class="fa-regular fa-wrench"></i>&nbsp;
-            <span class="desktop">2026-12-05 15:11:34</span>
-            <span class="mobile">2026-12-05 15:11:34</span>
+            <span class="desktop">2026-12-09 19:15:24</span>
+            <span class="mobile">2026-12-09 19:15:24</span>
             <span class="hover-info">Updated</span>
         </span>
     
@@ -1601,7 +1601,7 @@
 </div>
 <p>这里的三个位置分别是头实体、关系、尾实体。同样是“药物连着疾病”，中间的关系一变，这条边在推理中的作用就会变</p>
 <h1 id="2-文章是怎么利用KG的"><a href="#2-文章是怎么利用KG的" class="headerlink" title="2.文章是怎么利用KG的"></a>2.文章是怎么利用KG的</h1><h2 id="用法一：（GraphRAG-检索）用到的子图细节"><a href="#用法一：（GraphRAG-检索）用到的子图细节" class="headerlink" title="用法一：（GraphRAG 检索）用到的子图细节"></a>用法一：（GraphRAG 检索）用到的子图细节</h2><p>虽然 build_kg.py 把整张 <code>kg.csv</code> 导入了 Neo4j，但在 hybrid_retriever.py 检索时，实际只从图中查 3 类节点 + 5 种关系</p>
-<h2 id="向量语义检索子图（建索引范围）"><a href="#向量语义检索子图（建索引范围）" class="headerlink" title="向量语义检索子图（建索引范围）"></a><strong>向量语义检索子图（建索引范围）</strong></h2><ul>
+<h2 id="向量语义检索子图"><a href="#向量语义检索子图" class="headerlink" title="向量语义检索子图"></a><strong>向量语义检索子图</strong></h2><ul>
 <li>只抽取 <code>Disease</code>和 <code>EffectPhenotype</code>两类节点，用 <code>BAAI/bge-large-en-v1.5</code> 建向量库，用来从非结构化病历文本里找隐含疾病/症状。他将这两类实体全部进行编码</li>
 </ul>
 <h3 id="正向治疗子图（get-positive-intervention）"><a href="#正向治疗子图（get-positive-intervention）" class="headerlink" title="正向治疗子图（get_positive_intervention）"></a><strong>正向治疗子图（<code>get_positive_intervention</code>）</strong></h3><ul>
@@ -1919,7 +1919,7 @@
         
             <li>
                 <strong>Updated at
-                    :</strong> 2026-12-05 15:11:34
+                    :</strong> 2026-12-09 19:15:24
             </li>
         
         <li>
@@ -2044,7 +2044,7 @@
 	<div class="post-toc">
 		<div class="toc-title">On this page</div>
 		<div class="page-title">KG数据集使用</div>
-		<ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#KG%E6%95%B0%E6%8D%AE%E9%9B%86%E4%BD%BF%E7%94%A8"><span class="nav-text">KG数据集使用</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#1-KG%E6%95%B0%E6%8D%AE%E9%9B%86%E7%BB%93%E6%9E%84"><span class="nav-text">1.KG数据集结构</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#PrimeKG-%E7%9A%84%E8%8A%82%E7%82%B9%E5%92%8C%E8%BE%B9%E9%95%BF%E4%BB%80%E4%B9%88%E6%A0%B7%EF%BC%9F"><span class="nav-text">PrimeKG 的节点和边长什么样？</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#2-%E6%96%87%E7%AB%A0%E6%98%AF%E6%80%8E%E4%B9%88%E5%88%A9%E7%94%A8KG%E7%9A%84"><span class="nav-text">2.文章是怎么利用KG的</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%94%A8%E6%B3%95%E4%B8%80%EF%BC%9A%EF%BC%88GraphRAG-%E6%A3%80%E7%B4%A2%EF%BC%89%E7%94%A8%E5%88%B0%E7%9A%84%E5%AD%90%E5%9B%BE%E7%BB%86%E8%8A%82"><span class="nav-text">用法一：（GraphRAG 检索）用到的子图细节</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%90%91%E9%87%8F%E8%AF%AD%E4%B9%89%E6%A3%80%E7%B4%A2%E5%AD%90%E5%9B%BE%EF%BC%88%E5%BB%BA%E7%B4%A2%E5%BC%95%E8%8C%83%E5%9B%B4%EF%BC%89"><span class="nav-text">向量语义检索子图（建索引范围）</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%AD%A3%E5%90%91%E6%B2%BB%E7%96%97%E5%AD%90%E5%9B%BE%EF%BC%88get-positive-intervention%EF%BC%89"><span class="nav-text">正向治疗子图（get_positive_intervention）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%B4%9F%E5%90%91%E7%BA%A6%E6%9D%9F%E5%AD%90%E5%9B%BE%EF%BC%88get-negative-constraint%EF%BC%89"><span class="nav-text">负向约束子图（get_negative_constraint）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%8D%AF%E7%89%A9%E5%86%B2%E7%AA%81%E5%AD%90%E5%9B%BE%EF%BC%88get-drug-interactions%EF%BC%89"><span class="nav-text">药物冲突子图（get_drug_interactions）</span></a></li></ol></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E7%94%A8%E6%B3%95%E4%BA%8C%EF%BC%9A%E6%B5%81%E6%B0%B4%E7%BA%BF%E4%BA%8C%EF%BC%88DFD-%E5%8F%8C%E5%9B%A0%E5%AD%90%E8%A7%A3%E8%80%A6%EF%BC%89%E7%94%A8%E5%88%B0%E7%9A%84%E5%AD%90%E5%9B%BE%E7%BB%86%E8%8A%82"><span class="nav-text">用法二：流水线二（DFD 双因子解耦）用到的子图细节</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%EF%BC%88%E5%8F%8C%E5%9B%A0%E7%B4%A0%E8%A7%A3%E8%80%A6%E5%90%91%E9%87%8F%E6%9C%BA%E6%98%AF%E5%A6%82%E4%BD%95%E4%BD%BF%E7%94%A8kg%E5%9B%BE%E7%9A%84%EF%BC%89"><span class="nav-text">第二部分（双因素解耦向量机是如何使用kg图的）</span></a></li></ol></li></ol>
+		<ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#KG%E6%95%B0%E6%8D%AE%E9%9B%86%E4%BD%BF%E7%94%A8"><span class="nav-text">KG数据集使用</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#1-KG%E6%95%B0%E6%8D%AE%E9%9B%86%E7%BB%93%E6%9E%84"><span class="nav-text">1.KG数据集结构</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#PrimeKG-%E7%9A%84%E8%8A%82%E7%82%B9%E5%92%8C%E8%BE%B9%E9%95%BF%E4%BB%80%E4%B9%88%E6%A0%B7%EF%BC%9F"><span class="nav-text">PrimeKG 的节点和边长什么样？</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#2-%E6%96%87%E7%AB%A0%E6%98%AF%E6%80%8E%E4%B9%88%E5%88%A9%E7%94%A8KG%E7%9A%84"><span class="nav-text">2.文章是怎么利用KG的</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%94%A8%E6%B3%95%E4%B8%80%EF%BC%9A%EF%BC%88GraphRAG-%E6%A3%80%E7%B4%A2%EF%BC%89%E7%94%A8%E5%88%B0%E7%9A%84%E5%AD%90%E5%9B%BE%E7%BB%86%E8%8A%82"><span class="nav-text">用法一：（GraphRAG 检索）用到的子图细节</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%90%91%E9%87%8F%E8%AF%AD%E4%B9%89%E6%A3%80%E7%B4%A2%E5%AD%90%E5%9B%BE"><span class="nav-text">向量语义检索子图</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%AD%A3%E5%90%91%E6%B2%BB%E7%96%97%E5%AD%90%E5%9B%BE%EF%BC%88get-positive-intervention%EF%BC%89"><span class="nav-text">正向治疗子图（get_positive_intervention）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%B4%9F%E5%90%91%E7%BA%A6%E6%9D%9F%E5%AD%90%E5%9B%BE%EF%BC%88get-negative-constraint%EF%BC%89"><span class="nav-text">负向约束子图（get_negative_constraint）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%8D%AF%E7%89%A9%E5%86%B2%E7%AA%81%E5%AD%90%E5%9B%BE%EF%BC%88get-drug-interactions%EF%BC%89"><span class="nav-text">药物冲突子图（get_drug_interactions）</span></a></li></ol></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E7%94%A8%E6%B3%95%E4%BA%8C%EF%BC%9A%E6%B5%81%E6%B0%B4%E7%BA%BF%E4%BA%8C%EF%BC%88DFD-%E5%8F%8C%E5%9B%A0%E5%AD%90%E8%A7%A3%E8%80%A6%EF%BC%89%E7%94%A8%E5%88%B0%E7%9A%84%E5%AD%90%E5%9B%BE%E7%BB%86%E8%8A%82"><span class="nav-text">用法二：流水线二（DFD 双因子解耦）用到的子图细节</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%EF%BC%88%E5%8F%8C%E5%9B%A0%E7%B4%A0%E8%A7%A3%E8%80%A6%E5%90%91%E9%87%8F%E6%9C%BA%E6%98%AF%E5%A6%82%E4%BD%95%E4%BD%BF%E7%94%A8kg%E5%9B%BE%E7%9A%84%EF%BC%89"><span class="nav-text">第二部分（双因素解耦向量机是如何使用kg图的）</span></a></li></ol></li></ol>
 
 	</div>
 </div>
