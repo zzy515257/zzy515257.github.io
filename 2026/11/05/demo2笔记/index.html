@@ -1815,12 +1815,12 @@
 		<div class="article-nav my-8 flex justify-between items-center px-2 sm:px-6 md:px-8">
 			
 			<div class="article-prev border-border-color shadow-redefine-flat shadow-shadow-color-2 rounded-medium px-4 py-2 hover:shadow-redefine-flat-hover hover:shadow-shadow-color-2">
-				<a class="prev" rel="prev" href="/2026/11/05/demo1%E7%AC%94%E8%AE%B0/">
+				<a class="prev" rel="prev" href="/2026/11/05/SafeDrug%20Dual%20Molecular%20Graph%20Encoders%20for%20Safe%20Drug%20Recommendations/">
 					<span class="left arrow-icon flex justify-center items-center">
 						<i class="fa-solid fa-chevron-left"></i>
 					</span>
 					<span class="title flex justify-center items-center">
-						<span class="post-nav-title-item truncate max-w-48">demo1笔记</span>
+						<span class="post-nav-title-item truncate max-w-48">SafeDrug Dual Molecular Graph Encoders for Safe Drug Recommendations</span>
 						<span class="post-nav-item">Prev posts</span>
 					</span>
 				</a>
@@ -3179,6 +3179,9 @@
                 </div>
             </div>
             <div class="ai-header-actions">
+                <button type="button" class="ai-header-btn" id="ai-btn-settings" title="API Key 与模型设置 (仅保存在本地浏览器)">
+                    <i class="fa-solid fa-gear"></i>
+                </button>
                 <button type="button" class="ai-header-btn" id="ai-btn-export" title="导出并备份聊天记录至本地 JSON 文件">
                     <i class="fa-solid fa-download"></i>
                 </button>
@@ -3188,6 +3191,47 @@
                 <button type="button" class="ai-header-btn ai-btn-close" id="ai-btn-close" title="收起对话框">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
+            </div>
+        </div>
+
+        <!-- 本地 API 设置抽屉 (Key 仅存本地 localStorage，不上传 GitHub 防盗刷) -->
+        <div id="ai-settings-drawer" class="ai-settings-drawer" style="display: none;">
+            <div class="ai-settings-header">
+                <span><i class="fa-solid fa-sliders"></i> 接口与模型设置（仅存本地）</span>
+                <button type="button" id="ai-settings-close" class="ai-settings-close" title="关闭设置">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="ai-settings-body">
+                <label class="ai-setting-label">
+                    <span>SiliconFlow API Key <small>(留空则使用默认内置 Key)</small></span>
+                    <div class="ai-setting-key-row">
+                        <input type="password" id="ai-setting-apikey" class="ai-setting-input" placeholder="sk-..." autocomplete="off" />
+                        <button type="button" id="ai-setting-toggle-key" class="ai-setting-eye" title="显示/隐藏 Key">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </label>
+                <label class="ai-setting-label">
+                    <span>模型名称 (Model ID)</span>
+                    <input type="text" id="ai-setting-model" class="ai-setting-input" placeholder="deepseek-ai/DeepSeek-R1-0528-Qwen3-8B" />
+                    <div class="ai-model-presets">
+                        <button type="button" class="ai-preset-btn" data-model="deepseek-ai/DeepSeek-R1-0528-Qwen3-8B">R1-Qwen3-8B</button>
+                        <button type="button" class="ai-preset-btn" data-model="deepseek-ai/DeepSeek-R1">DeepSeek-R1</button>
+                        <button type="button" class="ai-preset-btn" data-model="Qwen/Qwen3-8B">Qwen3-8B</button>
+                    </div>
+                </label>
+                <label class="ai-setting-label">
+                    <span>接口地址 (支持自定义代理 / Cloudflare Worker)</span>
+                    <input type="text" id="ai-setting-url" class="ai-setting-input" placeholder="https://api.siliconflow.cn/v1/chat/completions" />
+                </label>
+                <p class="ai-setting-hint">
+                    <i class="fa-solid fa-shield-halved"></i> 自定义 Key 仅保存在当前浏览器 <code>localStorage</code>，不会公开暴露在博客源码中。
+                </p>
+                <div class="ai-settings-footer">
+                    <button type="button" id="ai-settings-reset" class="ai-setting-btn-sec">恢复默认</button>
+                    <button type="button" id="ai-settings-save" class="ai-setting-btn-pri">保存设置</button>
+                </div>
             </div>
         </div>
 
@@ -3635,6 +3679,212 @@
     color: #f87171;
 }
 
+.ai-header-btn.is-active {
+    background: rgba(59, 130, 246, 0.25);
+    color: #60a5fa;
+    border-color: rgba(59, 130, 246, 0.45);
+}
+
+/* API 与模型设置抽屉 */
+.ai-settings-drawer {
+    position: absolute;
+    inset: 58px 0 0 0;
+    background: rgba(19, 20, 26, 0.98);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    z-index: 35;
+    display: flex;
+    flex-direction: column;
+    padding: 14px 16px;
+    overflow-y: auto;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ai-settings-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: #f8fafc;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ai-settings-close {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    border: none;
+    background: rgba(255, 255, 255, 0.06);
+    color: #94a3b8;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.ai-settings-close:hover {
+    background: rgba(239, 68, 68, 0.25);
+    color: #f87171;
+}
+
+.ai-settings-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.ai-setting-label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.78rem;
+    color: #cbd5e1;
+    font-weight: 600;
+}
+
+.ai-setting-label small {
+    color: #64748b;
+    font-weight: 400;
+}
+
+.ai-setting-key-row {
+    display: flex;
+    gap: 6px;
+}
+
+.ai-setting-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: #0d0e13;
+    color: #f8fafc;
+    font-size: 0.8rem;
+    font-family: Consolas, Monaco, monospace;
+    outline: none;
+}
+.ai-setting-input:focus {
+    border-color: #3b82f6;
+}
+
+.ai-setting-eye {
+    width: 34px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: #181922;
+    color: #94a3b8;
+    cursor: pointer;
+}
+.ai-setting-eye:hover {
+    color: #ffffff;
+}
+
+.ai-model-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 2px;
+}
+
+.ai-preset-btn {
+    font-size: 0.7rem;
+    padding: 3px 8px;
+    border-radius: 9999px;
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    background: rgba(59, 130, 246, 0.12);
+    color: #93c5fd;
+    cursor: pointer;
+}
+.ai-preset-btn:hover {
+    background: rgba(59, 130, 246, 0.28);
+    color: #ffffff;
+}
+
+.ai-setting-hint {
+    margin: 2px 0 0;
+    font-size: 0.73rem;
+    line-height: 1.5;
+    color: #94a3b8;
+    background: rgba(16, 185, 129, 0.08);
+    border: 1px solid rgba(16, 185, 129, 0.25);
+    border-radius: 8px;
+    padding: 8px 10px;
+}
+
+.ai-settings-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.ai-setting-btn-sec,
+.ai-setting-btn-pri {
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+}
+
+.ai-setting-btn-sec {
+    background: rgba(255, 255, 255, 0.08);
+    color: #cbd5e1;
+}
+.ai-setting-btn-sec:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.ai-setting-btn-pri {
+    background: #2563eb;
+    color: #ffffff;
+}
+.ai-setting-btn-pri:hover {
+    background: #3b82f6;
+}
+
+/* 友好错误提示卡片 */
+.ai-error-card {
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.84rem;
+    line-height: 1.6;
+    color: #fca5a5;
+}
+.ai-error-card-title {
+    font-weight: 700;
+    color: #f87171;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.ai-error-card-desc {
+    color: #e2e8f0;
+    font-size: 0.8rem;
+    margin: 4px 0 8px;
+}
+.ai-inline-action-btn {
+    padding: 5px 12px;
+    border-radius: 7px;
+    border: 1px solid rgba(96, 165, 250, 0.5);
+    background: rgba(37, 99, 235, 0.85);
+    color: #ffffff;
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+.ai-inline-action-btn:hover {
+    background: #3b82f6;
+}
+
 /* 消息滚动区域 */
 .ai-chat-messages {
     flex: 1;
@@ -4064,19 +4314,46 @@
 
 <script data-swup-ignore-script>
 (function() {
-    // SiliconFlow API 配置与规则约束
-    const API_URL = "https://api.siliconflow.cn/v1/chat/completions";
-    const API_KEY = "sk-bmggkkjtebtlvzwongojvnwcgsuirxjnrqbhuhzutdgdqnut";
-    const MODEL_NAME = "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B";
+    // SiliconFlow API 默认配置与本地可覆盖配置
+    const DEFAULT_API_URL = "https://api.siliconflow.cn/v1/chat/completions";
+    const DEFAULT_API_KEY = "sk-bmggkkjtebtlvzwongojvnwcgsuirxjnrqbhuhzutdgdqnut";
+    const DEFAULT_MODEL_NAME = "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B";
+    const CONFIG_STORAGE_KEY = "blog_ai_chat_config_v1";
     const INACTIVITY_TIMEOUT_MS = 75000; // 75秒无交互自动收起
     const RETENTION_DAYS_MS = 3 * 24 * 60 * 60 * 1000; // 本地聊天记录只保存 3 天
     const MAX_LOCAL_RECORDS = 5000; // 最多保存 5000 条记录
+
+    function loadApiConfig() {
+        try {
+            const raw = localStorage.getItem(CONFIG_STORAGE_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                return {
+                    apiUrl: (parsed.apiUrl || "").trim() || DEFAULT_API_URL,
+                    apiKey: (parsed.apiKey || "").trim(),
+                    model: (parsed.model || "").trim() || DEFAULT_MODEL_NAME
+                };
+            }
+        } catch (e) {}
+        return { apiUrl: DEFAULT_API_URL, apiKey: "", model: DEFAULT_MODEL_NAME };
+    }
+
+    function getActiveConfig() {
+        const cfg = loadApiConfig();
+        return {
+            apiUrl: cfg.apiUrl,
+            apiKey: cfg.apiKey || DEFAULT_API_KEY,
+            hasCustomKey: Boolean(cfg.apiKey),
+            model: cfg.model
+        };
+    }
 
     // DOM 元素引用
     const rootDom = document.getElementById("ai-chat-root");
     const triggerDom = document.getElementById("ai-chat-trigger");
     const panelDom = document.getElementById("ai-chat-panel");
     const headerLogoBtn = document.getElementById("ai-header-logo-btn");
+    const btnSettings = document.getElementById("ai-btn-settings");
     const btnClose = document.getElementById("ai-btn-close");
     const btnClear = document.getElementById("ai-btn-clear");
     const btnExport = document.getElementById("ai-btn-export");
@@ -4087,6 +4364,18 @@
     const statusDot = document.querySelector(".ai-status-dot");
     const statusText = document.querySelector(".ai-status-text");
     const scrollBottomBtn = document.getElementById("ai-scroll-bottom-btn");
+    const modelTagDom = document.querySelector(".ai-model-tag");
+    const footerTipDom = document.querySelector(".ai-footer-tip");
+
+    // 设置面板 DOM 引用
+    const settingsDrawer = document.getElementById("ai-settings-drawer");
+    const settingsCloseBtn = document.getElementById("ai-settings-close");
+    const settingApiKeyInput = document.getElementById("ai-setting-apikey");
+    const settingToggleKeyBtn = document.getElementById("ai-setting-toggle-key");
+    const settingModelInput = document.getElementById("ai-setting-model");
+    const settingUrlInput = document.getElementById("ai-setting-url");
+    const settingsResetBtn = document.getElementById("ai-settings-reset");
+    const settingsSaveBtn = document.getElementById("ai-settings-save");
 
     // 缩放手柄引用
     const resizeTop = document.getElementById("ai-resize-top");
@@ -4428,6 +4717,118 @@
     window.openAiChat = expandChat;
     window.toggleAiChat = toggleChat;
     window.closeAiChat = collapseChat;
+
+    // =========================================================================
+    // 4.5 本地 API Key 与模型设置抽屉逻辑
+    // =========================================================================
+    function syncConfigBadges() {
+        const cfg = getActiveConfig();
+        const shortName = cfg.model.split("/").pop() || cfg.model;
+        if (modelTagDom) {
+            modelTagDom.textContent = shortName.replace(/^DeepSeek-R1-0528-/, "");
+            modelTagDom.title = cfg.model;
+        }
+        if (footerTipDom) {
+            const keyBadge = cfg.hasCustomKey ? " · 已使用本地自定义Key" : "";
+            footerTipDom.innerHTML = `<i class="fa-solid fa-bolt"></i> SiliconFlow · ${escapeHtml(shortName)}${keyBadge}`;
+        }
+    }
+
+    function openSettingsDrawer() {
+        if (!settingsDrawer) return;
+        const cfg = loadApiConfig();
+        if (settingApiKeyInput) settingApiKeyInput.value = cfg.apiKey || "";
+        if (settingModelInput) settingModelInput.value = cfg.model || DEFAULT_MODEL_NAME;
+        if (settingUrlInput) settingUrlInput.value = cfg.apiUrl || DEFAULT_API_URL;
+        settingsDrawer.style.display = "flex";
+        if (btnSettings) btnSettings.classList.add("is-active");
+        resetInactivityTimer();
+    }
+
+    function closeSettingsDrawer() {
+        if (!settingsDrawer) return;
+        settingsDrawer.style.display = "none";
+        if (btnSettings) btnSettings.classList.remove("is-active");
+    }
+
+    syncConfigBadges();
+
+    if (btnSettings) {
+        btnSettings.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (settingsDrawer && settingsDrawer.style.display !== "none") {
+                closeSettingsDrawer();
+            } else {
+                openSettingsDrawer();
+            }
+        });
+    }
+
+    if (settingsCloseBtn) {
+        settingsCloseBtn.addEventListener("click", closeSettingsDrawer);
+    }
+
+    if (settingToggleKeyBtn && settingApiKeyInput) {
+        settingToggleKeyBtn.addEventListener("click", () => {
+            const isPwd = settingApiKeyInput.type === "password";
+            settingApiKeyInput.type = isPwd ? "text" : "password";
+            settingToggleKeyBtn.innerHTML = isPwd
+                ? '<i class="fa-regular fa-eye-slash"></i>'
+                : '<i class="fa-regular fa-eye"></i>';
+        });
+    }
+
+    if (settingsDrawer) {
+        settingsDrawer.querySelectorAll(".ai-preset-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                if (settingModelInput && btn.dataset.model) {
+                    settingModelInput.value = btn.dataset.model;
+                }
+            });
+        });
+    }
+
+    if (settingsSaveBtn) {
+        settingsSaveBtn.addEventListener("click", () => {
+            const nextCfg = {
+                apiKey: settingApiKeyInput ? settingApiKeyInput.value.trim() : "",
+                model: (settingModelInput ? settingModelInput.value.trim() : "") || DEFAULT_MODEL_NAME,
+                apiUrl: (settingUrlInput ? settingUrlInput.value.trim() : "") || DEFAULT_API_URL
+            };
+            try {
+                localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify(nextCfg));
+            } catch (e) {}
+            syncConfigBadges();
+            closeSettingsDrawer();
+            if (statusText) {
+                statusText.textContent = nextCfg.apiKey ? "已应用本地 Key" : "已恢复默认配置";
+                setTimeout(() => {
+                    if (!isGenerating && statusText) statusText.textContent = "深度思考已就绪";
+                }, 2200);
+            }
+        });
+    }
+
+    if (settingsResetBtn) {
+        settingsResetBtn.addEventListener("click", () => {
+            try {
+                localStorage.removeItem(CONFIG_STORAGE_KEY);
+            } catch (e) {}
+            if (settingApiKeyInput) settingApiKeyInput.value = "";
+            if (settingModelInput) settingModelInput.value = DEFAULT_MODEL_NAME;
+            if (settingUrlInput) settingUrlInput.value = DEFAULT_API_URL;
+            syncConfigBadges();
+        });
+    }
+
+    // 委托点击消息气泡内的“配置新 API Key”按钮
+    messagesDom.addEventListener("click", (e) => {
+        const actionBtn = e.target.closest('[data-action="open-settings"]');
+        if (actionBtn) {
+            e.stopPropagation();
+            openSettingsDrawer();
+        }
+    });
 
     function resetInactivityTimer() {
         clearTimeout(inactivityTimer);
@@ -4803,15 +5204,17 @@
             content: m.content
         }));
 
+        const activeCfg = getActiveConfig();
+
         try {
-            const resp = await fetch(API_URL, {
+            const resp = await fetch(activeCfg.apiUrl, {
                 method: "POST",
                 headers: {
-                    "Authorization": `Bearer ${API_KEY}`,
+                    "Authorization": `Bearer ${activeCfg.apiKey}`,
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
-                    model: MODEL_NAME,
+                    model: activeCfg.model,
                     messages: apiMessages,
                     stream: true,
                     temperature: 0.6
@@ -4821,7 +5224,10 @@
 
             if (!resp.ok) {
                 const errText = await resp.text();
-                throw new Error(`API 请求失败 (${resp.status}): ${errText}`);
+                const apiErr = new Error(`API 请求失败 (${resp.status}): ${errText}`);
+                apiErr.status = resp.status;
+                apiErr.rawText = errText;
+                throw apiErr;
             }
 
             const reader = resp.body.getReader();
@@ -4907,6 +5313,34 @@
             if (err.name === "AbortError") {
                 renderAnswerHtml(answerBox, fullAnswer, false);
                 answerBox.insertAdjacentHTML("beforeend", ' <em style="color:#94a3b8;font-size:0.82rem;">[已中断生成]</em>');
+            } else if (err.status === 402 || (err.rawText && err.rawText.includes("30001"))) {
+                answerBox.innerHTML = `
+                    <div class="ai-error-card">
+                        <div class="ai-error-card-title">
+                            <i class="fa-solid fa-wallet"></i> SiliconFlow 账户余额或免费额度不足 (402 / 30001)
+                        </div>
+                        <div class="ai-error-card-desc">
+                            当前 API Key 所属账号可用余额已耗尽（或密钥曾在公开网页中暴露而被第三方消耗）。请在 SiliconFlow 控制台充值/生成新 Key，并点击下方按钮在本地安全配置（新 Key 仅保存在当前浏览器，不会写入公开源码）：
+                        </div>
+                        <button type="button" class="ai-inline-action-btn" data-action="open-settings">
+                            <i class="fa-solid fa-gear"></i> 配置新 API Key
+                        </button>
+                    </div>
+                `;
+            } else if (err.status === 401) {
+                answerBox.innerHTML = `
+                    <div class="ai-error-card">
+                        <div class="ai-error-card-title">
+                            <i class="fa-solid fa-key"></i> API Key 无效或已失效 (401)
+                        </div>
+                        <div class="ai-error-card-desc">
+                            请检查并更换有效的 SiliconFlow API Key：
+                        </div>
+                        <button type="button" class="ai-inline-action-btn" data-action="open-settings">
+                            <i class="fa-solid fa-gear"></i> 修改 API Key
+                        </button>
+                    </div>
+                `;
             } else {
                 answerBox.innerHTML = `<span style="color:#ef4444;"><i class="fa-solid fa-triangle-exclamation"></i> 请求出错: ${escapeHtml(err.message || String(err))}</span>`;
             }

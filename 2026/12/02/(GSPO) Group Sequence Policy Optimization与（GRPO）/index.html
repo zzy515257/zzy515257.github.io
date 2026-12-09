@@ -1458,10 +1458,10 @@
 <li>显存与算力翻倍：多训一个同尺寸的 Critic 网络成本极高。</li>
 <li>Critic 根本学不准：推理任务大多是终局稀疏奖励（Outcome Reward）——只有等几百字推理和最终药单全部吐完，才能算出最终得分 $R$。强迫 Critic 去精准评估中间第 37 个词值多少分，预测噪声极大。</li>
 </ol>
-<p>于是 GRPO（由 DeepSeek 在 DeepSeekMath / DeepSeek-R1 中提出） 做了一个极简替代：彻底砍掉 Critic，改为对同一份输入提示词 $x$，让旧策略 $\pi_{\theta_{\text{old} }}$ 并行采样 $G$ 条完整序列 ${y_1, y_2, \dots, y_G}$，拿到 $G$ 个终局奖励 ${R_1, R_2, \dots, R_G}$ 后，直接用组内 Z-score 标准化作为每条序列的优势函数：</p>
+<p>于是 GRPO（由 DeepSeek 在 DeepSeekMath / DeepSeek-R1 中提出） 做了一个极简替代：彻底砍掉 Critic，改为对同一份输入提示词 $x$，让旧策略 $\pi_{\theta_{\text{old} } }$ 并行采样 $G$ 条完整序列 ${y_1, y_2, \dots, y_G}$，拿到 $G$ 个终局奖励 ${R_1, R_2, \dots, R_G}$ 后，直接用组内 Z-score 标准化作为每条序列的优势函数：</p>
 <script type="math/tex; mode=display">\hat{A}_i = \frac{R_i - \text{mean}(\{R_1, \dots, R_G\})}{\text{std}(\{R_1, \dots, R_G\})}</script><h2 id="二、GRPO-：Token-级比率"><a href="#二、GRPO-：Token-级比率" class="headerlink" title="二、GRPO ：Token 级比率"></a>二、GRPO ：Token 级比率</h2><p>拿到每条序列的优势 $\hat{A}_i$ 后，GRPO 将这个标量<strong>原封不动地广播给该序列里的每一个 token $y_{i,t}$</strong>，然后沿用 PPO 的套路，在 <strong>Token 级别</strong>逐词计算重要性采样比率 $r_{i,t}(\theta)$ 并逐词裁剪：</p>
 <script type="math/tex; mode=display">J_{\text{GRPO} }(\theta) = \mathbb{E}\left[\frac{1}{G}\sum_{i=1}^{G} \frac{1}{\vert{}y_i\vert{} }\sum_{t=1}^{\vert{}y_i\vert{} } \min\Big(r_{i,t}(\theta)\hat{A}_i,\; \text{clip}\big(r_{i,t}(\theta), 1-\varepsilon, 1+\varepsilon\big)\hat{A}_i\Big) - \beta D_{\text{KL} }(\pi_\theta \Vert{} \pi_{\text{ref} })\right]</script><p>其中单个 token 的重要性比率为：</p>
-<script type="math/tex; mode=display">r_{i,t}(\theta) = \frac{\pi_\theta(y_{i,t} \mid x, y_{i,<t})}{\pi_{\theta_{\text{old} }}(y_{i,t} \mid x, y_{i,<t})}</script><div class="table-container">
+<script type="math/tex; mode=display">r_{i,t}(\theta) = \frac{\pi_\theta(y_{i,t} \mid x, y_{i,<t})}{\pi_{\theta_{\text{old} } }(y_{i,t} \mid x, y_{i,<t})}</script><div class="table-container">
 <table>
 <thead>
 <tr>
@@ -1499,7 +1499,7 @@
 <tr>
 <td><strong>$G$</strong></td>
 <td>组大小（Group Size）</td>
-<td>针对同一个输入 $x$，用旧策略 $\pi_{\theta_{\text{old} }}$ 并行生成的候选回答总数（如 $G=8$ 或 $16$）。</td>
+<td>针对同一个输入 $x$，用旧策略 $\pi_{\theta_{\text{old} } }$ 并行生成的候选回答总数（如 $G=8$ 或 $16$）。</td>
 </tr>
 <tr>
 <td><strong>$i$</strong></td>
@@ -1537,7 +1537,7 @@
 <td>给定输入 $x$ 和已生成前缀 $y_{i,&lt;t}$，<strong>当前新模型</strong>预测出 token $y_{i,t}$ 的条件概率。</td>
 </tr>
 <tr>
-<td><strong>$\pi_{\theta_{\text{old} }}(y_{i,t}\mid x, y_{i,&lt;t})$</strong></td>
+<td><strong>$\pi_{\theta_{\text{old} } }(y_{i,t}\mid x, y_{i,&lt;t})$</strong></td>
 <td>旧策略词生成概率</td>
 <td>在同样上下文下，<strong>旧模型</strong>当初采样生成 token $y_{i,t}$ 时的条件概率（常数，不求梯度）。</td>
 </tr>
@@ -1582,7 +1582,7 @@
 <blockquote>
 <p>沿用开药场景，假设当前抽到一位高血压合并哮喘患者的病历 $x$。为清晰展示正负优势以及裁剪生效的全过程，设：</p>
 <ul>
-<li>组大小 <strong>$G = 2$</strong>（旧策略 $\pi_{\theta_{\text{old} }}$ 并行采出 2 条极简回复）</li>
+<li>组大小 <strong>$G = 2$</strong>（旧策略 $\pi_{\theta_{\text{old} } }$ 并行采出 2 条极简回复）</li>
 <li>裁剪阈值 <strong>$\varepsilon = 0.2$</strong>（合法信赖域 $[1-\varepsilon, 1+\varepsilon] = [0.8,\; 1.2]$）</li>
 <li>KL 惩罚权重 <strong>$\beta = 0.1$</strong></li>
 </ul>
@@ -1597,7 +1597,7 @@
 <li><strong>$\hat{A}_1$</strong>（好回复）：$\frac{0.8 - 0.5}{0.3} = \mathbf{+1.0}$（目标：提高这些词的生成概率）</li>
 <li><strong>$\hat{A}_2$</strong>（差回复）：$\frac{0.2 - 0.5}{0.3} = \mathbf{-1.0}$（目标：压低这些词的生成概率）</li>
 </ul>
-<h3 id="第-2-步：逐个-Token-计算重要性比率-r-i-t-theta-与裁剪项"><a href="#第-2-步：逐个-Token-计算重要性比率-r-i-t-theta-与裁剪项" class="headerlink" title="第 2 步：逐个 Token 计算重要性比率 $r_{i,t}(\theta)$ 与裁剪项"></a>第 2 步：逐个 Token 计算重要性比率 $r_{i,t}(\theta)$ 与裁剪项</h3><p>假设新模型参数 $\theta$ 已经往前更新了一小步，下表列出每个 token 在旧策略 $\pi_{\theta_{\text{old} }}$、当前策略 $\pi_\theta$ 以及参考模型 $\pi_{\text{ref} }$ 下的条件概率，并逐项算出 $\min\big(r_{i,t}\hat{A}_i,\; \text{clip}(r_{i,t}, 0.8, 1.2)\hat{A}_i\big)$：</p>
+<h3 id="第-2-步：逐个-Token-计算重要性比率-r-i-t-theta-与裁剪项"><a href="#第-2-步：逐个-Token-计算重要性比率-r-i-t-theta-与裁剪项" class="headerlink" title="第 2 步：逐个 Token 计算重要性比率 $r_{i,t}(\theta)$ 与裁剪项"></a>第 2 步：逐个 Token 计算重要性比率 $r_{i,t}(\theta)$ 与裁剪项</h3><p>假设新模型参数 $\theta$ 已经往前更新了一小步，下表列出每个 token 在旧策略 $\pi_{\theta_{\text{old} } }$、当前策略 $\pi_\theta$ 以及参考模型 $\pi_{\text{ref} }$ 下的条件概率，并逐项算出 $\min\big(r_{i,t}\hat{A}_i,\; \text{clip}(r_{i,t}, 0.8, 1.2)\hat{A}_i\big)$：</p>
 <p><em>(注：两条回复的第 1 个词都是 <code>&quot;选&quot;</code>，且前缀 $y_{i,&lt;1}$ 均为空，因此它们在 $t=1$ 时的条件概率严格相等。)</em></p>
 <script type="math/tex; mode=display">\left[ \min\Big(r_{i,t}(\theta)\hat{A}_i,\; \text{clip}\big(r_{i,t}(\theta), 1-\varepsilon, 1+\varepsilon\big)\hat{A}_i\Big) \right]</script><div class="table-container">
 <table>
@@ -1607,7 +1607,7 @@
 <th><strong>位置与词元 yi,t</strong></th>
 <th><strong>$πθ_{old}$</strong></th>
 <th><strong>$\pi_\theta$</strong></th>
-<th><strong>比率$r_{i,t} = \frac{\pi_\theta}{\pi_{\theta_{\text{old} }} }$</strong></th>
+<th><strong>比率$r_{i,t} = \frac{\pi_\theta}{\pi_{\theta_{\text{old} } } }$</strong></th>
 <th><strong>原始项 $r_{i,t}A_i$</strong></th>
 <th><strong>裁剪项 $clip(ri,t)A_i$</strong></th>
 <th><strong>min 取值（最终留用）</strong></th>
@@ -1688,14 +1688,14 @@
 <li><p>跨组平均（除以组大小 $G = 2$）：</p>
 <script type="math/tex; mode=display">J_{\text{surr} }(\theta) = \frac{1}{2}\big(1.150 + (-0.933)\big) = \frac{0.217}{2} \approx \mathbf{+0.1085}</script></li>
 </ol>
-<h3 id="第-4-步：计算并扣除-KL-散度惩罚项"><a href="#第-4-步：计算并扣除-KL-散度惩罚项" class="headerlink" title="第 4 步：计算并扣除 KL 散度惩罚项"></a>第 4 步：计算并扣除 KL 散度惩罚项</h3><p>在 DeepSeek 提出的标准 GRPO 实现中，为了保证每个 token 的 KL 估计恒为非负且低方差，并不直接用 $\log\frac{\pi_\theta}{\pi_{\text{ref} }}$，而是采用 Schulman 无偏估计公式：</p>
-<script type="math/tex; mode=display">D_{\text{KL} }\big(\pi_\theta(y_{i,t}) \,\Vert\, \pi_{\text{ref} }(y_{i,t})\big) = \frac{\pi_{\text{ref} }}{\pi_\theta} - \ln\frac{\pi_{\text{ref} }}{\pi_\theta} - 1</script><p>假设参考模型 $\pi_{\text{ref} }$ 对上述 5 个 token 给出的概率如下，逐一计算 KL 值：</p>
+<h3 id="第-4-步：计算并扣除-KL-散度惩罚项"><a href="#第-4-步：计算并扣除-KL-散度惩罚项" class="headerlink" title="第 4 步：计算并扣除 KL 散度惩罚项"></a>第 4 步：计算并扣除 KL 散度惩罚项</h3><p>在 DeepSeek 提出的标准 GRPO 实现中，为了保证每个 token 的 KL 估计恒为非负且低方差，并不直接用 $\log\frac{\pi_\theta}{\pi_{\text{ref} } }$，而是采用 Schulman 无偏估计公式：</p>
+<script type="math/tex; mode=display">D_{\text{KL} }\big(\pi_\theta(y_{i,t}) \,\Vert\, \pi_{\text{ref} }(y_{i,t})\big) = \frac{\pi_{\text{ref} } }{\pi_\theta} - \ln\frac{\pi_{\text{ref} } }{\pi_\theta} - 1</script><p>假设参考模型 $\pi_{\text{ref} }$ 对上述 5 个 token 给出的概率如下，逐一计算 KL 值：</p>
 <ul>
-<li>$y_{1,1}$ (<code>&quot;选&quot;</code>)：$\pi_{\text{ref} } = 0.50,\; \pi_\theta = 0.55 \implies \frac{\pi_{\text{ref} }}{\pi_\theta} \approx 0.9091 \implies \text{KL} = 0.9091 - \ln(0.9091) - 1 \approx 0.0044$</li>
-<li>$y_{1,2}$ (<code>&quot;氯沙坦&quot;</code>)：$\pi_{\text{ref} } = 0.42,\; \pi_\theta = 0.56 \implies \frac{\pi_{\text{ref} }}{\pi_\theta} = 0.7500 \implies \text{KL} = 0.75 - \ln(0.75) - 1 \approx 0.0377$</li>
+<li>$y_{1,1}$ (<code>&quot;选&quot;</code>)：$\pi_{\text{ref} } = 0.50,\; \pi_\theta = 0.55 \implies \frac{\pi_{\text{ref} } }{\pi_\theta} \approx 0.9091 \implies \text{KL} = 0.9091 - \ln(0.9091) - 1 \approx 0.0044$</li>
+<li>$y_{1,2}$ (<code>&quot;氯沙坦&quot;</code>)：$\pi_{\text{ref} } = 0.42,\; \pi_\theta = 0.56 \implies \frac{\pi_{\text{ref} } }{\pi_\theta} = 0.7500 \implies \text{KL} = 0.75 - \ln(0.75) - 1 \approx 0.0377$</li>
 <li>$y_{2,1}$ (<code>&quot;选&quot;</code>)：同上，$\text{KL} \approx 0.0044$</li>
-<li>$y_{2,2}$ (<code>&quot;普萘&quot;</code>)：$\pi_{\text{ref} } = 0.30,\; \pi_\theta = 0.27 \implies \frac{\pi_{\text{ref} }}{\pi_\theta} \approx 1.1111 \implies \text{KL} = 1.1111 - \ln(1.1111) - 1 \approx 0.0058$</li>
-<li>$y_{2,3}$ (<code>&quot;洛尔&quot;</code>)：$\pi_{\text{ref} } = 0.70,\; \pi_\theta = 0.56 \implies \frac{\pi_{\text{ref} }}{\pi_\theta} = 1.2500 \implies \text{KL} = 1.25 - \ln(1.25) - 1 \approx 0.0269$</li>
+<li>$y_{2,2}$ (<code>&quot;普萘&quot;</code>)：$\pi_{\text{ref} } = 0.30,\; \pi_\theta = 0.27 \implies \frac{\pi_{\text{ref} } }{\pi_\theta} \approx 1.1111 \implies \text{KL} = 1.1111 - \ln(1.1111) - 1 \approx 0.0058$</li>
+<li>$y_{2,3}$ (<code>&quot;洛尔&quot;</code>)：$\pi_{\text{ref} } = 0.70,\; \pi_\theta = 0.56 \implies \frac{\pi_{\text{ref} } }{\pi_\theta} = 1.2500 \implies \text{KL} = 1.25 - \ln(1.25) - 1 \approx 0.0269$</li>
 </ul>
 <p>同样按句内平均再跨组平均：</p>
 <ul>
@@ -1727,7 +1727,7 @@
 <td>提前算好并断开梯度（<code>.detach()</code>），只充当权重系数</td>
 </tr>
 <tr>
-<td>旧策略概率 $\pi_{\theta_{\text{old} }}$</td>
+<td>旧策略概率 $\pi_{\theta_{\text{old} } }$</td>
 <td>否（常数）</td>
 <td>采样时记录下来的旧数字，只当分母</td>
 </tr>
@@ -1753,13 +1753,13 @@
 <h3 id="2-从第一性原理看-GRPO-的梯度与两大隐患"><a href="#2-从第一性原理看-GRPO-的梯度与两大隐患" class="headerlink" title="2. 从第一性原理看 GRPO 的梯度与两大隐患"></a>2. 从第一性原理看 GRPO 的梯度与两大隐患</h3><p>把上式（忽略裁剪和 KL 项）对参数 $\theta$ 求梯度，利用 $\nabla_\theta r_{i,t}(\theta) = r_{i,t}(\theta)\nabla_\theta \log \pi_\theta(y_{i,t} \mid x, y_{i,&lt;t})$，可以得到 GRPO 的梯度形式：</p>
 <script type="math/tex; mode=display">\nabla_\theta J_{\text{GRPO} }(\theta) \propto \frac{1}{G}\sum_{i=1}^{G} \hat{A}_i \cdot \frac{1}{\vert{}y_i\vert{} }\sum_{t=1}^{\vert{}y_i\vert{} } \underbrace{r_{i,t}(\theta)}_{\text{每个词各自乘以自己的权重} } \nabla_\theta \log \pi_\theta(y_{i,t} \mid x, y_{i,<t})</script><p>看这个梯度式子，就会发现它存在两个理论与工程上的结构性错位：</p>
 <ul>
-<li>粒度错位引发的高方差（核心病根）：从重要性采样的数学定义来说，针对一条序列整体奖励 $R(y_i)$ 做离线修正，严格需要的是整条序列的联合概率比值 $\frac{\pi_\theta(y_i\vert{}x)}{\pi_{\theta_{\text{old} }}(y_i\vert{}x)}$。GRPO 强行把每个 token 拆开、各自乘一个局部比率 $r_{i,t}(\theta)$，在数学上并不是合法的序列级重要性采样。只要一条长推理链里某几个词的新旧概率抖动剧烈（哪怕整句话概率几乎没变），局部 $r_{i,t}(\theta)$ 就会充当剧烈的噪声放大器，把梯度方差推高，甚至导致训练中途崩溃。</li>
+<li>粒度错位引发的高方差（核心病根）：从重要性采样的数学定义来说，针对一条序列整体奖励 $R(y_i)$ 做离线修正，严格需要的是整条序列的联合概率比值 $\frac{\pi_\theta(y_i\vert{}x)}{\pi_{\theta_{\text{old} } }(y_i\vert{}x)}$。GRPO 强行把每个 token 拆开、各自乘一个局部比率 $r_{i,t}(\theta)$，在数学上并不是合法的序列级重要性采样。只要一条长推理链里某几个词的新旧概率抖动剧烈（哪怕整句话概率几乎没变），局部 $r_{i,t}(\theta)$ 就会充当剧烈的噪声放大器，把梯度方差推高，甚至导致训练中途崩溃。</li>
 <li>MoE 模型与长推理链（Long CoT）下的灾难：在混合专家模型（MoE）中，微小的参数更新就可能改变某个 token 路由到的专家（Expert），导致该 token 的 $r_{i,t}(\theta)$ 瞬间暴涨或暴跌；同时，GRPO 的逐词 <code>clip</code> 会把一条连贯推理链里某些词的梯度强行切断、另一些词却照常更新，破坏了推理逻辑的整体性。</li>
 </ul>
 <h2 id="三、GSPO-详解：句子级比率与裁剪"><a href="#三、GSPO-详解：句子级比率与裁剪" class="headerlink" title="三、GSPO 详解：句子级比率与裁剪"></a>三、GSPO 详解：句子级比率与裁剪</h2><p>GSPO 提出了一个回归第一性原理的修正原则：奖励在哪个粒度上产生，重要性采样和裁剪就必须在哪个粒度上执行。</p>
 <p>GSPO 直接去掉了内层的逐词 $\min(\cdot, \text{clip}(\cdot))$，改为对<strong>整条序列 $y_i$</strong> 计算一个统一的、经过长度归一化的序列级重要性比率 $s_i(\theta)$，并对整条序列整体做一次裁剪：</p>
 <script type="math/tex; mode=display">J_{\text{GSPO} }(\theta) = \mathbb{E}\left[\frac{1}{G}\sum_{i=1}^{G} \min\Big(s_i(\theta)\hat{A}_i,\; \text{clip}\big(s_i(\theta), 1-\varepsilon, 1+\varepsilon\big)\hat{A}_i\Big)\right]</script><p>其中序列级重要性比率定义为整条序列似然比的 $\vert{}y_i\vert{}$ 次方根（几何平均）：</p>
-<script type="math/tex; mode=display">s_i(\theta) = \left(\frac{\pi_\theta(y_i \mid x)}{\pi_{\theta_{\text{old} }}(y_i \mid x)}\right)^{\frac{1}{\vert{}y_i\vert{} }} = \exp\left(\frac{1}{\vert{}y_i\vert{} }\sum_{t=1}^{\vert{}y_i\vert{} } \log\frac{\pi_\theta(y_{i,t} \mid x, y_{i,<t})}{\pi_{\theta_{\text{old} }}(y_{i,t} \mid x, y_{i,<t})}\right)</script><h3 id="2-拆开-GSPO-的梯度，看清它为何如此稳定"><a href="#2-拆开-GSPO-的梯度，看清它为何如此稳定" class="headerlink" title="2. 拆开 GSPO 的梯度，看清它为何如此稳定"></a>2. 拆开 GSPO 的梯度，看清它为何如此稳定</h3><p>同样对未裁剪的 $s_i(\theta)\hat{A}_i$ 求导。因为 $s_i(\theta) = \exp\big(L_i(\theta)\big)$，由复合函数链式法则 $\nabla_\theta e^{L} = e^{L}\nabla_\theta L$，立刻得出：</p>
+<script type="math/tex; mode=display">s_i(\theta) = \left(\frac{\pi_\theta(y_i \mid x)}{\pi_{\theta_{\text{old} } }(y_i \mid x)}\right)^{\frac{1}{\vert{}y_i\vert{} } } = \exp\left(\frac{1}{\vert{}y_i\vert{} }\sum_{t=1}^{\vert{}y_i\vert{} } \log\frac{\pi_\theta(y_{i,t} \mid x, y_{i,<t})}{\pi_{\theta_{\text{old} } }(y_{i,t} \mid x, y_{i,<t})}\right)</script><h3 id="2-拆开-GSPO-的梯度，看清它为何如此稳定"><a href="#2-拆开-GSPO-的梯度，看清它为何如此稳定" class="headerlink" title="2. 拆开 GSPO 的梯度，看清它为何如此稳定"></a>2. 拆开 GSPO 的梯度，看清它为何如此稳定</h3><p>同样对未裁剪的 $s_i(\theta)\hat{A}_i$ 求导。因为 $s_i(\theta) = \exp\big(L_i(\theta)\big)$，由复合函数链式法则 $\nabla_\theta e^{L} = e^{L}\nabla_\theta L$，立刻得出：</p>
 <script type="math/tex; mode=display">\nabla_\theta s_i(\theta) = s_i(\theta) \cdot \frac{1}{\vert{}y_i\vert{} }\sum_{t=1}^{\vert{}y_i\vert{} } \nabla_\theta \log \pi_\theta(y_{i,t} \mid x, y_{i,<t})</script><p>把这一步代回目标函数，再把 GRPO 和 GSPO 的梯度上下并排对比，本质差别一目了然：</p>
 <ul>
 <li>GRPO 梯度：$\displaystyle \hat{A}_i \cdot \frac{1}{\vert{}y_i\vert{} }\sum_{t=1}^{\vert{}y_i\vert{} } \mathbf{r_{i,t}(\theta)}\, \nabla_\theta \log \pi_\theta(y_{i,t} \mid x, y_{i,&lt;t})$（每个词权重乱跳，各自裁剪）</li>
@@ -3191,6 +3191,9 @@
                 </div>
             </div>
             <div class="ai-header-actions">
+                <button type="button" class="ai-header-btn" id="ai-btn-settings" title="API Key 与模型设置 (仅保存在本地浏览器)">
+                    <i class="fa-solid fa-gear"></i>
+                </button>
                 <button type="button" class="ai-header-btn" id="ai-btn-export" title="导出并备份聊天记录至本地 JSON 文件">
                     <i class="fa-solid fa-download"></i>
                 </button>
@@ -3200,6 +3203,47 @@
                 <button type="button" class="ai-header-btn ai-btn-close" id="ai-btn-close" title="收起对话框">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
+            </div>
+        </div>
+
+        <!-- 本地 API 设置抽屉 (Key 仅存本地 localStorage，不上传 GitHub 防盗刷) -->
+        <div id="ai-settings-drawer" class="ai-settings-drawer" style="display: none;">
+            <div class="ai-settings-header">
+                <span><i class="fa-solid fa-sliders"></i> 接口与模型设置（仅存本地）</span>
+                <button type="button" id="ai-settings-close" class="ai-settings-close" title="关闭设置">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="ai-settings-body">
+                <label class="ai-setting-label">
+                    <span>SiliconFlow API Key <small>(留空则使用默认内置 Key)</small></span>
+                    <div class="ai-setting-key-row">
+                        <input type="password" id="ai-setting-apikey" class="ai-setting-input" placeholder="sk-..." autocomplete="off" />
+                        <button type="button" id="ai-setting-toggle-key" class="ai-setting-eye" title="显示/隐藏 Key">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </label>
+                <label class="ai-setting-label">
+                    <span>模型名称 (Model ID)</span>
+                    <input type="text" id="ai-setting-model" class="ai-setting-input" placeholder="deepseek-ai/DeepSeek-R1-0528-Qwen3-8B" />
+                    <div class="ai-model-presets">
+                        <button type="button" class="ai-preset-btn" data-model="deepseek-ai/DeepSeek-R1-0528-Qwen3-8B">R1-Qwen3-8B</button>
+                        <button type="button" class="ai-preset-btn" data-model="deepseek-ai/DeepSeek-R1">DeepSeek-R1</button>
+                        <button type="button" class="ai-preset-btn" data-model="Qwen/Qwen3-8B">Qwen3-8B</button>
+                    </div>
+                </label>
+                <label class="ai-setting-label">
+                    <span>接口地址 (支持自定义代理 / Cloudflare Worker)</span>
+                    <input type="text" id="ai-setting-url" class="ai-setting-input" placeholder="https://api.siliconflow.cn/v1/chat/completions" />
+                </label>
+                <p class="ai-setting-hint">
+                    <i class="fa-solid fa-shield-halved"></i> 自定义 Key 仅保存在当前浏览器 <code>localStorage</code>，不会公开暴露在博客源码中。
+                </p>
+                <div class="ai-settings-footer">
+                    <button type="button" id="ai-settings-reset" class="ai-setting-btn-sec">恢复默认</button>
+                    <button type="button" id="ai-settings-save" class="ai-setting-btn-pri">保存设置</button>
+                </div>
             </div>
         </div>
 
@@ -3647,6 +3691,212 @@
     color: #f87171;
 }
 
+.ai-header-btn.is-active {
+    background: rgba(59, 130, 246, 0.25);
+    color: #60a5fa;
+    border-color: rgba(59, 130, 246, 0.45);
+}
+
+/* API 与模型设置抽屉 */
+.ai-settings-drawer {
+    position: absolute;
+    inset: 58px 0 0 0;
+    background: rgba(19, 20, 26, 0.98);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    z-index: 35;
+    display: flex;
+    flex-direction: column;
+    padding: 14px 16px;
+    overflow-y: auto;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ai-settings-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: #f8fafc;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ai-settings-close {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    border: none;
+    background: rgba(255, 255, 255, 0.06);
+    color: #94a3b8;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.ai-settings-close:hover {
+    background: rgba(239, 68, 68, 0.25);
+    color: #f87171;
+}
+
+.ai-settings-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.ai-setting-label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.78rem;
+    color: #cbd5e1;
+    font-weight: 600;
+}
+
+.ai-setting-label small {
+    color: #64748b;
+    font-weight: 400;
+}
+
+.ai-setting-key-row {
+    display: flex;
+    gap: 6px;
+}
+
+.ai-setting-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: #0d0e13;
+    color: #f8fafc;
+    font-size: 0.8rem;
+    font-family: Consolas, Monaco, monospace;
+    outline: none;
+}
+.ai-setting-input:focus {
+    border-color: #3b82f6;
+}
+
+.ai-setting-eye {
+    width: 34px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: #181922;
+    color: #94a3b8;
+    cursor: pointer;
+}
+.ai-setting-eye:hover {
+    color: #ffffff;
+}
+
+.ai-model-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 2px;
+}
+
+.ai-preset-btn {
+    font-size: 0.7rem;
+    padding: 3px 8px;
+    border-radius: 9999px;
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    background: rgba(59, 130, 246, 0.12);
+    color: #93c5fd;
+    cursor: pointer;
+}
+.ai-preset-btn:hover {
+    background: rgba(59, 130, 246, 0.28);
+    color: #ffffff;
+}
+
+.ai-setting-hint {
+    margin: 2px 0 0;
+    font-size: 0.73rem;
+    line-height: 1.5;
+    color: #94a3b8;
+    background: rgba(16, 185, 129, 0.08);
+    border: 1px solid rgba(16, 185, 129, 0.25);
+    border-radius: 8px;
+    padding: 8px 10px;
+}
+
+.ai-settings-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.ai-setting-btn-sec,
+.ai-setting-btn-pri {
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+}
+
+.ai-setting-btn-sec {
+    background: rgba(255, 255, 255, 0.08);
+    color: #cbd5e1;
+}
+.ai-setting-btn-sec:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.ai-setting-btn-pri {
+    background: #2563eb;
+    color: #ffffff;
+}
+.ai-setting-btn-pri:hover {
+    background: #3b82f6;
+}
+
+/* 友好错误提示卡片 */
+.ai-error-card {
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.84rem;
+    line-height: 1.6;
+    color: #fca5a5;
+}
+.ai-error-card-title {
+    font-weight: 700;
+    color: #f87171;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.ai-error-card-desc {
+    color: #e2e8f0;
+    font-size: 0.8rem;
+    margin: 4px 0 8px;
+}
+.ai-inline-action-btn {
+    padding: 5px 12px;
+    border-radius: 7px;
+    border: 1px solid rgba(96, 165, 250, 0.5);
+    background: rgba(37, 99, 235, 0.85);
+    color: #ffffff;
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+.ai-inline-action-btn:hover {
+    background: #3b82f6;
+}
+
 /* 消息滚动区域 */
 .ai-chat-messages {
     flex: 1;
@@ -4076,19 +4326,46 @@
 
 <script data-swup-ignore-script>
 (function() {
-    // SiliconFlow API 配置与规则约束
-    const API_URL = "https://api.siliconflow.cn/v1/chat/completions";
-    const API_KEY = "sk-bmggkkjtebtlvzwongojvnwcgsuirxjnrqbhuhzutdgdqnut";
-    const MODEL_NAME = "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B";
+    // SiliconFlow API 默认配置与本地可覆盖配置
+    const DEFAULT_API_URL = "https://api.siliconflow.cn/v1/chat/completions";
+    const DEFAULT_API_KEY = "sk-bmggkkjtebtlvzwongojvnwcgsuirxjnrqbhuhzutdgdqnut";
+    const DEFAULT_MODEL_NAME = "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B";
+    const CONFIG_STORAGE_KEY = "blog_ai_chat_config_v1";
     const INACTIVITY_TIMEOUT_MS = 75000; // 75秒无交互自动收起
     const RETENTION_DAYS_MS = 3 * 24 * 60 * 60 * 1000; // 本地聊天记录只保存 3 天
     const MAX_LOCAL_RECORDS = 5000; // 最多保存 5000 条记录
+
+    function loadApiConfig() {
+        try {
+            const raw = localStorage.getItem(CONFIG_STORAGE_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                return {
+                    apiUrl: (parsed.apiUrl || "").trim() || DEFAULT_API_URL,
+                    apiKey: (parsed.apiKey || "").trim(),
+                    model: (parsed.model || "").trim() || DEFAULT_MODEL_NAME
+                };
+            }
+        } catch (e) {}
+        return { apiUrl: DEFAULT_API_URL, apiKey: "", model: DEFAULT_MODEL_NAME };
+    }
+
+    function getActiveConfig() {
+        const cfg = loadApiConfig();
+        return {
+            apiUrl: cfg.apiUrl,
+            apiKey: cfg.apiKey || DEFAULT_API_KEY,
+            hasCustomKey: Boolean(cfg.apiKey),
+            model: cfg.model
+        };
+    }
 
     // DOM 元素引用
     const rootDom = document.getElementById("ai-chat-root");
     const triggerDom = document.getElementById("ai-chat-trigger");
     const panelDom = document.getElementById("ai-chat-panel");
     const headerLogoBtn = document.getElementById("ai-header-logo-btn");
+    const btnSettings = document.getElementById("ai-btn-settings");
     const btnClose = document.getElementById("ai-btn-close");
     const btnClear = document.getElementById("ai-btn-clear");
     const btnExport = document.getElementById("ai-btn-export");
@@ -4099,6 +4376,18 @@
     const statusDot = document.querySelector(".ai-status-dot");
     const statusText = document.querySelector(".ai-status-text");
     const scrollBottomBtn = document.getElementById("ai-scroll-bottom-btn");
+    const modelTagDom = document.querySelector(".ai-model-tag");
+    const footerTipDom = document.querySelector(".ai-footer-tip");
+
+    // 设置面板 DOM 引用
+    const settingsDrawer = document.getElementById("ai-settings-drawer");
+    const settingsCloseBtn = document.getElementById("ai-settings-close");
+    const settingApiKeyInput = document.getElementById("ai-setting-apikey");
+    const settingToggleKeyBtn = document.getElementById("ai-setting-toggle-key");
+    const settingModelInput = document.getElementById("ai-setting-model");
+    const settingUrlInput = document.getElementById("ai-setting-url");
+    const settingsResetBtn = document.getElementById("ai-settings-reset");
+    const settingsSaveBtn = document.getElementById("ai-settings-save");
 
     // 缩放手柄引用
     const resizeTop = document.getElementById("ai-resize-top");
@@ -4440,6 +4729,118 @@
     window.openAiChat = expandChat;
     window.toggleAiChat = toggleChat;
     window.closeAiChat = collapseChat;
+
+    // =========================================================================
+    // 4.5 本地 API Key 与模型设置抽屉逻辑
+    // =========================================================================
+    function syncConfigBadges() {
+        const cfg = getActiveConfig();
+        const shortName = cfg.model.split("/").pop() || cfg.model;
+        if (modelTagDom) {
+            modelTagDom.textContent = shortName.replace(/^DeepSeek-R1-0528-/, "");
+            modelTagDom.title = cfg.model;
+        }
+        if (footerTipDom) {
+            const keyBadge = cfg.hasCustomKey ? " · 已使用本地自定义Key" : "";
+            footerTipDom.innerHTML = `<i class="fa-solid fa-bolt"></i> SiliconFlow · ${escapeHtml(shortName)}${keyBadge}`;
+        }
+    }
+
+    function openSettingsDrawer() {
+        if (!settingsDrawer) return;
+        const cfg = loadApiConfig();
+        if (settingApiKeyInput) settingApiKeyInput.value = cfg.apiKey || "";
+        if (settingModelInput) settingModelInput.value = cfg.model || DEFAULT_MODEL_NAME;
+        if (settingUrlInput) settingUrlInput.value = cfg.apiUrl || DEFAULT_API_URL;
+        settingsDrawer.style.display = "flex";
+        if (btnSettings) btnSettings.classList.add("is-active");
+        resetInactivityTimer();
+    }
+
+    function closeSettingsDrawer() {
+        if (!settingsDrawer) return;
+        settingsDrawer.style.display = "none";
+        if (btnSettings) btnSettings.classList.remove("is-active");
+    }
+
+    syncConfigBadges();
+
+    if (btnSettings) {
+        btnSettings.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (settingsDrawer && settingsDrawer.style.display !== "none") {
+                closeSettingsDrawer();
+            } else {
+                openSettingsDrawer();
+            }
+        });
+    }
+
+    if (settingsCloseBtn) {
+        settingsCloseBtn.addEventListener("click", closeSettingsDrawer);
+    }
+
+    if (settingToggleKeyBtn && settingApiKeyInput) {
+        settingToggleKeyBtn.addEventListener("click", () => {
+            const isPwd = settingApiKeyInput.type === "password";
+            settingApiKeyInput.type = isPwd ? "text" : "password";
+            settingToggleKeyBtn.innerHTML = isPwd
+                ? '<i class="fa-regular fa-eye-slash"></i>'
+                : '<i class="fa-regular fa-eye"></i>';
+        });
+    }
+
+    if (settingsDrawer) {
+        settingsDrawer.querySelectorAll(".ai-preset-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                if (settingModelInput && btn.dataset.model) {
+                    settingModelInput.value = btn.dataset.model;
+                }
+            });
+        });
+    }
+
+    if (settingsSaveBtn) {
+        settingsSaveBtn.addEventListener("click", () => {
+            const nextCfg = {
+                apiKey: settingApiKeyInput ? settingApiKeyInput.value.trim() : "",
+                model: (settingModelInput ? settingModelInput.value.trim() : "") || DEFAULT_MODEL_NAME,
+                apiUrl: (settingUrlInput ? settingUrlInput.value.trim() : "") || DEFAULT_API_URL
+            };
+            try {
+                localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify(nextCfg));
+            } catch (e) {}
+            syncConfigBadges();
+            closeSettingsDrawer();
+            if (statusText) {
+                statusText.textContent = nextCfg.apiKey ? "已应用本地 Key" : "已恢复默认配置";
+                setTimeout(() => {
+                    if (!isGenerating && statusText) statusText.textContent = "深度思考已就绪";
+                }, 2200);
+            }
+        });
+    }
+
+    if (settingsResetBtn) {
+        settingsResetBtn.addEventListener("click", () => {
+            try {
+                localStorage.removeItem(CONFIG_STORAGE_KEY);
+            } catch (e) {}
+            if (settingApiKeyInput) settingApiKeyInput.value = "";
+            if (settingModelInput) settingModelInput.value = DEFAULT_MODEL_NAME;
+            if (settingUrlInput) settingUrlInput.value = DEFAULT_API_URL;
+            syncConfigBadges();
+        });
+    }
+
+    // 委托点击消息气泡内的“配置新 API Key”按钮
+    messagesDom.addEventListener("click", (e) => {
+        const actionBtn = e.target.closest('[data-action="open-settings"]');
+        if (actionBtn) {
+            e.stopPropagation();
+            openSettingsDrawer();
+        }
+    });
 
     function resetInactivityTimer() {
         clearTimeout(inactivityTimer);
@@ -4815,15 +5216,17 @@
             content: m.content
         }));
 
+        const activeCfg = getActiveConfig();
+
         try {
-            const resp = await fetch(API_URL, {
+            const resp = await fetch(activeCfg.apiUrl, {
                 method: "POST",
                 headers: {
-                    "Authorization": `Bearer ${API_KEY}`,
+                    "Authorization": `Bearer ${activeCfg.apiKey}`,
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
-                    model: MODEL_NAME,
+                    model: activeCfg.model,
                     messages: apiMessages,
                     stream: true,
                     temperature: 0.6
@@ -4833,7 +5236,10 @@
 
             if (!resp.ok) {
                 const errText = await resp.text();
-                throw new Error(`API 请求失败 (${resp.status}): ${errText}`);
+                const apiErr = new Error(`API 请求失败 (${resp.status}): ${errText}`);
+                apiErr.status = resp.status;
+                apiErr.rawText = errText;
+                throw apiErr;
             }
 
             const reader = resp.body.getReader();
@@ -4919,6 +5325,34 @@
             if (err.name === "AbortError") {
                 renderAnswerHtml(answerBox, fullAnswer, false);
                 answerBox.insertAdjacentHTML("beforeend", ' <em style="color:#94a3b8;font-size:0.82rem;">[已中断生成]</em>');
+            } else if (err.status === 402 || (err.rawText && err.rawText.includes("30001"))) {
+                answerBox.innerHTML = `
+                    <div class="ai-error-card">
+                        <div class="ai-error-card-title">
+                            <i class="fa-solid fa-wallet"></i> SiliconFlow 账户余额或免费额度不足 (402 / 30001)
+                        </div>
+                        <div class="ai-error-card-desc">
+                            当前 API Key 所属账号可用余额已耗尽（或密钥曾在公开网页中暴露而被第三方消耗）。请在 SiliconFlow 控制台充值/生成新 Key，并点击下方按钮在本地安全配置（新 Key 仅保存在当前浏览器，不会写入公开源码）：
+                        </div>
+                        <button type="button" class="ai-inline-action-btn" data-action="open-settings">
+                            <i class="fa-solid fa-gear"></i> 配置新 API Key
+                        </button>
+                    </div>
+                `;
+            } else if (err.status === 401) {
+                answerBox.innerHTML = `
+                    <div class="ai-error-card">
+                        <div class="ai-error-card-title">
+                            <i class="fa-solid fa-key"></i> API Key 无效或已失效 (401)
+                        </div>
+                        <div class="ai-error-card-desc">
+                            请检查并更换有效的 SiliconFlow API Key：
+                        </div>
+                        <button type="button" class="ai-inline-action-btn" data-action="open-settings">
+                            <i class="fa-solid fa-gear"></i> 修改 API Key
+                        </button>
+                    </div>
+                `;
             } else {
                 answerBox.innerHTML = `<span style="color:#ef4444;"><i class="fa-solid fa-triangle-exclamation"></i> 请求出错: ${escapeHtml(err.message || String(err))}</span>`;
             }
