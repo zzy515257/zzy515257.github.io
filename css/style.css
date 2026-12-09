@@ -428,6 +428,9 @@ img[lazyload] {
 .markdown-body {
   font-family: 'Geist Variable', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Heiti SC', 'WenQuanYi Micro Hei', sans-serif, sans-serif;
   font-size: 16px;
+  --table-border-color: rgba(15,23,42,0.16);
+  --table-header-border: rgba(15,23,42,0.24);
+  --table-hover-bg: rgba(15,23,42,0.035);
 }
 .markdown-body blockquote:not(.not-markdown) {
   box-sizing: border-box;
@@ -698,58 +701,103 @@ img[lazyload] {
 .markdown-body del.mask:not(.not-markdown):not(:hover) * {
   border: none !important;
 }
+.dark .markdown-body,
+body.dark-mode .markdown-body {
+  --table-border-color: rgba(255,255,255,0.2);
+  --table-header-border: rgba(255,255,255,0.3);
+  --table-hover-bg: rgba(255,255,255,0.045);
+}
+.markdown-body .table-container {
+  width: 100%;
+  overflow-x: auto;
+  margin: 1.1rem 0 1.35rem;
+  border: 1px solid var(--table-border-color);
+  border-radius: 14px;
+  box-shadow: var(--redefine-box-shadow-flat);
+  background-color: var(--background-color);
+}
+.markdown-body .table-container > table:not(.not-markdown) {
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+.markdown-body .table-container > table:not(.not-markdown) thead th {
+  border-top: none;
+}
+.markdown-body .table-container > table:not(.not-markdown) tbody tr:last-child td {
+  border-bottom: none;
+}
+.markdown-body .table-container > table:not(.not-markdown) th:first-child,
+.markdown-body .table-container > table:not(.not-markdown) td:first-child {
+  border-left: none;
+}
+.markdown-body .table-container > table:not(.not-markdown) th:last-child,
+.markdown-body .table-container > table:not(.not-markdown) td:last-child {
+  border-right: none;
+}
 .markdown-body > table:not(.not-markdown),
-.markdown-body .tab-pane > table:not(.not-markdown) {
+.markdown-body .table-container > table:not(.not-markdown),
+.markdown-body .tab-pane > table:not(.not-markdown),
+.markdown-body blockquote > table:not(.not-markdown),
+.markdown-body li > table:not(.not-markdown) {
   border-spacing: 0;
   border-collapse: collapse;
   width: 100%;
-  overflow: auto;
   margin-bottom: 1.2rem;
   margin-top: 1rem;
-  box-shadow: var(--redefine-box-shadow-flat);
+  border: 1px solid var(--table-border-color);
   border-radius: 14px;
+  box-shadow: var(--redefine-box-shadow-flat);
+  font-size: 0.94rem;
+  line-height: 1.6;
 }
 .markdown-body > table:not(.not-markdown) thead th,
-.markdown-body .tab-pane > table:not(.not-markdown) thead th {
-  border-bottom: 1px solid var(--shadow-color-1);
+.markdown-body .table-container > table:not(.not-markdown) thead th,
+.markdown-body .tab-pane > table:not(.not-markdown) thead th,
+.markdown-body blockquote > table:not(.not-markdown) thead th,
+.markdown-body li > table:not(.not-markdown) thead th {
+  border-bottom: 2px solid var(--table-header-border);
   background-color: var(--third-background-color) !important;
-}
-.markdown-body > table:not(.not-markdown) thead th:first-child,
-.markdown-body .tab-pane > table:not(.not-markdown) thead th:first-child {
-  border-top-left-radius: 14px;
-}
-.markdown-body > table:not(.not-markdown) thead th:last-child,
-.markdown-body .tab-pane > table:not(.not-markdown) thead th:last-child {
-  border-top-right-radius: 14px;
-}
-.markdown-body > table:not(.not-markdown) tbody tr:last-child td:first-child,
-.markdown-body .tab-pane > table:not(.not-markdown) tbody tr:last-child td:first-child {
-  border-bottom-left-radius: 14px;
-}
-.markdown-body > table:not(.not-markdown) tbody tr:last-child td:last-child,
-.markdown-body .tab-pane > table:not(.not-markdown) tbody tr:last-child td:last-child {
-  border-bottom-right-radius: 14px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 .markdown-body > table:not(.not-markdown) td,
+.markdown-body .table-container > table:not(.not-markdown) td,
 .markdown-body .tab-pane > table:not(.not-markdown) td,
+.markdown-body blockquote > table:not(.not-markdown) td,
+.markdown-body li > table:not(.not-markdown) td,
 .markdown-body > table:not(.not-markdown) th,
-.markdown-body .tab-pane > table:not(.not-markdown) th {
-  padding: 8px 16px;
-  border-left: 1px solid var(--shadow-color-1);
+.markdown-body .table-container > table:not(.not-markdown) th,
+.markdown-body .tab-pane > table:not(.not-markdown) th,
+.markdown-body blockquote > table:not(.not-markdown) th,
+.markdown-body li > table:not(.not-markdown) th {
+  padding: 10px 14px;
+  border: 1px solid var(--table-border-color);
+  vertical-align: top;
+  word-break: break-word;
 }
-.markdown-body > table:not(.not-markdown) td:first-child,
-.markdown-body .tab-pane > table:not(.not-markdown) td:first-child,
-.markdown-body > table:not(.not-markdown) th:first-child,
-.markdown-body .tab-pane > table:not(.not-markdown) th:first-child {
-  border-left: none;
-}
-.markdown-body > table:not(.not-markdown) tr,
-.markdown-body .tab-pane > table:not(.not-markdown) tr {
+.markdown-body > table:not(.not-markdown) tbody tr,
+.markdown-body .table-container > table:not(.not-markdown) tbody tr,
+.markdown-body .tab-pane > table:not(.not-markdown) tbody tr,
+.markdown-body blockquote > table:not(.not-markdown) tbody tr,
+.markdown-body li > table:not(.not-markdown) tbody tr {
   background-color: var(--background-color);
+  transition: background-color 0.15s ease;
 }
-.markdown-body > table:not(.not-markdown) tr:nth-child(2n),
-.markdown-body .tab-pane > table:not(.not-markdown) tr:nth-child(2n) {
+.markdown-body > table:not(.not-markdown) tbody tr:nth-child(2n),
+.markdown-body .table-container > table:not(.not-markdown) tbody tr:nth-child(2n),
+.markdown-body .tab-pane > table:not(.not-markdown) tbody tr:nth-child(2n),
+.markdown-body blockquote > table:not(.not-markdown) tbody tr:nth-child(2n),
+.markdown-body li > table:not(.not-markdown) tbody tr:nth-child(2n) {
   background-color: var(--second-background-color);
+}
+.markdown-body > table:not(.not-markdown) tbody tr:hover,
+.markdown-body .table-container > table:not(.not-markdown) tbody tr:hover,
+.markdown-body .tab-pane > table:not(.not-markdown) tbody tr:hover,
+.markdown-body blockquote > table:not(.not-markdown) tbody tr:hover,
+.markdown-body li > table:not(.not-markdown) tbody tr:hover {
+  background-color: var(--table-hover-bg);
 }
 .markdown-body mjx-container:not(.not-markdown) {
   display: inline;
