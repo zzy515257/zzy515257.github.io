@@ -1476,7 +1476,7 @@
 			<h1 id="Time-aware-Medication-Recommendation-via-Intervention-of-Dynamic-Treatment-Regimes"><a href="#Time-aware-Medication-Recommendation-via-Intervention-of-Dynamic-Treatment-Regimes" class="headerlink" title="Time-aware Medication Recommendation via Intervention of Dynamic Treatment Regimes"></a>Time-aware Medication Recommendation via Intervention of Dynamic Treatment Regimes</h1><h1 id="摘要"><a href="#摘要" class="headerlink" title="摘要"></a>摘要</h1><p><strong>患者数据集来源</strong>：</p>
 <p>electronic health record(EHR)</p>
 <p>Dynamic Treatment Regimes(DTRS)：确定患者的药物组合如何随着疾病治疗的演变而沿着变化,能有效地理解疾病-治疗之间的动态关系名为病人推荐及时的个性化的药物</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">DTRs既不是一种方法，也不是一种可以计算的值，而是指临床医学中客观存在的、决定患者用药组合如何随着疾病治疗的演变而发生改变的潜在规则。是指药物推荐过程中的决策过程，对不同疾病的治疗路径，相似的患者可能有相似的DTRS指的是具有相同病理特征和疾病发展阶段的患者，往往遵循同一套底层的医学治疗逻辑。</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">DTRs既不是一种方法，也不是一种可以计算的值，而是指临床医学中客观存在的、决定患者用药组合如何随着疾病治疗的演变而发生改变的潜在规则。是指药物推荐过程中的决策过程，对不同疾病的治疗路径，相似的患者可能有相似的DTRS指的是具有相同病理特征和疾病发展阶段的患者，往往遵循同一套底层的医学治疗逻辑。</span><br></pre></td></tr></table></figure></div>
 <p><strong>传统的药物推荐的缺点</strong>：</p>
 <p>1.只能推荐单一的治疗范式，忽略了病人可能处在不同的治疗阶段</p>
 <p>2.现存的方法常常忽略病人连续诊断的时间跨度信息</p>
@@ -1727,6 +1727,158 @@
 
         
             
+    <div id="waline"></div>
+    <script type="module" data-swup-reload-script>
+      import { init } from '/js/libs/waline.js';
+
+      (function() {
+        const startPath = location.pathname;
+        const startTime = Date.now();
+        const retryDelay = 200;
+        const retryLimit = 5000;
+        const defaultAvatarUrl = '/images/comment-avatar.svg';
+
+        const applyCommentAvatar = (root) => {
+          if (!root) return;
+          root.querySelectorAll('.wl-user img, .wl-user-avatar img, img.wl-avatar').forEach((img) => {
+            const src = img.getAttribute('src') || '';
+            if (!src || src.includes('gravatar') || src.includes('libravatar') || src.includes('sdn.geekzu.org') || src.includes('cravatar')) {
+              img.setAttribute('src', defaultAvatarUrl);
+            }
+            if (!img.dataset.avatarFallbackBound) {
+              img.dataset.avatarFallbackBound = '1';
+              img.addEventListener('error', () => {
+                if (img.getAttribute('src') !== defaultAvatarUrl) {
+                  img.setAttribute('src', defaultAvatarUrl);
+                }
+              });
+            }
+          });
+        };
+
+        const protectPangu = () => {
+          const pg = window.pangu;
+          if (!pg || pg.__walineProtected) return;
+          pg.__walineProtected = true;
+          const inWaline = (node) => {
+            let cur = node;
+            while (cur) {
+              if (cur.id === 'waline' || (cur.hasAttribute && cur.hasAttribute('data-waline'))) return true;
+              cur = cur.parentNode;
+            }
+            return false;
+          };
+          if (typeof pg.canIgnoreNode === 'function') {
+            const origIgnore = pg.canIgnoreNode.bind(pg);
+            pg.canIgnoreNode = function(node) {
+              return inWaline(node) || origIgnore(node);
+            };
+          }
+          if (typeof pg.spacingNode === 'function') {
+            const origSpacing = pg.spacingNode.bind(pg);
+            pg.spacingNode = function(node) {
+              if (inWaline(node)) return;
+              return origSpacing(node);
+            };
+          }
+        };
+
+        const runWaline = () => {
+          if (location.pathname !== startPath) {
+            return;
+          }
+
+          const container = document.getElementById('waline');
+          if (!container) {
+            if (Date.now() - startTime < retryLimit) {
+              setTimeout(runWaline, retryDelay);
+            }
+            return;
+          }
+
+          if (window.redefineWalineInstance?.destroy) {
+            window.redefineWalineInstance.destroy();
+          }
+
+          container.innerHTML = '';
+          window.redefineWalineInstance = init({
+            el: '#waline',
+            serverURL: 'https://example.example.com',
+            path: location.pathname,
+            dark: 'body[class~="dark-mode"]',
+            reaction: false,
+            requiredMeta: ['nick', 'mail'],
+            emoji: [],
+                      lang: 'zh-CN',
+          });
+
+          if (container.__avatarObserver) {
+            container.__avatarObserver.disconnect();
+          }
+          container.__avatarObserver = new MutationObserver(() => applyCommentAvatar(container));
+          container.__avatarObserver.observe(container, { childList: true, subtree: true });
+          applyCommentAvatar(container);
+        };
+
+        protectPangu();
+        document.addEventListener('DOMContentLoaded', protectPangu);
+        window.addEventListener('load', protectPangu);
+
+        let recoverCount = 0;
+        const scheduleRecover = () => {
+          [400, 1100].forEach((delay) => {
+            setTimeout(() => {
+              if (location.pathname !== startPath || recoverCount >= 2) return;
+              const c = document.getElementById('waline');
+              if (!c) return;
+              const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+              const cards = c.querySelectorAll('.wl-card-item').length;
+              const stuck = Boolean(c.querySelector('.wl-empty') || c.querySelector('.wl-loading'));
+              if (num > 0 && cards === 0 && stuck) {
+                recoverCount += 1;
+                protectPangu();
+                runWaline();
+              }
+            }, delay);
+          });
+        };
+
+        window.__redefineRunWaline = runWaline;
+
+        // Recover if Waline v3.6.0 hits Vue insertBefore bug on 0 -> 1 first comment or initial load
+        if (!window.__redefineWalineEmptyFix) {
+          window.__redefineWalineEmptyFix = true;
+          document.addEventListener('click', (ev) => {
+            const btn = ev.target?.closest?.('#waline button.wl-btn.primary');
+            if (!btn) return;
+            [500, 1200].forEach((delay) => {
+              setTimeout(() => {
+                const c = document.getElementById('waline');
+                if (!c) return;
+                const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+                const cards = c.querySelectorAll('.wl-card-item').length;
+                if (num > 0 && cards === 0 && (c.querySelector('.wl-empty') || c.querySelector('.wl-loading'))) {
+                  protectPangu();
+                  window.__redefineRunWaline?.();
+                }
+              }, delay);
+            });
+          });
+        }
+
+        const startAfterReady = () => {
+          protectPangu();
+          runWaline();
+          scheduleRecover();
+        };
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', () => setTimeout(startAfterReady, 60), { once: true });
+        } else {
+          setTimeout(startAfterReady, 60);
+        }
+      })();
+    </script>
+
 
 
         

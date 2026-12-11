@@ -253,7 +253,7 @@
   --highlight-addition: #144212;
   --highlight-deletion: #600;
 }
-pre,
+pre:not(.mermaid),
 .highlight {
   -webkit-text-size-adjust: none;
   overflow: auto;
@@ -271,6 +271,8 @@ code {
 }
 pre.mermaid {
   background-color: var(--background-color);
+  white-space: normal !important;
+  padding: 0 !important;
 }
 pre.mermaid svg {
   display: block;
@@ -286,23 +288,32 @@ code {
 .main-content code {
   font-size: 0.9em;
 }
-pre {
+pre:not(.mermaid) {
   font-size: 0.9rem !important;
-  padding-top: 14px !important;
+  padding: 14px 18px !important;
   tab-size: 4;
+  white-space: pre-wrap !important;
+  word-break: break-word !important;
+  overflow-wrap: anywhere !important;
+  overflow-x: hidden !important;
+  border-radius: 10px;
 }
-pre code {
+pre:not(.mermaid) code {
   padding: 0;
   color: var(--highlight-foreground);
   background: none;
   text-shadow: none;
+  white-space: pre-wrap !important;
+  word-break: break-word !important;
+  overflow-wrap: anywhere !important;
 }
 .highlight {
-  border-radius: 0px 0px 18px 18px;
-  padding-bottom: 5px;
-  overflow: auto;
+  border-radius: 10px;
+  padding: 0;
+  width: 100% !important;
+  overflow-x: hidden !important;
+  overflow-y: visible;
   margin: 0 !important;
-  border-top: 1px solid var(--shadow-color-1);
 }
 .highlight:hover::-webkit-scrollbar-thumb {
   border: 3px solid rgba(183,183,183,0.3);
@@ -325,11 +336,15 @@ pre code {
 .highlight pre {
   border: none;
   margin: 0;
-  padding: 10px 0;
+  padding: 14px 18px 22px 18px !important;
+  white-space: pre-wrap !important;
+  word-break: break-word !important;
+  overflow-wrap: anywhere !important;
 }
 .highlight table {
   margin: 0;
-  width: auto;
+  width: 100% !important;
+  table-layout: fixed !important;
   border: none;
   border-spacing: unset;
 }
@@ -341,7 +356,7 @@ pre code {
   font-size: 1rem;
   color: var(--highlight-foreground);
   line-height: 1rem;
-  margin-bottom: 1rem;
+  margin-bottom: 0.5rem;
 }
 .highlight figcaption a {
   float: right;
@@ -350,18 +365,22 @@ pre code {
 .highlight figcaption a:hover {
   border-bottom-color: var(--highlight-foreground);
 }
-.highlight .gutter pre {
-  padding-left: 10px;
-  padding-right: 10px;
-  color: var(--highlight-gutter-color);
-  text-align: center;
-  background-color: var(--highlight-gutter-bg-color);
+.highlight .gutter {
+  display: none !important;
 }
 .highlight .code pre {
-  width: 100%;
-  padding-left: 10px;
-  padding-right: 10px;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 14px 18px 22px 18px !important;
+  white-space: pre-wrap !important;
+  word-break: break-word !important;
+  overflow-wrap: anywhere !important;
   background-color: var(--highlight-background);
+}
+.highlight .code .line {
+  white-space: pre-wrap !important;
+  word-break: break-word !important;
+  overflow-wrap: anywhere !important;
 }
 .gutter {
   -webkit-user-select: none;

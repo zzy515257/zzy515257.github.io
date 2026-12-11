@@ -1486,8 +1486,8 @@
 <p>全局层面使用的是MPNN编码器逐层捕获全部的药物分子信息。局部层面采用（ bipartite encoder）二分类编码器，将药物分子拆分成更小的功能团，与其与更小的功能组联系</p>
 <p>2.DDI可以控制的损失函数</p>
 <p>受pid控制器的启发，组合监督损失和无监督控制器相组合，设计了可变的DDI控制器，若DDI率超过阈值DDI抑制信号会被强调</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">PID控制器（比例-积分-微分控制器）是工业控制领域应用最广泛的反馈控制机制，已有近70年历史。它的核心思想是：通过持续测量“实际输出”与“期望目标”之间的误差，动态调整控制量，使系统输出稳定在目标值附近。</span><br><span class="line"></span><br><span class="line">它由三个核心部分组成：</span><br><span class="line"></span><br><span class="line">比例项（P）：根据当前误差的大小进行调节。误差越大，调节力度越强。</span><br><span class="line"></span><br><span class="line">积分项（I）：累积历史误差，用于消除长期存在的稳态偏差。</span><br><span class="line"></span><br><span class="line">微分项（D）：预测误差的变化趋势，提前进行调节，避免系统“矫枉过正”。</span><br><span class="line"></span><br><span class="line">PID控制器被借鉴到深度学习领域，用于优化网络训练过程。例如，CVPR 2018的一篇论文就利用PID思想来优化随机梯度下降，有效减少了训练中的震荡现象。SafeDrug正是受此启发，将其用于动态平衡推荐准确性与用药安全性。</span><br><span class="line"></span><br></pre></td></tr></table></figure></div>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">VGG、ResNet、DenseNet等主流架构大多使用SGD-Momentum进行优化，它通过同时考虑历史梯度和当前梯度来更新权重。</span><br><span class="line"></span><br><span class="line">然而，SGD-Momentum存在一个固有缺陷——过冲问题（Overshoot Problem）。在优化过程中，参数更新量可能会越过最优点，导致损失函数在最小值附近来回震荡，而不是平稳收敛。这种震荡阻碍了网络的快速收敛，造成了不必要的训练时间消耗。</span><br><span class="line"></span><br><span class="line">论文的关键洞察在于：SGD-Momentum的过冲问题，本质上是控制系统中典型的“超调”现象。而控制领域早已有成熟的解决方案——PID控制器。</span><br><span class="line"> 核心方法：将优化过程视为控制系统</span><br><span class="line">论文的核心思路是将深度网络的训练过程类比为一个控制系统：</span><br><span class="line"></span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">PID控制器（比例-积分-微分控制器）是工业控制领域应用最广泛的反馈控制机制，已有近70年历史。它的核心思想是：通过持续测量“实际输出”与“期望目标”之间的误差，动态调整控制量，使系统输出稳定在目标值附近。</span><br><span class="line"></span><br><span class="line">它由三个核心部分组成：</span><br><span class="line"></span><br><span class="line">比例项（P）：根据当前误差的大小进行调节。误差越大，调节力度越强。</span><br><span class="line"></span><br><span class="line">积分项（I）：累积历史误差，用于消除长期存在的稳态偏差。</span><br><span class="line"></span><br><span class="line">微分项（D）：预测误差的变化趋势，提前进行调节，避免系统“矫枉过正”。</span><br><span class="line"></span><br><span class="line">PID控制器被借鉴到深度学习领域，用于优化网络训练过程。例如，CVPR 2018的一篇论文就利用PID思想来优化随机梯度下降，有效减少了训练中的震荡现象。SafeDrug正是受此启发，将其用于动态平衡推荐准确性与用药安全性。</span><br><span class="line"></span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">VGG、ResNet、DenseNet等主流架构大多使用SGD-Momentum进行优化，它通过同时考虑历史梯度和当前梯度来更新权重。</span><br><span class="line"></span><br><span class="line">然而，SGD-Momentum存在一个固有缺陷——过冲问题（Overshoot Problem）。在优化过程中，参数更新量可能会越过最优点，导致损失函数在最小值附近来回震荡，而不是平稳收敛。这种震荡阻碍了网络的快速收敛，造成了不必要的训练时间消耗。</span><br><span class="line"></span><br><span class="line">论文的关键洞察在于：SGD-Momentum的过冲问题，本质上是控制系统中典型的“超调”现象。而控制领域早已有成熟的解决方案——PID控制器。</span><br><span class="line"> 核心方法：将优化过程视为控制系统</span><br><span class="line">论文的核心思路是将深度网络的训练过程类比为一个控制系统：</span><br><span class="line"></span><br></pre></td></tr></table></figure></div>
 <p><img  
                      lazyload
                      src="/images/loading.svg"
@@ -1573,8 +1573,8 @@
                       alt="image-20261020143342486"
                 ></p>
 <h1 id="代码debug"><a href="#代码debug" class="headerlink" title="代码debug"></a>代码debug</h1><h2 id="数据的输入"><a href="#数据的输入" class="headerlink" title="数据的输入"></a>数据的输入</h2><p>1.数据清洗—med_process</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br></pre></td><td class="code"><pre><span class="line">def med_process(med_file):</span><br><span class="line">    med_pd = pd.read_csv(med_file, dtype=&#123;&quot;NDC&quot;: &quot;category&quot;&#125;)   #创建pd对象，读取csv文件</span><br><span class="line">    med_pd.drop</span><br><span class="line">    #删除不需要的列,axis=1表示列，0表示行 inplace=True：原地修改。直接在原 DataFrame 上删除，而不是返回一个新的副本     </span><br><span class="line">        columns=[],</span><br><span class="line">        axis=1,                                   </span><br><span class="line">        inplace=True,</span><br><span class="line">    )</span><br><span class="line">    med_pd.drop(index=med_pd[med_pd[&quot;NDC&quot;] == &quot;0&quot;].index, axis=0, inplace=True)</span><br><span class="line">    #删除ndc为0的行，ndc为药物编号，ndc为0，表示医生没有录入药物，为无效数据</span><br><span class="line">    </span><br><span class="line">    med_pd.fillna(method=&quot;pad&quot;, inplace=True)</span><br><span class="line">    ###缺失值填充，如果当前行的值为NAN就用它上一行的数据来填补，pad值向前填充，PRESCRIPTIONS.csv中医生开了一组医嘱（同一个	药，但不同剂量或频次），系统在导出 CSV 时，可能会拆成好几行</span><br><span class="line">							第 1 行：NDC_01, 阿司匹林, 剂量100mg</span><br><span class="line">							第 2 行：(空), (空), 剂量50mg</span><br><span class="line">							第 3 行：(空), (空), 剂量25mg</span><br><span class="line">	###</span><br><span class="line">    </span><br><span class="line">    med_pd.dropna(inplace=True)</span><br><span class="line">    #删除缺失值的行或列对于某些数据第一行开始就是空的，，fillna无法填充，所以就整行整列都删掉</span><br><span class="line">    </span><br><span class="line">    med_pd.drop_duplicates(inplace=True)</span><br><span class="line">    #删除完全相同的的重复行</span><br><span class="line">    </span><br><span class="line">    med_pd[&quot;ICUSTAY_ID&quot;] = med_pd[&quot;ICUSTAY_ID&quot;].astype(&quot;int64&quot;)</span><br><span class="line">    #把 ICUSTAY_ID 这一列强制转换为 64 位整数。因为原始数据里可能因为有空值或浮点数，被 Pandas 自动识别成了 float64（如 301.0），转成整数后方便后续排序和展示。</span><br><span class="line">    </span><br><span class="line">    </span><br><span class="line">    </span><br><span class="line">    med_pd[&quot;STARTDATE&quot;] = pd.to_datetime(</span><br><span class="line">        med_pd[&quot;STARTDATE&quot;], format=&quot;%Y-%m-%d %H:%M:%S&quot;</span><br><span class="line">    )</span><br><span class="line">    #把字符串格式的时间转换成 Pandas 的 Timestamp 对象，这是时间序列处理的基础</span><br><span class="line">    </span><br><span class="line">    med_pd.sort_values(</span><br><span class="line">        by=[&quot;SUBJECT_ID&quot;, &quot;HADM_ID&quot;, &quot;ICUSTAY_ID&quot;, &quot;STARTDATE&quot;], inplace=True</span><br><span class="line">    )</span><br><span class="line">    #指定排序顺序</span><br><span class="line">    </span><br><span class="line">    med_pd = med_pd.reset_index(drop=True)</span><br><span class="line">	#经过上面的排序，index已经打乱，删除原来的索引chong&#x27;xin&#x27;pai&#x27;xv</span><br><span class="line">    med_pd = med_pd.drop(columns=[&quot;ICUSTAY_ID&quot;])</span><br><span class="line">    med_pd = med_pd.drop_duplicates()</span><br><span class="line">    med_pd = med_pd.reset_index(drop=True)</span><br><span class="line"></span><br><span class="line">    return med_pd	</span><br></pre></td></tr></table></figure></div>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"></span><br><span class="line"># ATC3-to-drugname，将atc3转换为药物名字</span><br><span class="line"></span><br><span class="line">def ATC3toDrug(med_pd):</span><br><span class="line">    atc3toDrugDict = &#123;&#125;</span><br><span class="line">    for atc3, drugname in med_pd[[&quot;ATC3&quot;, &quot;DRUG&quot;]].values:    #</span><br><span class="line">        if atc3 in atc3toDrugDict:</span><br><span class="line">            atc3toDrugDict[atc3].add(drugname)</span><br><span class="line">        else:</span><br><span class="line">            atc3toDrugDict[atc3] = set(drugname)</span><br><span class="line"></span><br><span class="line">    return atc3toDrugDict</span><br><span class="line"></span><br><span class="line"></span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">def med_process(med_file):</span><br><span class="line">    med_pd = pd.read_csv(med_file, dtype=&#123;&quot;NDC&quot;: &quot;category&quot;&#125;)   #创建pd对象，读取csv文件</span><br><span class="line">    med_pd.drop</span><br><span class="line">    #删除不需要的列,axis=1表示列，0表示行 inplace=True：原地修改。直接在原 DataFrame 上删除，而不是返回一个新的副本     </span><br><span class="line">        columns=[],</span><br><span class="line">        axis=1,                                   </span><br><span class="line">        inplace=True,</span><br><span class="line">    )</span><br><span class="line">    med_pd.drop(index=med_pd[med_pd[&quot;NDC&quot;] == &quot;0&quot;].index, axis=0, inplace=True)</span><br><span class="line">    #删除ndc为0的行，ndc为药物编号，ndc为0，表示医生没有录入药物，为无效数据</span><br><span class="line">    </span><br><span class="line">    med_pd.fillna(method=&quot;pad&quot;, inplace=True)</span><br><span class="line">    ###缺失值填充，如果当前行的值为NAN就用它上一行的数据来填补，pad值向前填充，PRESCRIPTIONS.csv中医生开了一组医嘱（同一个	药，但不同剂量或频次），系统在导出 CSV 时，可能会拆成好几行</span><br><span class="line">							第 1 行：NDC_01, 阿司匹林, 剂量100mg</span><br><span class="line">							第 2 行：(空), (空), 剂量50mg</span><br><span class="line">							第 3 行：(空), (空), 剂量25mg</span><br><span class="line">	###</span><br><span class="line">    </span><br><span class="line">    med_pd.dropna(inplace=True)</span><br><span class="line">    #删除缺失值的行或列对于某些数据第一行开始就是空的，，fillna无法填充，所以就整行整列都删掉</span><br><span class="line">    </span><br><span class="line">    med_pd.drop_duplicates(inplace=True)</span><br><span class="line">    #删除完全相同的的重复行</span><br><span class="line">    </span><br><span class="line">    med_pd[&quot;ICUSTAY_ID&quot;] = med_pd[&quot;ICUSTAY_ID&quot;].astype(&quot;int64&quot;)</span><br><span class="line">    #把 ICUSTAY_ID 这一列强制转换为 64 位整数。因为原始数据里可能因为有空值或浮点数，被 Pandas 自动识别成了 float64（如 301.0），转成整数后方便后续排序和展示。</span><br><span class="line">    </span><br><span class="line">    </span><br><span class="line">    </span><br><span class="line">    med_pd[&quot;STARTDATE&quot;] = pd.to_datetime(</span><br><span class="line">        med_pd[&quot;STARTDATE&quot;], format=&quot;%Y-%m-%d %H:%M:%S&quot;</span><br><span class="line">    )</span><br><span class="line">    #把字符串格式的时间转换成 Pandas 的 Timestamp 对象，这是时间序列处理的基础</span><br><span class="line">    </span><br><span class="line">    med_pd.sort_values(</span><br><span class="line">        by=[&quot;SUBJECT_ID&quot;, &quot;HADM_ID&quot;, &quot;ICUSTAY_ID&quot;, &quot;STARTDATE&quot;], inplace=True</span><br><span class="line">    )</span><br><span class="line">    #指定排序顺序</span><br><span class="line">    </span><br><span class="line">    med_pd = med_pd.reset_index(drop=True)</span><br><span class="line">	#经过上面的排序，index已经打乱，删除原来的索引chong&#x27;xin&#x27;pai&#x27;xv</span><br><span class="line">    med_pd = med_pd.drop(columns=[&quot;ICUSTAY_ID&quot;])</span><br><span class="line">    med_pd = med_pd.drop_duplicates()</span><br><span class="line">    med_pd = med_pd.reset_index(drop=True)</span><br><span class="line"></span><br><span class="line">    return med_pd	</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line"></span><br><span class="line"># ATC3-to-drugname，将atc3转换为药物名字</span><br><span class="line"></span><br><span class="line">def ATC3toDrug(med_pd):</span><br><span class="line">    atc3toDrugDict = &#123;&#125;</span><br><span class="line">    for atc3, drugname in med_pd[[&quot;ATC3&quot;, &quot;DRUG&quot;]].values:    #</span><br><span class="line">        if atc3 in atc3toDrugDict:</span><br><span class="line">            atc3toDrugDict[atc3].add(drugname)</span><br><span class="line">        else:</span><br><span class="line">            atc3toDrugDict[atc3] = set(drugname)</span><br><span class="line"></span><br><span class="line">    return atc3toDrugDict</span><br><span class="line"></span><br><span class="line"></span><br></pre></td></tr></table></figure></div>
 <p><img  
                      lazyload
                      src="/images/loading.svg"
@@ -1682,6 +1682,158 @@
 
         
             
+    <div id="waline"></div>
+    <script type="module" data-swup-reload-script>
+      import { init } from '/js/libs/waline.js';
+
+      (function() {
+        const startPath = location.pathname;
+        const startTime = Date.now();
+        const retryDelay = 200;
+        const retryLimit = 5000;
+        const defaultAvatarUrl = '/images/comment-avatar.svg';
+
+        const applyCommentAvatar = (root) => {
+          if (!root) return;
+          root.querySelectorAll('.wl-user img, .wl-user-avatar img, img.wl-avatar').forEach((img) => {
+            const src = img.getAttribute('src') || '';
+            if (!src || src.includes('gravatar') || src.includes('libravatar') || src.includes('sdn.geekzu.org') || src.includes('cravatar')) {
+              img.setAttribute('src', defaultAvatarUrl);
+            }
+            if (!img.dataset.avatarFallbackBound) {
+              img.dataset.avatarFallbackBound = '1';
+              img.addEventListener('error', () => {
+                if (img.getAttribute('src') !== defaultAvatarUrl) {
+                  img.setAttribute('src', defaultAvatarUrl);
+                }
+              });
+            }
+          });
+        };
+
+        const protectPangu = () => {
+          const pg = window.pangu;
+          if (!pg || pg.__walineProtected) return;
+          pg.__walineProtected = true;
+          const inWaline = (node) => {
+            let cur = node;
+            while (cur) {
+              if (cur.id === 'waline' || (cur.hasAttribute && cur.hasAttribute('data-waline'))) return true;
+              cur = cur.parentNode;
+            }
+            return false;
+          };
+          if (typeof pg.canIgnoreNode === 'function') {
+            const origIgnore = pg.canIgnoreNode.bind(pg);
+            pg.canIgnoreNode = function(node) {
+              return inWaline(node) || origIgnore(node);
+            };
+          }
+          if (typeof pg.spacingNode === 'function') {
+            const origSpacing = pg.spacingNode.bind(pg);
+            pg.spacingNode = function(node) {
+              if (inWaline(node)) return;
+              return origSpacing(node);
+            };
+          }
+        };
+
+        const runWaline = () => {
+          if (location.pathname !== startPath) {
+            return;
+          }
+
+          const container = document.getElementById('waline');
+          if (!container) {
+            if (Date.now() - startTime < retryLimit) {
+              setTimeout(runWaline, retryDelay);
+            }
+            return;
+          }
+
+          if (window.redefineWalineInstance?.destroy) {
+            window.redefineWalineInstance.destroy();
+          }
+
+          container.innerHTML = '';
+          window.redefineWalineInstance = init({
+            el: '#waline',
+            serverURL: 'https://example.example.com',
+            path: location.pathname,
+            dark: 'body[class~="dark-mode"]',
+            reaction: false,
+            requiredMeta: ['nick', 'mail'],
+            emoji: [],
+                      lang: 'zh-CN',
+          });
+
+          if (container.__avatarObserver) {
+            container.__avatarObserver.disconnect();
+          }
+          container.__avatarObserver = new MutationObserver(() => applyCommentAvatar(container));
+          container.__avatarObserver.observe(container, { childList: true, subtree: true });
+          applyCommentAvatar(container);
+        };
+
+        protectPangu();
+        document.addEventListener('DOMContentLoaded', protectPangu);
+        window.addEventListener('load', protectPangu);
+
+        let recoverCount = 0;
+        const scheduleRecover = () => {
+          [400, 1100].forEach((delay) => {
+            setTimeout(() => {
+              if (location.pathname !== startPath || recoverCount >= 2) return;
+              const c = document.getElementById('waline');
+              if (!c) return;
+              const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+              const cards = c.querySelectorAll('.wl-card-item').length;
+              const stuck = Boolean(c.querySelector('.wl-empty') || c.querySelector('.wl-loading'));
+              if (num > 0 && cards === 0 && stuck) {
+                recoverCount += 1;
+                protectPangu();
+                runWaline();
+              }
+            }, delay);
+          });
+        };
+
+        window.__redefineRunWaline = runWaline;
+
+        // Recover if Waline v3.6.0 hits Vue insertBefore bug on 0 -> 1 first comment or initial load
+        if (!window.__redefineWalineEmptyFix) {
+          window.__redefineWalineEmptyFix = true;
+          document.addEventListener('click', (ev) => {
+            const btn = ev.target?.closest?.('#waline button.wl-btn.primary');
+            if (!btn) return;
+            [500, 1200].forEach((delay) => {
+              setTimeout(() => {
+                const c = document.getElementById('waline');
+                if (!c) return;
+                const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+                const cards = c.querySelectorAll('.wl-card-item').length;
+                if (num > 0 && cards === 0 && (c.querySelector('.wl-empty') || c.querySelector('.wl-loading'))) {
+                  protectPangu();
+                  window.__redefineRunWaline?.();
+                }
+              }, delay);
+            });
+          });
+        }
+
+        const startAfterReady = () => {
+          protectPangu();
+          runWaline();
+          scheduleRecover();
+        };
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', () => setTimeout(startAfterReady, 60), { once: true });
+        } else {
+          setTimeout(startAfterReady, 60);
+        }
+      })();
+    </script>
+
 
 
         

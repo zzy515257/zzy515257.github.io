@@ -1518,7 +1518,7 @@ R(f) \leq \hat{R}_Y(f) + O \left( \frac{1}{Y} \cdot \sqrt{\frac{C(F)}{n}} \right
 <p>$R(f)$（泛化误差）：模型面对未来新患者时的真实预测出错率，也就是我们最想压低的指标。</p>
 <p>$\hat{R}_{\gamma}(f)$（经验间隔违背率）：现有数据中预测间隔 $\gamma(v, y) \le \gamma$ 的样本比例</p>
 <p>$O\left(\frac{1}{\gamma} \cdot \sqrt{\frac{C(\mathcal{F})}{n} }\right)$（复杂度惩罚项）：其中 $C(\mathcal{F})$ 是模型本身的复杂程度，$n$ 是训练样本量，$\gamma$ 是要求的“安全间隔宽度”。数据量 $n$ 越大、模型复杂度越可控、安全间隔 $\gamma$ 越宽，这一项就越小。   </p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">什么是基于间隔</span><br><span class="line">在传统机器学习理论（如经典的 0-1 损失与 VC 维理论）中，估算泛化误差时只看“训练集错误率”——答对算 0 错，答错算 1 错。但这会忽略一个致命差异。</span><br><span class="line"></span><br><span class="line">打个比方，有两位医学生做同一套模拟考卷，两人在模拟考上都拿了满分（训练错误率都是 0%）：</span><br><span class="line"></span><br><span class="line">学生 A（小间隔）：很多关键题都是靠蒙的，选项之间犹豫不决，勉强踩线选对。</span><br><span class="line"></span><br><span class="line">学生 B（大间隔）：每道题都思路清晰、远超及格线，非常有把握地选出正确答案。</span><br><span class="line"></span><br><span class="line">如果只看“训练错误率”，两人的表现一模一样；但一上真实考场（遇到没见过的新病例），学生 B 的出错上限一定远低于学生 A。</span><br><span class="line"></span><br><span class="line">Margin-based Generalization Bound 就是把这种直觉写成了严谨的数学定理（最早著名于解释支持向量机 SVM 和 Boosting 为什么不容易过拟合）：决定一个模型能不能泛化好的关键，不只是把训练样本分对，而是要让尽量多的样本以“足够大的间隔”远离决策边界。 </span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">什么是基于间隔</span><br><span class="line">在传统机器学习理论（如经典的 0-1 损失与 VC 维理论）中，估算泛化误差时只看“训练集错误率”——答对算 0 错，答错算 1 错。但这会忽略一个致命差异。</span><br><span class="line"></span><br><span class="line">打个比方，有两位医学生做同一套模拟考卷，两人在模拟考上都拿了满分（训练错误率都是 0%）：</span><br><span class="line"></span><br><span class="line">学生 A（小间隔）：很多关键题都是靠蒙的，选项之间犹豫不决，勉强踩线选对。</span><br><span class="line"></span><br><span class="line">学生 B（大间隔）：每道题都思路清晰、远超及格线，非常有把握地选出正确答案。</span><br><span class="line"></span><br><span class="line">如果只看“训练错误率”，两人的表现一模一样；但一上真实考场（遇到没见过的新病例），学生 B 的出错上限一定远低于学生 A。</span><br><span class="line"></span><br><span class="line">Margin-based Generalization Bound 就是把这种直觉写成了严谨的数学定理（最早著名于解释支持向量机 SVM 和 Boosting 为什么不容易过拟合）：决定一个模型能不能泛化好的关键，不只是把训练样本分对，而是要让尽量多的样本以“足够大的间隔”远离决策边界。 </span><br></pre></td></tr></table></figure></div>
 <h1 id="4-模型实现"><a href="#4-模型实现" class="headerlink" title="4.模型实现:"></a>4.模型实现:</h1><p><img  
                      lazyload
                      src="/images/loading.svg"
@@ -1674,6 +1674,158 @@ s_{diag}(v, h) = \frac{|D_v \cap D_h|}{|D_v \cup D_h|},</script><p>特别的，�
 
         
             
+    <div id="waline"></div>
+    <script type="module" data-swup-reload-script>
+      import { init } from '/js/libs/waline.js';
+
+      (function() {
+        const startPath = location.pathname;
+        const startTime = Date.now();
+        const retryDelay = 200;
+        const retryLimit = 5000;
+        const defaultAvatarUrl = '/images/comment-avatar.svg';
+
+        const applyCommentAvatar = (root) => {
+          if (!root) return;
+          root.querySelectorAll('.wl-user img, .wl-user-avatar img, img.wl-avatar').forEach((img) => {
+            const src = img.getAttribute('src') || '';
+            if (!src || src.includes('gravatar') || src.includes('libravatar') || src.includes('sdn.geekzu.org') || src.includes('cravatar')) {
+              img.setAttribute('src', defaultAvatarUrl);
+            }
+            if (!img.dataset.avatarFallbackBound) {
+              img.dataset.avatarFallbackBound = '1';
+              img.addEventListener('error', () => {
+                if (img.getAttribute('src') !== defaultAvatarUrl) {
+                  img.setAttribute('src', defaultAvatarUrl);
+                }
+              });
+            }
+          });
+        };
+
+        const protectPangu = () => {
+          const pg = window.pangu;
+          if (!pg || pg.__walineProtected) return;
+          pg.__walineProtected = true;
+          const inWaline = (node) => {
+            let cur = node;
+            while (cur) {
+              if (cur.id === 'waline' || (cur.hasAttribute && cur.hasAttribute('data-waline'))) return true;
+              cur = cur.parentNode;
+            }
+            return false;
+          };
+          if (typeof pg.canIgnoreNode === 'function') {
+            const origIgnore = pg.canIgnoreNode.bind(pg);
+            pg.canIgnoreNode = function(node) {
+              return inWaline(node) || origIgnore(node);
+            };
+          }
+          if (typeof pg.spacingNode === 'function') {
+            const origSpacing = pg.spacingNode.bind(pg);
+            pg.spacingNode = function(node) {
+              if (inWaline(node)) return;
+              return origSpacing(node);
+            };
+          }
+        };
+
+        const runWaline = () => {
+          if (location.pathname !== startPath) {
+            return;
+          }
+
+          const container = document.getElementById('waline');
+          if (!container) {
+            if (Date.now() - startTime < retryLimit) {
+              setTimeout(runWaline, retryDelay);
+            }
+            return;
+          }
+
+          if (window.redefineWalineInstance?.destroy) {
+            window.redefineWalineInstance.destroy();
+          }
+
+          container.innerHTML = '';
+          window.redefineWalineInstance = init({
+            el: '#waline',
+            serverURL: 'https://example.example.com',
+            path: location.pathname,
+            dark: 'body[class~="dark-mode"]',
+            reaction: false,
+            requiredMeta: ['nick', 'mail'],
+            emoji: [],
+                      lang: 'zh-CN',
+          });
+
+          if (container.__avatarObserver) {
+            container.__avatarObserver.disconnect();
+          }
+          container.__avatarObserver = new MutationObserver(() => applyCommentAvatar(container));
+          container.__avatarObserver.observe(container, { childList: true, subtree: true });
+          applyCommentAvatar(container);
+        };
+
+        protectPangu();
+        document.addEventListener('DOMContentLoaded', protectPangu);
+        window.addEventListener('load', protectPangu);
+
+        let recoverCount = 0;
+        const scheduleRecover = () => {
+          [400, 1100].forEach((delay) => {
+            setTimeout(() => {
+              if (location.pathname !== startPath || recoverCount >= 2) return;
+              const c = document.getElementById('waline');
+              if (!c) return;
+              const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+              const cards = c.querySelectorAll('.wl-card-item').length;
+              const stuck = Boolean(c.querySelector('.wl-empty') || c.querySelector('.wl-loading'));
+              if (num > 0 && cards === 0 && stuck) {
+                recoverCount += 1;
+                protectPangu();
+                runWaline();
+              }
+            }, delay);
+          });
+        };
+
+        window.__redefineRunWaline = runWaline;
+
+        // Recover if Waline v3.6.0 hits Vue insertBefore bug on 0 -> 1 first comment or initial load
+        if (!window.__redefineWalineEmptyFix) {
+          window.__redefineWalineEmptyFix = true;
+          document.addEventListener('click', (ev) => {
+            const btn = ev.target?.closest?.('#waline button.wl-btn.primary');
+            if (!btn) return;
+            [500, 1200].forEach((delay) => {
+              setTimeout(() => {
+                const c = document.getElementById('waline');
+                if (!c) return;
+                const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+                const cards = c.querySelectorAll('.wl-card-item').length;
+                if (num > 0 && cards === 0 && (c.querySelector('.wl-empty') || c.querySelector('.wl-loading'))) {
+                  protectPangu();
+                  window.__redefineRunWaline?.();
+                }
+              }, delay);
+            });
+          });
+        }
+
+        const startAfterReady = () => {
+          protectPangu();
+          runWaline();
+          scheduleRecover();
+        };
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', () => setTimeout(startAfterReady, 60), { once: true });
+        } else {
+          setTimeout(startAfterReady, 60);
+        }
+      })();
+    </script>
+
 
 
         

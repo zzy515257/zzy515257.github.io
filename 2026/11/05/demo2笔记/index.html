@@ -1463,7 +1463,7 @@
 		<div class="article-content markdown-body px-2 sm:px-6 md:px-8 pb-8">
 			<h1 id="一-代码笔记"><a href="#一-代码笔记" class="headerlink" title="一.代码笔记"></a>一.代码笔记</h1><h2 id="1-argparse类"><a href="#1-argparse类" class="headerlink" title="1.argparse类"></a>1.argparse类</h2><p><code>argparse.ArgumentParser</code> 严格来说不是“函数”，而是 Python 标准库 <code>argparse</code> 里的一个<strong>类</strong>。<br>你写 <code>argparse.ArgumentParser(...)</code> 时，是在<strong>创建这个类的实例</strong>，也就是创建一个“命令行参数解析器”对象。</p>
 <p>它的作用是：<br>让你在运行 Python 脚本时，可以通过命令行传入参数，例如：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">python train.py --config config.json --experiment msra_bert</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">python train.py --config config.json --experiment msra_bert</span><br></pre></td></tr></table></figure></div>
 <p><img  
                      lazyload
                      src="/images/loading.svg"
@@ -1483,7 +1483,7 @@
                       alt="image-20260921002957928"
                 ></p>
 <p>完整例子</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><span class="line"># demo.py</span><br><span class="line">import argparse</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">def main():</span><br><span class="line">    parser = argparse.ArgumentParser(description=&quot;参数解析示例&quot;)</span><br><span class="line"></span><br><span class="line">    parser.add_argument(&quot;--config&quot;, type=str, default=&quot;config.json&quot;, help=&quot;配置文件路径&quot;)</span><br><span class="line">    parser.add_argument(&quot;--experiment&quot;, type=str, default=None, help=&quot;实验名&quot;)</span><br><span class="line">    parser.add_argument(&quot;--epochs&quot;, type=int, default=10, help=&quot;训练轮数&quot;)</span><br><span class="line">    parser.add_argument(&quot;--lr&quot;, type=float, default=2e-5, help=&quot;学习率&quot;)</span><br><span class="line">    parser.add_argument(&quot;--use_swanlab&quot;, action=&quot;store_true&quot;, help=&quot;是否启用 SwanLab&quot;)</span><br><span class="line"></span><br><span class="line">    args = parser.parse_args()</span><br><span class="line"></span><br><span class="line">    print(&quot;config =&quot;, args.config)</span><br><span class="line">    print(&quot;experiment =&quot;, args.experiment)</span><br><span class="line">    print(&quot;epochs =&quot;, args.epochs)</span><br><span class="line">    print(&quot;lr =&quot;, args.lr)</span><br><span class="line">    print(&quot;use_swanlab =&quot;, args.use_swanlab)</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">if __name__ == &quot;__main__&quot;:</span><br><span class="line">    main()</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line"># demo.py</span><br><span class="line">import argparse</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">def main():</span><br><span class="line">    parser = argparse.ArgumentParser(description=&quot;参数解析示例&quot;)</span><br><span class="line"></span><br><span class="line">    parser.add_argument(&quot;--config&quot;, type=str, default=&quot;config.json&quot;, help=&quot;配置文件路径&quot;)</span><br><span class="line">    parser.add_argument(&quot;--experiment&quot;, type=str, default=None, help=&quot;实验名&quot;)</span><br><span class="line">    parser.add_argument(&quot;--epochs&quot;, type=int, default=10, help=&quot;训练轮数&quot;)</span><br><span class="line">    parser.add_argument(&quot;--lr&quot;, type=float, default=2e-5, help=&quot;学习率&quot;)</span><br><span class="line">    parser.add_argument(&quot;--use_swanlab&quot;, action=&quot;store_true&quot;, help=&quot;是否启用 SwanLab&quot;)</span><br><span class="line"></span><br><span class="line">    args = parser.parse_args()</span><br><span class="line"></span><br><span class="line">    print(&quot;config =&quot;, args.config)</span><br><span class="line">    print(&quot;experiment =&quot;, args.experiment)</span><br><span class="line">    print(&quot;epochs =&quot;, args.epochs)</span><br><span class="line">    print(&quot;lr =&quot;, args.lr)</span><br><span class="line">    print(&quot;use_swanlab =&quot;, args.use_swanlab)</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">if __name__ == &quot;__main__&quot;:</span><br><span class="line">    main()</span><br></pre></td></tr></table></figure></div>
 <p><img  
                      lazyload
                      src="/images/loading.svg"
@@ -1654,7 +1654,7 @@
                      data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260922090915971.png"
                       alt="image-20260922090915971"
                 ></p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"></span><br><span class="line">for pred, label in zip(pred_ids, label_ids):</span><br><span class="line">#将预测值的id与标签id分别传给pred, label</span><br><span class="line">    p_list, t_list = [], []</span><br><span class="line">    for p, l in zip(pred, label):</span><br><span class="line">        if l == -100:</span><br><span class="line">            continue</span><br><span class="line">        p_list.append(id2label[int(p)])</span><br><span class="line">        t_list.append(id2label[int(l)])</span><br><span class="line">    preds.append(p_list)</span><br><span class="line">    trues.append(t_list)</span><br><span class="line"></span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line"></span><br><span class="line">for pred, label in zip(pred_ids, label_ids):</span><br><span class="line">#将预测值的id与标签id分别传给pred, label</span><br><span class="line">    p_list, t_list = [], []</span><br><span class="line">    for p, l in zip(pred, label):</span><br><span class="line">        if l == -100:</span><br><span class="line">            continue</span><br><span class="line">        p_list.append(id2label[int(p)])</span><br><span class="line">        t_list.append(id2label[int(l)])</span><br><span class="line">    preds.append(p_list)</span><br><span class="line">    trues.append(t_list)</span><br><span class="line"></span><br></pre></td></tr></table></figure></div>
 <p><img  
                      lazyload
                      src="/images/loading.svg"
@@ -1837,12 +1837,12 @@
 		<div class="article-nav my-8 flex justify-between items-center px-2 sm:px-6 md:px-8">
 			
 			<div class="article-prev border-border-color shadow-redefine-flat shadow-shadow-color-2 rounded-medium px-4 py-2 hover:shadow-redefine-flat-hover hover:shadow-shadow-color-2">
-				<a class="prev" rel="prev" href="/2026/11/05/demo1%E7%AC%94%E8%AE%B0/">
+				<a class="prev" rel="prev" href="/2026/11/05/git%E6%8C%87%E4%BB%A4%E4%BB%8B%E7%BB%8D/">
 					<span class="left arrow-icon flex justify-center items-center">
 						<i class="fa-solid fa-chevron-left"></i>
 					</span>
 					<span class="title flex justify-center items-center">
-						<span class="post-nav-title-item truncate max-w-48">demo1笔记</span>
+						<span class="post-nav-title-item truncate max-w-48">git指令介绍</span>
 						<span class="post-nav-item">Prev posts</span>
 					</span>
 				</a>
@@ -1850,9 +1850,9 @@
 			
 			
 			<div class="article-next border-border-color shadow-redefine-flat shadow-shadow-color-2 rounded-medium px-4 py-2 hover:shadow-redefine-flat-hover hover:shadow-shadow-color-2">
-				<a class="next" rel="next" href="/2026/11/05/git%E6%8C%87%E4%BB%A4%E4%BB%8B%E7%BB%8D/">
+				<a class="next" rel="next" href="/2026/11/05/transformer%E8%AE%B2%E8%A7%A3/">
 					<span class="title flex justify-center items-center">
-						<span class="post-nav-title-item truncate max-w-48">git指令介绍</span>
+						<span class="post-nav-title-item truncate max-w-48">transformer讲解</span>
 						<span class="post-nav-item">Next posts</span>
 					</span>
 					<span class="right arrow-icon flex justify-center items-center">
@@ -1876,6 +1876,158 @@
 
         
             
+    <div id="waline"></div>
+    <script type="module" data-swup-reload-script>
+      import { init } from '/js/libs/waline.js';
+
+      (function() {
+        const startPath = location.pathname;
+        const startTime = Date.now();
+        const retryDelay = 200;
+        const retryLimit = 5000;
+        const defaultAvatarUrl = '/images/comment-avatar.svg';
+
+        const applyCommentAvatar = (root) => {
+          if (!root) return;
+          root.querySelectorAll('.wl-user img, .wl-user-avatar img, img.wl-avatar').forEach((img) => {
+            const src = img.getAttribute('src') || '';
+            if (!src || src.includes('gravatar') || src.includes('libravatar') || src.includes('sdn.geekzu.org') || src.includes('cravatar')) {
+              img.setAttribute('src', defaultAvatarUrl);
+            }
+            if (!img.dataset.avatarFallbackBound) {
+              img.dataset.avatarFallbackBound = '1';
+              img.addEventListener('error', () => {
+                if (img.getAttribute('src') !== defaultAvatarUrl) {
+                  img.setAttribute('src', defaultAvatarUrl);
+                }
+              });
+            }
+          });
+        };
+
+        const protectPangu = () => {
+          const pg = window.pangu;
+          if (!pg || pg.__walineProtected) return;
+          pg.__walineProtected = true;
+          const inWaline = (node) => {
+            let cur = node;
+            while (cur) {
+              if (cur.id === 'waline' || (cur.hasAttribute && cur.hasAttribute('data-waline'))) return true;
+              cur = cur.parentNode;
+            }
+            return false;
+          };
+          if (typeof pg.canIgnoreNode === 'function') {
+            const origIgnore = pg.canIgnoreNode.bind(pg);
+            pg.canIgnoreNode = function(node) {
+              return inWaline(node) || origIgnore(node);
+            };
+          }
+          if (typeof pg.spacingNode === 'function') {
+            const origSpacing = pg.spacingNode.bind(pg);
+            pg.spacingNode = function(node) {
+              if (inWaline(node)) return;
+              return origSpacing(node);
+            };
+          }
+        };
+
+        const runWaline = () => {
+          if (location.pathname !== startPath) {
+            return;
+          }
+
+          const container = document.getElementById('waline');
+          if (!container) {
+            if (Date.now() - startTime < retryLimit) {
+              setTimeout(runWaline, retryDelay);
+            }
+            return;
+          }
+
+          if (window.redefineWalineInstance?.destroy) {
+            window.redefineWalineInstance.destroy();
+          }
+
+          container.innerHTML = '';
+          window.redefineWalineInstance = init({
+            el: '#waline',
+            serverURL: 'https://example.example.com',
+            path: location.pathname,
+            dark: 'body[class~="dark-mode"]',
+            reaction: false,
+            requiredMeta: ['nick', 'mail'],
+            emoji: [],
+                      lang: 'zh-CN',
+          });
+
+          if (container.__avatarObserver) {
+            container.__avatarObserver.disconnect();
+          }
+          container.__avatarObserver = new MutationObserver(() => applyCommentAvatar(container));
+          container.__avatarObserver.observe(container, { childList: true, subtree: true });
+          applyCommentAvatar(container);
+        };
+
+        protectPangu();
+        document.addEventListener('DOMContentLoaded', protectPangu);
+        window.addEventListener('load', protectPangu);
+
+        let recoverCount = 0;
+        const scheduleRecover = () => {
+          [400, 1100].forEach((delay) => {
+            setTimeout(() => {
+              if (location.pathname !== startPath || recoverCount >= 2) return;
+              const c = document.getElementById('waline');
+              if (!c) return;
+              const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+              const cards = c.querySelectorAll('.wl-card-item').length;
+              const stuck = Boolean(c.querySelector('.wl-empty') || c.querySelector('.wl-loading'));
+              if (num > 0 && cards === 0 && stuck) {
+                recoverCount += 1;
+                protectPangu();
+                runWaline();
+              }
+            }, delay);
+          });
+        };
+
+        window.__redefineRunWaline = runWaline;
+
+        // Recover if Waline v3.6.0 hits Vue insertBefore bug on 0 -> 1 first comment or initial load
+        if (!window.__redefineWalineEmptyFix) {
+          window.__redefineWalineEmptyFix = true;
+          document.addEventListener('click', (ev) => {
+            const btn = ev.target?.closest?.('#waline button.wl-btn.primary');
+            if (!btn) return;
+            [500, 1200].forEach((delay) => {
+              setTimeout(() => {
+                const c = document.getElementById('waline');
+                if (!c) return;
+                const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+                const cards = c.querySelectorAll('.wl-card-item').length;
+                if (num > 0 && cards === 0 && (c.querySelector('.wl-empty') || c.querySelector('.wl-loading'))) {
+                  protectPangu();
+                  window.__redefineRunWaline?.();
+                }
+              }, delay);
+            });
+          });
+        }
+
+        const startAfterReady = () => {
+          protectPangu();
+          runWaline();
+          scheduleRecover();
+        };
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', () => setTimeout(startAfterReady, 60), { once: true });
+        } else {
+          setTimeout(startAfterReady, 60);
+        }
+      })();
+    </script>
+
 
 
         

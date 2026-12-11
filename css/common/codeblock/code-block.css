@@ -9,66 +9,67 @@
 }
 .fold-button {
   cursor: pointer;
-  border-radius: 0 0 0 0;
+  border-radius: 6px;
   display: inline-block;
   font-weight: bold;
-  line-height: 1.8;
+  line-height: 1.5;
   opacity: 0;
   outline: 0;
-  padding: 6px 15px;
+  padding: 4px 10px;
   position: absolute;
   vertical-align: middle;
   white-space: nowrap;
-  font-size: 1rem;
+  font-size: 0.85rem;
   color: var(--default-text-color);
   -moz-user-select: none;
   -ms-user-select: none;
   -webkit-user-select: none;
   user-select: none;
-  background: var(--scond-background-color);
-  border: 0;
-  right: 40px;
-  top: 0;
+  background: var(--second-background-color);
+  border: 1px solid var(--border-color);
+  right: 44px;
+  top: 8px;
+  z-index: 4;
 }
 .copy-button {
   cursor: pointer;
-  border-radius: 0 $redefine-border-radius-large 0 0;
+  border-radius: 6px;
   display: inline-block;
   font-weight: bold;
-  line-height: 1.8;
+  line-height: 1.5;
   opacity: 0;
   outline: 0;
-  padding: 6px 15px;
+  padding: 4px 10px;
   position: absolute;
   vertical-align: middle;
   white-space: nowrap;
-  font-size: 1rem;
+  font-size: 0.85rem;
   color: var(--default-text-color);
   -moz-user-select: none;
   -ms-user-select: none;
   -webkit-user-select: none;
   user-select: none;
-  background: var(--scond-background-color);
-  border: 0;
-  right: 0;
-  top: 0;
+  background: var(--second-background-color);
+  border: 1px solid var(--border-color);
+  right: 8px;
+  top: 8px;
+  z-index: 4;
 }
 .code-container {
-  background: var(--third-background-color);
-  border-radius: $redefine-border-radius-large;
-  box-shadow: var(--redefine-box-shadow-flat);
-  padding-top: 40px;
-  margin-top: 10px;
-  margin-bottom: 1.2rem;
+  background: var(--highlight-background);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  box-shadow: none;
+  padding: 0;
+  margin: 1rem 0 1.25rem;
   position: relative;
+  overflow: hidden;
 }
 .code-container figcaption {
-  font-weight: bold;
-  font-size: 16px;
-  position: absolute;
-  top: 12px;
-  left: 50%;
-  transform: translateX(-50%);
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 8px 16px 0;
+  color: var(--third-text-color);
 }
 .code-container figcaption a {
   margin-left: 10px;
@@ -76,39 +77,24 @@
 .code-container::before {
   position: absolute;
   content: attr(data-rel);
-  line-height: 38px;
-  border-radius: $redefine-border-radius-full;
-  box-shadow: none;
-  height: 12px;
-  left: 12px;
-  position: absolute;
-  width: auto;
-  margin-left: 80px;
-  top: 0;
-  color: var(--default-text-color);
-  font-weight: bold;
-  font-size: 16px;
+  right: 14px;
+  bottom: 6px;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  color: var(--third-text-color);
+  opacity: 0.58;
+  pointer-events: none;
+  z-index: 2;
+}
+.code-container::after {
+  display: none;
 }
 .code-container .folded {
-  height: 0 !important;
+  height: 34px !important;
+  overflow: hidden !important;
 }
 .code-container .folded figure {
   height: 0 !important;
   width: 0 !important;
   overflow: hidden !important;
-}
-.code-container::after {
-  content: ' ';
-  position: absolute;
-  -webkit-border-radius: $redefine-border-radius-full;
-  border-radius: $redefine-border-radius-full;
-  background: #fc625d;
-  width: 12px;
-  height: 12px;
-  top: 0;
-  left: 20px;
-  margin-top: 13px;
-  -webkit-box-shadow: 20px 0px #fdbc40, 40px 0px #35cd4b;
-  box-shadow: 20px 0px #fdbc40, 40px 0px #35cd4b;
-  z-index: 3;
 }

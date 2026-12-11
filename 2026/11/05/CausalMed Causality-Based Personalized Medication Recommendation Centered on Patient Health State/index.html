@@ -1483,7 +1483,7 @@
 <p>一类是通过捕捉实体之间关系以增强药物推荐准确性—DMNC使用动态记忆和深度学习提升药物推荐的准确性</p>
 <p>一类是强调药物组合的安全性和可靠性—Safedurg，MoleRec通过使用药物分子数据减少不利的药物反应</p>
 <h2 id="2-因果推理在推荐系统中的研究"><a href="#2-因果推理在推荐系统中的研究" class="headerlink" title="2.因果推理在推荐系统中的研究"></a>2.因果推理在推荐系统中的研究</h2><p><strong>第一类注重消除数据偏差，例如利用后门准则消除复杂的因素来应对流行度偏差与曝光偏差</strong></p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">曝光偏差（Exposure Bias）：模型只能学习到患者记录的诊断和手术，以及医生所开具的处方，对于没有曝光的诊断手术和药物，系统对其处理欠缺</span><br><span class="line">流行度偏差（Popularity Bias）：有些物品（如热门商品，或医疗中的葡萄糖注射液、止痛药）天然出现频率极高。模型容易误以为这些热门物品对谁都适用，导致推荐结果趋于平庸，缺乏个性化。</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">曝光偏差（Exposure Bias）：模型只能学习到患者记录的诊断和手术，以及医生所开具的处方，对于没有曝光的诊断手术和药物，系统对其处理欠缺</span><br><span class="line">流行度偏差（Popularity Bias）：有些物品（如热门商品，或医疗中的葡萄糖注射液、止痛药）天然出现频率极高。模型容易误以为这些热门物品对谁都适用，导致推荐结果趋于平庸，缺乏个性化。</span><br></pre></td></tr></table></figure></div>
 <hr>
 <p>这句话的核心在于“利用后门准则（Backdoor Criterion）消除混杂因素（Confounder）”。因果推理的具体工作机制可以分为以下四步： </p>
 <ol>
@@ -1576,7 +1576,7 @@ P(Y \mid do(X = x)) = \sum_{z} P(Y \mid X = x, Z = z) P(Z = z)</script><p>直观
 <p>对比出来了：强制全员给药死亡率是 $2\%$，强制全员不给药死亡率是 $9.5\%$。 药是救人的！原来 $40\%$ vs $5\%$ 的假象彻底被戳破了。</p>
 <hr>
 <p><strong>第二类是通过引入反事实交互，将现实世界收集的数据与逆概率权重和反事实方法连接来去填充数据空缺或者减少噪音</strong></p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">在个性化推荐中，模型拿到的现实数据往往存在严重偏见（如：医生只给某些特定病情的患者开某种药，或者热门药被频繁记录，而其他药没有被开过不是因为无效，而是没被选择）。这句话概括了该领域的一类经典工作：它们通过模拟“如果当时开了另一种药/点击了另一个物品会怎样”（反事实），并根据事件发生的倾向性进行重新加权（逆概率加权），以此来推算那些从未在现实中发生过的交互，从而消除真实数据中的偏差或噪音</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">在个性化推荐中，模型拿到的现实数据往往存在严重偏见（如：医生只给某些特定病情的患者开某种药，或者热门药被频繁记录，而其他药没有被开过不是因为无效，而是没被选择）。这句话概括了该领域的一类经典工作：它们通过模拟“如果当时开了另一种药/点击了另一个物品会怎样”（反事实），并根据事件发生的倾向性进行重新加权（逆概率加权），以此来推算那些从未在现实中发生过的交互，从而消除真实数据中的偏差或噪音</span><br></pre></td></tr></table></figure></div>
 <p>1.<strong>逆概率加权（Inverse Probability Weighting, IPW）</strong></p>
 <p>背景与直觉：在观测数据中，样本往往存在选择偏差（Selection Bias）。例如在药物数据中，热门常规药（如止痛药、抑酸剂）被医生开出的概率非常高，而某些针对罕见病的冷门药被开出的概率很低。如果直接训练模型，模型会偏向常见项（热门偏差）</p>
 <p>技术原理：</p>
@@ -1612,7 +1612,7 @@ P(Y \mid do(X = x)) = \sum_{z} P(Y \mid X = x, Z = z) P(Z = z)</script><p>直观
 <p>首先训练一个分类器（如 Logistic 回归或浅层神经网络），利用患者的基本特征/混杂因素 $X$（如年龄、基础病等），预测某个干预/行为 $T$ 发生的条件概率：</p>
 <script type="math/tex; mode=display">P(T=1 \mid X)</script><p>2.构建无偏经验风险目标（Unbiased Empirical Risk Minimization via IPW）：</p>
 <p>在计算损失函数时，引入倾向性得分的倒数作为样本权重。假设 $Y_i$ 为实际标签/反馈，$\hat{Y}_i$ 为模型预测输出，损失函数变为：</p>
-<script type="math/tex; mode=display">\mathcal{L}_{\text{IPW} } = \sum_{i} \frac{\mathcal{L}(Y_i, \hat{Y}_i)}{P(T_i \mid X_i)}</script><div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">这个公式是因果推断与反事实学习（Counterfactual Learning）中经典的逆概率加权损失（Inverse Probability Weighted Loss）。</span><br><span class="line"></span><br><span class="line">构造这个公式的本质目的，是为了消除数据中的“选择偏差”（Selection Bias），使得基于有偏的历史观测数据训练出来的模型，其期望损失等价于在“全量无偏的真实总体”（即理想的随机对照试验 RCT 环境）中计算出的损失。</span><br><span class="line">在理论上，只要满足无未观测混杂因素（Ignorability/Unconfoundedness）与正值性（Positivity, $P(T\vert&#123;&#125;X) &gt; 0$）假设，加权后的损失期望与全量干预下的真实风险期望一致。</span><br></pre></td></tr></table></figure></div>
+<script type="math/tex; mode=display">\mathcal{L}_{\text{IPW} } = \sum_{i} \frac{\mathcal{L}(Y_i, \hat{Y}_i)}{P(T_i \mid X_i)}</script><div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">这个公式是因果推断与反事实学习（Counterfactual Learning）中经典的逆概率加权损失（Inverse Probability Weighted Loss）。</span><br><span class="line"></span><br><span class="line">构造这个公式的本质目的，是为了消除数据中的“选择偏差”（Selection Bias），使得基于有偏的历史观测数据训练出来的模型，其期望损失等价于在“全量无偏的真实总体”（即理想的随机对照试验 RCT 环境）中计算出的损失。</span><br><span class="line">在理论上，只要满足无未观测混杂因素（Ignorability/Unconfoundedness）与正值性（Positivity, $P(T\vert&#123;&#125;X) &gt; 0$）假设，加权后的损失期望与全量干预下的真实风险期望一致。</span><br></pre></td></tr></table></figure></div>
 <p>​         </p>
 <hr>
 <p>一、 符号拆解与物理含义</p>
@@ -1636,7 +1636,7 @@ P(Y \mid do(X = x)) = \sum_{z} P(Y \mid X = x, Z = z) P(Z = z)</script><p>直观
 <p>构造除以 $P(T_i \mid X_i)$ 的核心依据是统计学中的重要性采样（Importance Sampling）与潜在结果框架（Potential Outcome Framework）。</p>
 <p>我们希望优化的理想目标（无偏的全局期望风险）是：对所有样本（无论实际有没有接受干预），都要衡量其潜在损失：</p>
 <script type="math/tex; mode=display">R_{\text{ideal} } = \mathbb{E}_{X} \left[ \mathcal{L}(Y(1), \hat{Y}) \right]</script><p>其中 $Y(1)$ 表示如果样本接受干预时的潜在真实结果。</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">这句话是因果推断核心理论——鲁宾潜在结果框架（Rubin Causal Model / Potential Outcome Framework）中的基础定义。</span><br><span class="line">用通俗的大白话来拆解：</span><br><span class="line">1. 拆解符号与字面含义1（括号里的干预标记）： 代表“接受了干预”（例如：服用了某种药物、或者向用户推荐展示了某个商品）。</span><br><span class="line">与此对应，0通常代表“未接受干预”（如没吃药、没展示）。</span><br><span class="line">Y（结果，Outcome）： 代表患者或用户的反馈（例如：病情是否痊愈、用户是否点击购买）。Y(1)：表示“假设该样本接受了干预他会展现出的真实结果”。</span><br><span class="line">2. 为什么叫“潜在”真实结果？在因果推断里，对任何一个特定的患者 i（特征为 x_i），在做决定的前一瞬间，理论上同时存在两条平行宇宙的可能路径：Y_i(1)： 如果给他吃药，他的病情会变成怎样？Y_i(0)： 如果不给他吃药，他的病情会变成怎样？这两个值在理论上客观存在，因此被称为潜在结果（Potential Outcomes）。3. 这句话的精髓：区分“假设”与“现实发生”在现实数据集中：如果医生真的给患者 i开了药（实际干预 T_i = 1），那么我们在电子病历中实际记录到的真实结果 $Y_i，就是 Y_i(1)；但如果医生没有给患者 i开药（实际干预 T_i = 0），我们在病历里记录到的是 Y_i(0)。此时，Y_i(1) 并没有消失，它只是变成了“反事实（Counterfactual）”——即“虽然他没吃药，但如果当时他吃了，他的真实疗效会是多少”。因此，在公式里定义R_&#123;\text&#123;ideal&#125; &#125; = \mathbb&#123;E&#125;_&#123;X&#125; \left[ \mathcal&#123;L&#125;(Y(1), \hat&#123;Y&#125;) \right]含义就是：不管这个患者现实中到底有没有吃这种药，我们都希望模型能够准确预测出“只要有人吃了这种药，其疗效会是多少”。它是脱离了实际观测选择限制的、纯粹针对干预效果的全局真实评估目标。</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">这句话是因果推断核心理论——鲁宾潜在结果框架（Rubin Causal Model / Potential Outcome Framework）中的基础定义。</span><br><span class="line">用通俗的大白话来拆解：</span><br><span class="line">1. 拆解符号与字面含义1（括号里的干预标记）： 代表“接受了干预”（例如：服用了某种药物、或者向用户推荐展示了某个商品）。</span><br><span class="line">与此对应，0通常代表“未接受干预”（如没吃药、没展示）。</span><br><span class="line">Y（结果，Outcome）： 代表患者或用户的反馈（例如：病情是否痊愈、用户是否点击购买）。Y(1)：表示“假设该样本接受了干预他会展现出的真实结果”。</span><br><span class="line">2. 为什么叫“潜在”真实结果？在因果推断里，对任何一个特定的患者 i（特征为 x_i），在做决定的前一瞬间，理论上同时存在两条平行宇宙的可能路径：Y_i(1)： 如果给他吃药，他的病情会变成怎样？Y_i(0)： 如果不给他吃药，他的病情会变成怎样？这两个值在理论上客观存在，因此被称为潜在结果（Potential Outcomes）。3. 这句话的精髓：区分“假设”与“现实发生”在现实数据集中：如果医生真的给患者 i开了药（实际干预 T_i = 1），那么我们在电子病历中实际记录到的真实结果 $Y_i，就是 Y_i(1)；但如果医生没有给患者 i开药（实际干预 T_i = 0），我们在病历里记录到的是 Y_i(0)。此时，Y_i(1) 并没有消失，它只是变成了“反事实（Counterfactual）”——即“虽然他没吃药，但如果当时他吃了，他的真实疗效会是多少”。因此，在公式里定义R_&#123;\text&#123;ideal&#125; &#125; = \mathbb&#123;E&#125;_&#123;X&#125; \left[ \mathcal&#123;L&#125;(Y(1), \hat&#123;Y&#125;) \right]含义就是：不管这个患者现实中到底有没有吃这种药，我们都希望模型能够准确预测出“只要有人吃了这种药，其疗效会是多少”。它是脱离了实际观测选择限制的、纯粹针对干预效果的全局真实评估目标。</span><br></pre></td></tr></table></figure></div>
 <p>但在现实中，我们只能观测到 $T=1$ 的样本，也就是带有一个指示变量 $\mathbb{I}(T=1)$：</p>
 <script type="math/tex; mode=display">\mathcal{L}_{\text{obs} } = \mathbb{I}(T=1) \cdot \mathcal{L}(Y(1), \hat{Y})</script><p>如果我们直接对观测样本求期望，根据全期望公式：</p>
 <script type="math/tex; mode=display">\begin{aligned} \mathbb{E}_{X, T}\left[ \mathcal{L}_{\text{obs} } \right] &= \mathbb{E}_{X} \left[ \mathbb{E}_{T \mid X} \left[ \mathbb{I}(T=1) \cdot \mathcal{L}(Y(1), \hat{Y}) \right] \right] \\ &= \mathbb{E}_{X} \left[ P(T=1 \mid X) \cdot \mathcal{L}(Y(1), \hat{Y}) \right] \\ &\neq R_{\text{ideal} } \end{aligned}</script><p>可以看到，多出了一个系数 $P(T=1 \mid X)$！这就是偏差的来源——高概率发生的事件被天然放大了，低概率发生的事件被天然抑制了。</p>
@@ -1691,7 +1691,7 @@ P(Y \mid do(X = x)) = \sum_{z} P(Y \mid X = x, Z = z) P(Z = z)</script><p>直观
 <p>论文提出使用Greedy Intervention Equivalence Search (GIES)贪婪等价搜索算法</p>
 <h3 id="Greedy-Intervention-Equivalence-Search-GIES-贪婪等价算法"><a href="#Greedy-Intervention-Equivalence-Search-GIES-贪婪等价算法" class="headerlink" title="Greedy Intervention Equivalence Search (GIES)贪婪等价算法"></a>Greedy Intervention Equivalence Search (GIES)贪婪等价算法</h3><p><strong>一.传统的GIES算法</strong></p>
 <p>逐个节点一次加入，每加入一个节点，所有节点依次尝试加边，有向边转向，删除有向边，看的分是否增加</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br></pre></td><td class="code"><pre><span class="line"># GES前向搜索阶段伪代码示意</span><br><span class="line">def forward_phase(data, initial_graph):</span><br><span class="line">    current_graph = initial_graph # 通常从空图开始</span><br><span class="line">    current_score = score_function(graph=current_graph, data=data) # 评分函数，如BIC</span><br><span class="line">    improved = True</span><br><span class="line"></span><br><span class="line">    while improved:</span><br><span class="line">        improved = False</span><br><span class="line">        best_score = current_score</span><br><span class="line">        best_operation = None</span><br><span class="line">        best_graph = current_graph</span><br><span class="line"></span><br><span class="line">        # 遍历所有可能的合法单边添加操作</span><br><span class="line">        for (X, Y) in possible_add_edges(current_graph):</span><br><span class="line">            if adding edge X-&gt;Y does not create a cycle: # 确保仍为DAG</span><br><span class="line">                new_graph = current_graph.add_edge(X, Y)</span><br><span class="line">                new_score = score_function(new_graph, data)</span><br><span class="line"></span><br><span class="line">                # 记录能带来最大提升的操作</span><br><span class="line">                if new_score &gt; best_score:</span><br><span class="line">                    best_score = new_score</span><br><span class="line">                    best_operation = (‘add‘, X, Y)</span><br><span class="line">                    best_graph = new_graph</span><br><span class="line"></span><br><span class="line">        # 如果找到了提升分数的操作，则执行（贪心）</span><br><span class="line">        if best_operation is not None:</span><br><span class="line">            current_graph = best_graph</span><br><span class="line">            current_score = best_score</span><br><span class="line">            improved = True</span><br><span class="line">            # 打印或记录本次操作</span><br><span class="line">            print(f“Forward: &#123;best_operation&#125;, New Score: &#123;best_score&#125;“)</span><br><span class="line"></span><br><span class="line">    return current_graph</span><br><span class="line"></span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line"># GES前向搜索阶段伪代码示意</span><br><span class="line">def forward_phase(data, initial_graph):</span><br><span class="line">    current_graph = initial_graph # 通常从空图开始</span><br><span class="line">    current_score = score_function(graph=current_graph, data=data) # 评分函数，如BIC</span><br><span class="line">    improved = True</span><br><span class="line"></span><br><span class="line">    while improved:</span><br><span class="line">        improved = False</span><br><span class="line">        best_score = current_score</span><br><span class="line">        best_operation = None</span><br><span class="line">        best_graph = current_graph</span><br><span class="line"></span><br><span class="line">        # 遍历所有可能的合法单边添加操作</span><br><span class="line">        for (X, Y) in possible_add_edges(current_graph):</span><br><span class="line">            if adding edge X-&gt;Y does not create a cycle: # 确保仍为DAG</span><br><span class="line">                new_graph = current_graph.add_edge(X, Y)</span><br><span class="line">                new_score = score_function(new_graph, data)</span><br><span class="line"></span><br><span class="line">                # 记录能带来最大提升的操作</span><br><span class="line">                if new_score &gt; best_score:</span><br><span class="line">                    best_score = new_score</span><br><span class="line">                    best_operation = (‘add‘, X, Y)</span><br><span class="line">                    best_graph = new_graph</span><br><span class="line"></span><br><span class="line">        # 如果找到了提升分数的操作，则执行（贪心）</span><br><span class="line">        if best_operation is not None:</span><br><span class="line">            current_graph = best_graph</span><br><span class="line">            current_score = best_score</span><br><span class="line">            improved = True</span><br><span class="line">            # 打印或记录本次操作</span><br><span class="line">            print(f“Forward: &#123;best_operation&#125;, New Score: &#123;best_score&#125;“)</span><br><span class="line"></span><br><span class="line">    return current_graph</span><br><span class="line"></span><br></pre></td></tr></table></figure></div>
 <p>得分公式为：</p>
 <script type="math/tex; mode=display">
 S(G, D) = \sum_{n}^{i=1} s(X_i, Pa_i^G)</script><p>其中</p>
@@ -1817,7 +1817,7 @@ h_i^{\mathrm{homo} }=[0.8,3]</script><p><strong>3．两层 RGCN：学习“不�
 h_d^{\mathrm{final} } = \rho_{d,0}h_d^{\mathrm{homo} } + \rho_{d,1}h_d^{\mathrm{hetero} }</script><p>训练决定两条分支对预测的贡献。这里没有 Softmax，因此这些权重不要求非负，也不要求和为 1。</p>
 <p><strong>5．三路 GRU：学习“历史就诊信息保留多少、怎样更新”</strong></p>
 <p>疾病、手术、药物各有一套 GRU：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">self.seq_encoders = torch.nn.ModuleList([</span><br><span class="line">    torch.nn.GRU(emb_dim, emb_dim, batch_first=True),</span><br><span class="line">    torch.nn.GRU(emb_dim, emb_dim, batch_first=True),</span><br><span class="line">    torch.nn.GRU(emb_dim, emb_dim, batch_first=True)</span><br><span class="line">])</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">self.seq_encoders = torch.nn.ModuleList([</span><br><span class="line">    torch.nn.GRU(emb_dim, emb_dim, batch_first=True),</span><br><span class="line">    torch.nn.GRU(emb_dim, emb_dim, batch_first=True),</span><br><span class="line">    torch.nn.GRU(emb_dim, emb_dim, batch_first=True)</span><br><span class="line">])</span><br></pre></td></tr></table></figure></div>
 <p>每套 GRU 学习：</p>
 <ul>
 <li><p>更新门的权重和偏置。</p>
@@ -1924,6 +1924,158 @@ h_d^{\mathrm{final} } = \rho_{d,0}h_d^{\mathrm{homo} } + \rho_{d,1}h_d^{\mathrm{
 
         
             
+    <div id="waline"></div>
+    <script type="module" data-swup-reload-script>
+      import { init } from '/js/libs/waline.js';
+
+      (function() {
+        const startPath = location.pathname;
+        const startTime = Date.now();
+        const retryDelay = 200;
+        const retryLimit = 5000;
+        const defaultAvatarUrl = '/images/comment-avatar.svg';
+
+        const applyCommentAvatar = (root) => {
+          if (!root) return;
+          root.querySelectorAll('.wl-user img, .wl-user-avatar img, img.wl-avatar').forEach((img) => {
+            const src = img.getAttribute('src') || '';
+            if (!src || src.includes('gravatar') || src.includes('libravatar') || src.includes('sdn.geekzu.org') || src.includes('cravatar')) {
+              img.setAttribute('src', defaultAvatarUrl);
+            }
+            if (!img.dataset.avatarFallbackBound) {
+              img.dataset.avatarFallbackBound = '1';
+              img.addEventListener('error', () => {
+                if (img.getAttribute('src') !== defaultAvatarUrl) {
+                  img.setAttribute('src', defaultAvatarUrl);
+                }
+              });
+            }
+          });
+        };
+
+        const protectPangu = () => {
+          const pg = window.pangu;
+          if (!pg || pg.__walineProtected) return;
+          pg.__walineProtected = true;
+          const inWaline = (node) => {
+            let cur = node;
+            while (cur) {
+              if (cur.id === 'waline' || (cur.hasAttribute && cur.hasAttribute('data-waline'))) return true;
+              cur = cur.parentNode;
+            }
+            return false;
+          };
+          if (typeof pg.canIgnoreNode === 'function') {
+            const origIgnore = pg.canIgnoreNode.bind(pg);
+            pg.canIgnoreNode = function(node) {
+              return inWaline(node) || origIgnore(node);
+            };
+          }
+          if (typeof pg.spacingNode === 'function') {
+            const origSpacing = pg.spacingNode.bind(pg);
+            pg.spacingNode = function(node) {
+              if (inWaline(node)) return;
+              return origSpacing(node);
+            };
+          }
+        };
+
+        const runWaline = () => {
+          if (location.pathname !== startPath) {
+            return;
+          }
+
+          const container = document.getElementById('waline');
+          if (!container) {
+            if (Date.now() - startTime < retryLimit) {
+              setTimeout(runWaline, retryDelay);
+            }
+            return;
+          }
+
+          if (window.redefineWalineInstance?.destroy) {
+            window.redefineWalineInstance.destroy();
+          }
+
+          container.innerHTML = '';
+          window.redefineWalineInstance = init({
+            el: '#waline',
+            serverURL: 'https://example.example.com',
+            path: location.pathname,
+            dark: 'body[class~="dark-mode"]',
+            reaction: false,
+            requiredMeta: ['nick', 'mail'],
+            emoji: [],
+                      lang: 'zh-CN',
+          });
+
+          if (container.__avatarObserver) {
+            container.__avatarObserver.disconnect();
+          }
+          container.__avatarObserver = new MutationObserver(() => applyCommentAvatar(container));
+          container.__avatarObserver.observe(container, { childList: true, subtree: true });
+          applyCommentAvatar(container);
+        };
+
+        protectPangu();
+        document.addEventListener('DOMContentLoaded', protectPangu);
+        window.addEventListener('load', protectPangu);
+
+        let recoverCount = 0;
+        const scheduleRecover = () => {
+          [400, 1100].forEach((delay) => {
+            setTimeout(() => {
+              if (location.pathname !== startPath || recoverCount >= 2) return;
+              const c = document.getElementById('waline');
+              if (!c) return;
+              const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+              const cards = c.querySelectorAll('.wl-card-item').length;
+              const stuck = Boolean(c.querySelector('.wl-empty') || c.querySelector('.wl-loading'));
+              if (num > 0 && cards === 0 && stuck) {
+                recoverCount += 1;
+                protectPangu();
+                runWaline();
+              }
+            }, delay);
+          });
+        };
+
+        window.__redefineRunWaline = runWaline;
+
+        // Recover if Waline v3.6.0 hits Vue insertBefore bug on 0 -> 1 first comment or initial load
+        if (!window.__redefineWalineEmptyFix) {
+          window.__redefineWalineEmptyFix = true;
+          document.addEventListener('click', (ev) => {
+            const btn = ev.target?.closest?.('#waline button.wl-btn.primary');
+            if (!btn) return;
+            [500, 1200].forEach((delay) => {
+              setTimeout(() => {
+                const c = document.getElementById('waline');
+                if (!c) return;
+                const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+                const cards = c.querySelectorAll('.wl-card-item').length;
+                if (num > 0 && cards === 0 && (c.querySelector('.wl-empty') || c.querySelector('.wl-loading'))) {
+                  protectPangu();
+                  window.__redefineRunWaline?.();
+                }
+              }, delay);
+            });
+          });
+        }
+
+        const startAfterReady = () => {
+          protectPangu();
+          runWaline();
+          scheduleRecover();
+        };
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', () => setTimeout(startAfterReady, 60), { once: true });
+        } else {
+          setTimeout(startAfterReady, 60);
+        }
+      })();
+    </script>
+
 
 
         

@@ -1477,7 +1477,7 @@
 <h2 id="1-用同一个词性标注任务看-BERT-和-Llama"><a href="#1-用同一个词性标注任务看-BERT-和-Llama" class="headerlink" title="1. 用同一个词性标注任务看 BERT 和 Llama"></a>1. 用同一个词性标注任务看 BERT 和 Llama</h2><p>假设训练例子是 <code>Dogs chase balls → NOUN VERB NOUN</code>，现在要预测 <code>Cats catch mice</code>。下面按单词展示，实际代码还会处理 tokenizer 把一个词拆成多个子词的情况。 </p>
 <p>用传统 BERT 做词性标注，你会在 BERT 上接一个逐位置分类头。BERT 读完整句，为每个位置算出上下文向量。分类头把每个向量映射成一组分数，比如 <code>NOUN</code>、<code>VERB</code>、<code>ADJ</code> 各多少分。训练时，句子放进 <code>input_ids</code>，词性放进独立的 <code>labels</code>，代码用交叉熵比较每个位置的预测和标准词性。推理时只给 <code>Cats catch mice</code>，模型一次前向就能为各位置输出类别分数。</p>
 <p>用聊天版 Llama 做同一任务，你可以直接给它一段提示词。 </p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">请按顺序输出每个单词的词性，只输出词性标签。</span><br><span class="line">示例：Dogs chase balls → NOUN VERB NOUN</span><br><span class="line">待标注：Cats catch mice →</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">请按顺序输出每个单词的词性，只输出词性标签。</span><br><span class="line">示例：Dogs chase balls → NOUN VERB NOUN</span><br><span class="line">待标注：Cats catch mice →</span><br></pre></td></tr></table></figure></div>
 <p>它可以续写 <code>NOUN VERB NOUN</code>。这里的标签是它生成的文本。代码调用 <code>model.generate()</code> 时，它每一步在整个词表里预测下一个 token。BERT 的词性分类头则是在你定义的词性类别集合里为每个位置打分。如果你也想微调 Llama，就可以把 <code>Cats catch mice</code> 放进 <code>user</code>，把 <code>NOUN VERB NOUN</code> 放进 <code>assistant</code>，让答案对应的 token 参与下一 token 的交叉熵。这个训练形式和 RES-MR 的 SFT 相同。 </p>
 <h2 id="2-它们在你拿到之前训练了什么？"><a href="#2-它们在你拿到之前训练了什么？" class="headerlink" title="2. 它们在你拿到之前训练了什么？"></a>2. 它们在你拿到之前训练了什么？</h2><div class="table-container">
 <table>
@@ -1541,11 +1541,11 @@
 <h2 id="3-真正让它“听话执行指令”的关键：不是预训练，而是后训练"><a href="#3-真正让它“听话执行指令”的关键：不是预训练，而是后训练" class="headerlink" title="3. 真正让它“听话执行指令”的关键：不是预训练，而是后训练"></a>3. 真正让它“听话执行指令”的关键：不是预训练，而是后训练</h2><p>上面两点只解释了“为什么模型能看懂文字”，但看懂文字 $\neq$ 会听你的话执行指令。</p>
 <p>如果你拿一个纯预训练基座模型（Base Model，比如没做过指令微调的原始 Llama 3），给它输入：</p>
 <blockquote>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">请把下面这句话翻译成英文：今天天气很好。</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">请把下面这句话翻译成英文：今天天气很好。</span><br></pre></td></tr></table></figure></div>
 </blockquote>
 <p>它算出来概率最高的续写往往不是 <code>The weather is very nice today.</code>，而很可能是：</p>
 <blockquote>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">\n请把下面这句话翻译成法文：明天会下雨。\n请把下面这句话翻译成日文：……</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">\n请把下面这句话翻译成法文：明天会下雨。\n请把下面这句话翻译成日文：……</span><br></pre></td></tr></table></figure></div>
 </blockquote>
 <p>原因很简单：预训练模型只在互联网文本上做过续写训练。在网页和题库里，一条练习题后面跟着另一条练习题的概率，比跟着标准答案的概率高得多。它读懂了你的句子，但它以为你在写一份试卷，于是帮你接着出题。</p>
 <p>真正把大模型从“网页续写机”改造成“指令执行器”的，是后训练（Post-training）的两步：</p>
@@ -1559,7 +1559,7 @@
 <li><strong>对执行结果算交叉熵，是怎么把“接着出题”打压下去的？</strong></li>
 </ol>
 <p>假设有一条微调样本，拼接成序列后是这样：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">[&lt;|user|&gt;] [请把下面这句话翻译成英文：今天天气很好。] [&lt;|assistant|&gt;] [The] [weather] [is] [nice] [today.] [&lt;|eot|&gt;]</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">[&lt;|user|&gt;] [请把下面这句话翻译成英文：今天天气很好。] [&lt;|assistant|&gt;] [The] [weather] [is] [nice] [today.] [&lt;|eot|&gt;]</span><br></pre></td></tr></table></figure></div>
 <p>前面预训练结束时，模型还没见过这种“问答规矩”。当它刚读到 <code>[&lt;|assistant|&gt;]</code> 准备预测下一个词时，它沿着网页题库的惯性，算出的词表概率可能是这样的：</p>
 <ul>
 <li>预测 <code>请</code>（准备续写“请把下面这句话翻译成法文……”）：概率 <strong>$0.60$</strong></li>
@@ -1624,7 +1624,7 @@
 </table>
 </div>
 <p>所以，大模型“只算下一个词的概率”和“能读懂并执行指令”并不矛盾。经过预训练和后训练对齐之后，在数学上，“严格理解并执行你这条指令所对应的那段文字”，恰好被塑造成了当前上下文条件下概率最高的那条 Token 序列。</p>
-<h1 id="3-为什么SFT后面一般都要加一层RL呢？"><a href="#3-为什么SFT后面一般都要加一层RL呢？" class="headerlink" title="3.为什么SFT后面一般都要加一层RL呢？"></a>3.为什么SFT后面一般都要加一层RL呢？</h1><div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">为什么同样是用 labels = -100 做 SFT，如果把上文换成长推理链（就像 RES-MR 那样），模型有时会出现“死记硬背格式但泛化变差”，所以后面必须再接一层 RL（如 RAPO/GRPO）才能真正拉开上限？</span><br></pre></td></tr></table></figure></div>
+<h1 id="3-为什么SFT后面一般都要加一层RL呢？"><a href="#3-为什么SFT后面一般都要加一层RL呢？" class="headerlink" title="3.为什么SFT后面一般都要加一层RL呢？"></a>3.为什么SFT后面一般都要加一层RL呢？</h1><div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">为什么同样是用 labels = -100 做 SFT，如果把上文换成长推理链（就像 RES-MR 那样），模型有时会出现“死记硬背格式但泛化变差”，所以后面必须再接一层 RL（如 RAPO/GRPO）才能真正拉开上限？</span><br></pre></td></tr></table></figure></div>
 <p>用 <code>labels = -100</code> 屏蔽掉病历输入后，监督微调（SFT）算的是回答部分（长推理链 + 最终药单）的逐 Token 交叉熵损失。把短药单换成长推理链，虽然提供了过程监督，但也同时把 SFT 这种“逐字模仿”范式的四个结构性缺陷成倍放大了；而强化学习（RL，如 RAPO/GRPO）恰好从数学机制上逐一补齐了这些短板。   </p>
 <h2 id="1-为什么长推理链-SFT-容易“背格式、难泛化”？"><a href="#1-为什么长推理链-SFT-容易“背格式、难泛化”？" class="headerlink" title="1. 为什么长推理链 SFT 容易“背格式、难泛化”？"></a>1. 为什么长推理链 SFT 容易“背格式、难泛化”？</h2><h3 id="①-梯度稀释：90-的更新都在学“套话和标签”，关键决策-Token-权重极低"><a href="#①-梯度稀释：90-的更新都在学“套话和标签”，关键决策-Token-权重极低" class="headerlink" title="① 梯度稀释：90% 的更新都在学“套话和标签”，关键决策 Token 权重极低"></a>① 梯度稀释：90% 的更新都在学“套话和标签”，关键决策 Token 权重极低</h3><p>SFT 对所有有效（非 <code>-100</code>）Token 一视同仁地求平均损失：</p>
 <script type="math/tex; mode=display">L_{\text{SFT} } = -\frac{1}{T} \sum_{t=1}^{T} \log P_\theta(y_t \mid x, y_{<t})</script><p>拿 RES-MR 的一条典型输出算一笔账：整段回答包含 <code>&lt;reasoning&gt;</code>、多个 <code>&lt;step&gt;</code>、<code>&lt;think&gt;</code>、<code>&lt;action&gt;</code> 和 <code>&lt;answer&gt;</code>，假设总长 400 个 Token。其中大概有 360 个 Token 都是 XML 标签、诊断复述和通用医学连接词（如 <em>“Based on the patient’s past medical history…”</em>），真正决定病人安危的关键决策 Token（例如对华法林选 <code>&lt;DROP&gt;</code> 还是 <code>&lt;KEEP&gt;</code>，以及 <code>&lt;answer&gt;</code> 里的核心药名）可能只有 40 个。   </p>
@@ -1733,7 +1733,7 @@
 </ul>
 <h3 id="模块四：编排循环（Orchestrator-ReAct-循环）"><a href="#模块四：编排循环（Orchestrator-ReAct-循环）" class="headerlink" title="模块四：编排循环（Orchestrator / ReAct 循环）"></a>模块四：编排循环（Orchestrator / ReAct 循环）</h3><p>用极简的 Python 伪代码看，一个标准单 Agent（ReAct 范式）的完整骨架其实就是下面这个 <code>while</code> 循环：</p>
 <p>Python</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br></pre></td><td class="code"><pre><span class="line"># 1. 定义确定性工具函数</span><br><span class="line">def check_ddi(drug_list: list[str]) -&gt; str:</span><br><span class="line">    # 查真实 DDI 矩阵（如 ddi_data_all.csv）</span><br><span class="line">    conflicts = ddi_checker.find_conflicts(drug_list)</span><br><span class="line">    if not conflicts:</span><br><span class="line">        return &quot;PASSED: 无已知严重药物相互作用。&quot;</span><br><span class="line">    return f&quot;WARNING: 发现严重相互作用 &#123;conflicts&#125;，请调整处方！&quot;</span><br><span class="line"></span><br><span class="line">def query_primekg_contra(disease: str) -&gt; str:</span><br><span class="line">    # 查 Neo4j 返回该疾病的禁忌药物</span><br><span class="line">    return kg_retriever.get_negative_constraint(disease)</span><br><span class="line"></span><br><span class="line">TOOLS = &#123;&quot;check_ddi&quot;: check_ddi, &quot;query_primekg_contra&quot;: query_primekg_contra&#125;</span><br><span class="line"></span><br><span class="line"># 2. Agent 核心控制循环（无反向传播，纯推理时状态流转）</span><br><span class="line">def run_medication_agent(patient_ehr: str, max_steps: int = 6):</span><br><span class="line">    messages = [</span><br><span class="line">        &#123;&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: SYSTEM_PROMPT_WITH_TOOL_SCHEMAS&#125;,</span><br><span class="line">        &#123;&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: f&quot;请为以下患者制定用药方案：\n&#123;patient_ehr&#125;&quot;&#125;</span><br><span class="line">    ]</span><br><span class="line"></span><br><span class="line">    for step in range(max_steps):</span><br><span class="line">        # 调用冻结参数的 LLM</span><br><span class="line">        response = llm.chat(messages, tools=TOOL_SCHEMAS)</span><br><span class="line">        messages.append(response)</span><br><span class="line"></span><br><span class="line">        # 情况 A：LLM 决定调用外部工具</span><br><span class="line">        if response.tool_calls:</span><br><span class="line">            for call in response.tool_calls:</span><br><span class="line">                fn = TOOLS[call.name]</span><br><span class="line">                # Python 真正执行外部查询/校验</span><br><span class="line">                tool_result = fn(**call.arguments)</span><br><span class="line">                # 将观测结果写回上下文，直接改变下一轮生成概率</span><br><span class="line">                messages.append(&#123;</span><br><span class="line">                    &quot;role&quot;: &quot;tool&quot;,</span><br><span class="line">                    &quot;tool_call_id&quot;: call.id,</span><br><span class="line">                    &quot;content&quot;: tool_result</span><br><span class="line">                &#125;)</span><br><span class="line">        # 情况 B：LLM 认为证据足够且校验通过，输出最终药单</span><br><span class="line">        else:</span><br><span class="line">            return response.content  # 最终推荐结果与推理链</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line"># 1. 定义确定性工具函数</span><br><span class="line">def check_ddi(drug_list: list[str]) -&gt; str:</span><br><span class="line">    # 查真实 DDI 矩阵（如 ddi_data_all.csv）</span><br><span class="line">    conflicts = ddi_checker.find_conflicts(drug_list)</span><br><span class="line">    if not conflicts:</span><br><span class="line">        return &quot;PASSED: 无已知严重药物相互作用。&quot;</span><br><span class="line">    return f&quot;WARNING: 发现严重相互作用 &#123;conflicts&#125;，请调整处方！&quot;</span><br><span class="line"></span><br><span class="line">def query_primekg_contra(disease: str) -&gt; str:</span><br><span class="line">    # 查 Neo4j 返回该疾病的禁忌药物</span><br><span class="line">    return kg_retriever.get_negative_constraint(disease)</span><br><span class="line"></span><br><span class="line">TOOLS = &#123;&quot;check_ddi&quot;: check_ddi, &quot;query_primekg_contra&quot;: query_primekg_contra&#125;</span><br><span class="line"></span><br><span class="line"># 2. Agent 核心控制循环（无反向传播，纯推理时状态流转）</span><br><span class="line">def run_medication_agent(patient_ehr: str, max_steps: int = 6):</span><br><span class="line">    messages = [</span><br><span class="line">        &#123;&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: SYSTEM_PROMPT_WITH_TOOL_SCHEMAS&#125;,</span><br><span class="line">        &#123;&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: f&quot;请为以下患者制定用药方案：\n&#123;patient_ehr&#125;&quot;&#125;</span><br><span class="line">    ]</span><br><span class="line"></span><br><span class="line">    for step in range(max_steps):</span><br><span class="line">        # 调用冻结参数的 LLM</span><br><span class="line">        response = llm.chat(messages, tools=TOOL_SCHEMAS)</span><br><span class="line">        messages.append(response)</span><br><span class="line"></span><br><span class="line">        # 情况 A：LLM 决定调用外部工具</span><br><span class="line">        if response.tool_calls:</span><br><span class="line">            for call in response.tool_calls:</span><br><span class="line">                fn = TOOLS[call.name]</span><br><span class="line">                # Python 真正执行外部查询/校验</span><br><span class="line">                tool_result = fn(**call.arguments)</span><br><span class="line">                # 将观测结果写回上下文，直接改变下一轮生成概率</span><br><span class="line">                messages.append(&#123;</span><br><span class="line">                    &quot;role&quot;: &quot;tool&quot;,</span><br><span class="line">                    &quot;tool_call_id&quot;: call.id,</span><br><span class="line">                    &quot;content&quot;: tool_result</span><br><span class="line">                &#125;)</span><br><span class="line">        # 情况 B：LLM 认为证据足够且校验通过，输出最终药单</span><br><span class="line">        else:</span><br><span class="line">            return response.content  # 最终推荐结果与推理链</span><br></pre></td></tr></table></figure></div>
 <p><strong>用一个具体病例走一遍上面的循环</strong>：</p>
 <ul>
 <li><strong>第 1 轮</strong>：LLM 读入“房颤 + 术后消化道出血史 + 既往服华法林”，输出思考：“需确认抗凝药在出血风险下的禁忌，先草拟停用华法林，同时查一下针对高血压和心率控制的候选药是否有 DDI。” $\to$ 触发 <code>check_ddi([&quot;Metoprolol&quot;, &quot;Amiodarone&quot;, &quot;Lisinopril&quot;])</code>。</li>
@@ -1947,6 +1947,158 @@
 
         
             
+    <div id="waline"></div>
+    <script type="module" data-swup-reload-script>
+      import { init } from '/js/libs/waline.js';
+
+      (function() {
+        const startPath = location.pathname;
+        const startTime = Date.now();
+        const retryDelay = 200;
+        const retryLimit = 5000;
+        const defaultAvatarUrl = '/images/comment-avatar.svg';
+
+        const applyCommentAvatar = (root) => {
+          if (!root) return;
+          root.querySelectorAll('.wl-user img, .wl-user-avatar img, img.wl-avatar').forEach((img) => {
+            const src = img.getAttribute('src') || '';
+            if (!src || src.includes('gravatar') || src.includes('libravatar') || src.includes('sdn.geekzu.org') || src.includes('cravatar')) {
+              img.setAttribute('src', defaultAvatarUrl);
+            }
+            if (!img.dataset.avatarFallbackBound) {
+              img.dataset.avatarFallbackBound = '1';
+              img.addEventListener('error', () => {
+                if (img.getAttribute('src') !== defaultAvatarUrl) {
+                  img.setAttribute('src', defaultAvatarUrl);
+                }
+              });
+            }
+          });
+        };
+
+        const protectPangu = () => {
+          const pg = window.pangu;
+          if (!pg || pg.__walineProtected) return;
+          pg.__walineProtected = true;
+          const inWaline = (node) => {
+            let cur = node;
+            while (cur) {
+              if (cur.id === 'waline' || (cur.hasAttribute && cur.hasAttribute('data-waline'))) return true;
+              cur = cur.parentNode;
+            }
+            return false;
+          };
+          if (typeof pg.canIgnoreNode === 'function') {
+            const origIgnore = pg.canIgnoreNode.bind(pg);
+            pg.canIgnoreNode = function(node) {
+              return inWaline(node) || origIgnore(node);
+            };
+          }
+          if (typeof pg.spacingNode === 'function') {
+            const origSpacing = pg.spacingNode.bind(pg);
+            pg.spacingNode = function(node) {
+              if (inWaline(node)) return;
+              return origSpacing(node);
+            };
+          }
+        };
+
+        const runWaline = () => {
+          if (location.pathname !== startPath) {
+            return;
+          }
+
+          const container = document.getElementById('waline');
+          if (!container) {
+            if (Date.now() - startTime < retryLimit) {
+              setTimeout(runWaline, retryDelay);
+            }
+            return;
+          }
+
+          if (window.redefineWalineInstance?.destroy) {
+            window.redefineWalineInstance.destroy();
+          }
+
+          container.innerHTML = '';
+          window.redefineWalineInstance = init({
+            el: '#waline',
+            serverURL: 'https://example.example.com',
+            path: location.pathname,
+            dark: 'body[class~="dark-mode"]',
+            reaction: false,
+            requiredMeta: ['nick', 'mail'],
+            emoji: [],
+                      lang: 'zh-CN',
+          });
+
+          if (container.__avatarObserver) {
+            container.__avatarObserver.disconnect();
+          }
+          container.__avatarObserver = new MutationObserver(() => applyCommentAvatar(container));
+          container.__avatarObserver.observe(container, { childList: true, subtree: true });
+          applyCommentAvatar(container);
+        };
+
+        protectPangu();
+        document.addEventListener('DOMContentLoaded', protectPangu);
+        window.addEventListener('load', protectPangu);
+
+        let recoverCount = 0;
+        const scheduleRecover = () => {
+          [400, 1100].forEach((delay) => {
+            setTimeout(() => {
+              if (location.pathname !== startPath || recoverCount >= 2) return;
+              const c = document.getElementById('waline');
+              if (!c) return;
+              const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+              const cards = c.querySelectorAll('.wl-card-item').length;
+              const stuck = Boolean(c.querySelector('.wl-empty') || c.querySelector('.wl-loading'));
+              if (num > 0 && cards === 0 && stuck) {
+                recoverCount += 1;
+                protectPangu();
+                runWaline();
+              }
+            }, delay);
+          });
+        };
+
+        window.__redefineRunWaline = runWaline;
+
+        // Recover if Waline v3.6.0 hits Vue insertBefore bug on 0 -> 1 first comment or initial load
+        if (!window.__redefineWalineEmptyFix) {
+          window.__redefineWalineEmptyFix = true;
+          document.addEventListener('click', (ev) => {
+            const btn = ev.target?.closest?.('#waline button.wl-btn.primary');
+            if (!btn) return;
+            [500, 1200].forEach((delay) => {
+              setTimeout(() => {
+                const c = document.getElementById('waline');
+                if (!c) return;
+                const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+                const cards = c.querySelectorAll('.wl-card-item').length;
+                if (num > 0 && cards === 0 && (c.querySelector('.wl-empty') || c.querySelector('.wl-loading'))) {
+                  protectPangu();
+                  window.__redefineRunWaline?.();
+                }
+              }, delay);
+            });
+          });
+        }
+
+        const startAfterReady = () => {
+          protectPangu();
+          runWaline();
+          scheduleRecover();
+        };
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', () => setTimeout(startAfterReady, 60), { once: true });
+        } else {
+          setTimeout(startAfterReady, 60);
+        }
+      })();
+    </script>
+
 
 
         

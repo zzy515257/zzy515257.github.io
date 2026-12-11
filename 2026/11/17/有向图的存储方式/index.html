@@ -1474,7 +1474,7 @@
 
 		<div class="article-content markdown-body px-2 sm:px-6 md:px-8 pb-8">
 			<h1 id="（有向）图对象的存储方式"><a href="#（有向）图对象的存储方式" class="headerlink" title="（有向）图对象的存储方式"></a>（有向）图对象的存储方式</h1><p>以casual_med里的casual_graph为例</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br></pre></td><td class="code"><pre><span class="line">   ——————&gt;图的定义</span><br><span class="line">   def build_graph(self, data_all):</span><br><span class="line">        current_dir = os.path.dirname(os.path.abspath(__file__))</span><br><span class="line">        # Build full file path</span><br><span class="line">        file_path = os.path.join(current_dir, f&quot;../../data/&#123;self.dataset&#125;/graphs/causal_graph.pkl&quot;)</span><br><span class="line">        try:</span><br><span class="line">            subgraph_list = dill.load(open(file_path, &quot;rb&quot;))</span><br><span class="line">        except FileNotFoundError:</span><br><span class="line">            causal_graphs = []</span><br><span class="line">            print(&quot;Build all cause and effect diagrams.&quot;)</span><br><span class="line">            sessions = self.sessions_process(data_all)</span><br><span class="line">            for adm in tqdm(sessions):</span><br><span class="line">                D = adm[0]</span><br><span class="line">                P = adm[1]</span><br><span class="line">                M = adm[2]</span><br><span class="line">                # Convert data into DataFrame column names</span><br><span class="line">                visit = [f&quot;Diag_&#123;d&#125;&quot; for d in D] + [f&quot;Proc_&#123;p&#125;&quot; for p in P] + [f&quot;Med_&#123;m&#125;&quot; for m in M]</span><br><span class="line">                visit_data = self.data[visit]</span><br><span class="line">                # Calculate the cause-and-effect diagram using the GES algorithm</span><br><span class="line">                cdt_algo = GES()</span><br><span class="line">                causal_graph = cdt_algo.predict(visit_data)</span><br><span class="line">                # Remove Med-Diag, Med-Proc</span><br><span class="line">                new_graph = nx.DiGraph()</span><br><span class="line">                # First, add all nodes to the new graph</span><br><span class="line">                for node in causal_graph.nodes():</span><br><span class="line">                    new_graph.add_node(node)</span><br><span class="line">                # Then, add the required edges to the new graph</span><br><span class="line">                for edge in causal_graph.edges():</span><br><span class="line">                    source, target = edge</span><br><span class="line">                    # Reserve disease-medicine, disease-disease, medicine-medicine</span><br><span class="line">                    if source.startswith(&quot;Diag&quot;) and target.startswith(&quot;Diag&quot;):</span><br><span class="line">                        new_graph.add_edge(source, target)</span><br><span class="line">                    elif source.startswith(&quot;Diag&quot;) and target.startswith(&quot;Med&quot;):</span><br><span class="line">                        new_graph.add_edge(source, target)</span><br><span class="line">                    elif source.startswith(&quot;Diag&quot;) and target.startswith(&quot;Proc&quot;):</span><br><span class="line">                        new_graph.add_edge(source, target)</span><br><span class="line">                    elif source.startswith(&quot;Proc&quot;) and target.startswith(&quot;Proc&quot;):</span><br><span class="line">                        new_graph.add_edge(source, target)</span><br><span class="line">                    elif source.startswith(&quot;Proc&quot;) and target.startswith(&quot;Diag&quot;):</span><br><span class="line">                        new_graph.add_edge(source, target)</span><br><span class="line">                    elif source.startswith(&quot;Proc&quot;) and target.startswith(&quot;Med&quot;):</span><br><span class="line">                        new_graph.add_edge(source, target)</span><br><span class="line">                    elif source.startswith(&quot;Med&quot;) and target.startswith(&quot;Med&quot;):</span><br><span class="line">                        new_graph.add_edge(source, target)</span><br><span class="line"></span><br><span class="line">                causal_graph = new_graph</span><br><span class="line">                </span><br><span class="line">                </span><br><span class="line">   ---&gt;读取</span><br><span class="line">    def get_graph(self, graph_id, graph_type):</span><br><span class="line">        if graph_id &gt;= len(self.causal_graphs):</span><br><span class="line">            # 例如换了数据集、缓存里的因果图条数不够时，退化成空图（相当于该部分只用自身嵌入）</span><br><span class="line">            print(f&quot;[警告] causal_graph.pkl 中只有 &#123;len(self.causal_graphs)&#125; 条因果图，&quot;</span><br><span class="line">                  f&quot;取不到第 &#123;graph_id&#125; 条，已退化为空图。如需完整效果请重新生成因果图。&quot;)</span><br><span class="line">            graph = nx.DiGraph()</span><br><span class="line">        else:</span><br><span class="line">            graph = self.causal_graphs[graph_id]</span><br><span class="line"></span><br><span class="line">        if graph_type == &quot;Diag&quot;:</span><br><span class="line">            return graph[0]</span><br><span class="line">        elif graph_type == &quot;Proc&quot;:</span><br><span class="line">            return graph[1]</span><br><span class="line">        elif graph_type == &quot;Med&quot;:</span><br><span class="line">            return graph[2]</span><br><span class="line">            </span><br><span class="line">            </span><br><span class="line">---&gt;graph.id怎么定义的   </span><br><span class="line">adm_id = 0</span><br><span class="line">for patient in data:</span><br><span class="line">        for adm in patient:</span><br><span class="line">            adm.append(adm_id) # 把全局ID塞进这次就诊记录里</span><br><span class="line">            adm_id += 1</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">   ——————&gt;图的定义</span><br><span class="line">   def build_graph(self, data_all):</span><br><span class="line">        current_dir = os.path.dirname(os.path.abspath(__file__))</span><br><span class="line">        # Build full file path</span><br><span class="line">        file_path = os.path.join(current_dir, f&quot;../../data/&#123;self.dataset&#125;/graphs/causal_graph.pkl&quot;)</span><br><span class="line">        try:</span><br><span class="line">            subgraph_list = dill.load(open(file_path, &quot;rb&quot;))</span><br><span class="line">        except FileNotFoundError:</span><br><span class="line">            causal_graphs = []</span><br><span class="line">            print(&quot;Build all cause and effect diagrams.&quot;)</span><br><span class="line">            sessions = self.sessions_process(data_all)</span><br><span class="line">            for adm in tqdm(sessions):</span><br><span class="line">                D = adm[0]</span><br><span class="line">                P = adm[1]</span><br><span class="line">                M = adm[2]</span><br><span class="line">                # Convert data into DataFrame column names</span><br><span class="line">                visit = [f&quot;Diag_&#123;d&#125;&quot; for d in D] + [f&quot;Proc_&#123;p&#125;&quot; for p in P] + [f&quot;Med_&#123;m&#125;&quot; for m in M]</span><br><span class="line">                visit_data = self.data[visit]</span><br><span class="line">                # Calculate the cause-and-effect diagram using the GES algorithm</span><br><span class="line">                cdt_algo = GES()</span><br><span class="line">                causal_graph = cdt_algo.predict(visit_data)</span><br><span class="line">                # Remove Med-Diag, Med-Proc</span><br><span class="line">                new_graph = nx.DiGraph()</span><br><span class="line">                # First, add all nodes to the new graph</span><br><span class="line">                for node in causal_graph.nodes():</span><br><span class="line">                    new_graph.add_node(node)</span><br><span class="line">                # Then, add the required edges to the new graph</span><br><span class="line">                for edge in causal_graph.edges():</span><br><span class="line">                    source, target = edge</span><br><span class="line">                    # Reserve disease-medicine, disease-disease, medicine-medicine</span><br><span class="line">                    if source.startswith(&quot;Diag&quot;) and target.startswith(&quot;Diag&quot;):</span><br><span class="line">                        new_graph.add_edge(source, target)</span><br><span class="line">                    elif source.startswith(&quot;Diag&quot;) and target.startswith(&quot;Med&quot;):</span><br><span class="line">                        new_graph.add_edge(source, target)</span><br><span class="line">                    elif source.startswith(&quot;Diag&quot;) and target.startswith(&quot;Proc&quot;):</span><br><span class="line">                        new_graph.add_edge(source, target)</span><br><span class="line">                    elif source.startswith(&quot;Proc&quot;) and target.startswith(&quot;Proc&quot;):</span><br><span class="line">                        new_graph.add_edge(source, target)</span><br><span class="line">                    elif source.startswith(&quot;Proc&quot;) and target.startswith(&quot;Diag&quot;):</span><br><span class="line">                        new_graph.add_edge(source, target)</span><br><span class="line">                    elif source.startswith(&quot;Proc&quot;) and target.startswith(&quot;Med&quot;):</span><br><span class="line">                        new_graph.add_edge(source, target)</span><br><span class="line">                    elif source.startswith(&quot;Med&quot;) and target.startswith(&quot;Med&quot;):</span><br><span class="line">                        new_graph.add_edge(source, target)</span><br><span class="line"></span><br><span class="line">                causal_graph = new_graph</span><br><span class="line">                </span><br><span class="line">                </span><br><span class="line">   ---&gt;读取</span><br><span class="line">    def get_graph(self, graph_id, graph_type):</span><br><span class="line">        if graph_id &gt;= len(self.causal_graphs):</span><br><span class="line">            # 例如换了数据集、缓存里的因果图条数不够时，退化成空图（相当于该部分只用自身嵌入）</span><br><span class="line">            print(f&quot;[警告] causal_graph.pkl 中只有 &#123;len(self.causal_graphs)&#125; 条因果图，&quot;</span><br><span class="line">                  f&quot;取不到第 &#123;graph_id&#125; 条，已退化为空图。如需完整效果请重新生成因果图。&quot;)</span><br><span class="line">            graph = nx.DiGraph()</span><br><span class="line">        else:</span><br><span class="line">            graph = self.causal_graphs[graph_id]</span><br><span class="line"></span><br><span class="line">        if graph_type == &quot;Diag&quot;:</span><br><span class="line">            return graph[0]</span><br><span class="line">        elif graph_type == &quot;Proc&quot;:</span><br><span class="line">            return graph[1]</span><br><span class="line">        elif graph_type == &quot;Med&quot;:</span><br><span class="line">            return graph[2]</span><br><span class="line">            </span><br><span class="line">            </span><br><span class="line">---&gt;graph.id怎么定义的   </span><br><span class="line">adm_id = 0</span><br><span class="line">for patient in data:</span><br><span class="line">        for adm in patient:</span><br><span class="line">            adm.append(adm_id) # 把全局ID塞进这次就诊记录里</span><br><span class="line">            adm_id += 1</span><br></pre></td></tr></table></figure></div>
 <p><code>build_graph</code> 函数返回的 <code>subgraph_list</code> 变量。它的完整结构是 <code>List[List[nx.DiGraph]]</code></p>
 <h2 id="1-图的逻辑存储结构"><a href="#1-图的逻辑存储结构" class="headerlink" title="1.图的逻辑存储结构"></a>1.图的逻辑存储结构</h2><p>理想状态下，对于图的理想结构是能做到图的随机存取，既采取三级列表嵌套字典</p>
 <p><strong>第一层：按患者维度切分的列表</strong></p>
@@ -1498,7 +1498,7 @@
 <li>NetworkX 有向图对象 是字典，键是起始节点/终点，值是终点/起始节点。</li>
 </ul>
 <p>但是在机器学习中，因为大多数图只作训练样本，他并不需要随机访问某位患者的病例，所以常用的存储结构是扁平化的[[{}]]结构。</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">在训练神经网络时，PyTorch 的 DataLoader 核心逻辑是 __getitem__(self, index)——它会抛出一个递增的随机整数（比如给个 5），要求代码瞬间吐出“第 5 条可以独立运算的样本”。为了配合这个机制，作者在源码最下方的测试入口 __main__ 里，给每一次住院都强行绑定了一个全局自增的 adm_id（也就是后来的 graph_id）：</span><br><span class="line">adm_id = 0</span><br><span class="line">for patient in data:</span><br><span class="line">        for adm in patient:</span><br><span class="line">            adm.append(adm_id) # 把全局ID塞进这次就诊记录里</span><br><span class="line">            adm_id += 1</span><br><span class="line">所以也无法随机读取某位病人的某次诊断</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">在训练神经网络时，PyTorch 的 DataLoader 核心逻辑是 __getitem__(self, index)——它会抛出一个递增的随机整数（比如给个 5），要求代码瞬间吐出“第 5 条可以独立运算的样本”。为了配合这个机制，作者在源码最下方的测试入口 __main__ 里，给每一次住院都强行绑定了一个全局自增的 adm_id（也就是后来的 graph_id）：</span><br><span class="line">adm_id = 0</span><br><span class="line">for patient in data:</span><br><span class="line">        for adm in patient:</span><br><span class="line">            adm.append(adm_id) # 把全局ID塞进这次就诊记录里</span><br><span class="line">            adm_id += 1</span><br><span class="line">所以也无法随机读取某位病人的某次诊断</span><br></pre></td></tr></table></figure></div>
 <p><strong>第一层：按就诊维度切分的列表 (List)</strong></p>
 <ul>
 <li><code>self.causal_graphs</code> 这个最外层列表的长度，等于数据集中所有患者的总就诊次数（Sessions 总数）。</li>
@@ -1661,6 +1661,158 @@
 
         
             
+    <div id="waline"></div>
+    <script type="module" data-swup-reload-script>
+      import { init } from '/js/libs/waline.js';
+
+      (function() {
+        const startPath = location.pathname;
+        const startTime = Date.now();
+        const retryDelay = 200;
+        const retryLimit = 5000;
+        const defaultAvatarUrl = '/images/comment-avatar.svg';
+
+        const applyCommentAvatar = (root) => {
+          if (!root) return;
+          root.querySelectorAll('.wl-user img, .wl-user-avatar img, img.wl-avatar').forEach((img) => {
+            const src = img.getAttribute('src') || '';
+            if (!src || src.includes('gravatar') || src.includes('libravatar') || src.includes('sdn.geekzu.org') || src.includes('cravatar')) {
+              img.setAttribute('src', defaultAvatarUrl);
+            }
+            if (!img.dataset.avatarFallbackBound) {
+              img.dataset.avatarFallbackBound = '1';
+              img.addEventListener('error', () => {
+                if (img.getAttribute('src') !== defaultAvatarUrl) {
+                  img.setAttribute('src', defaultAvatarUrl);
+                }
+              });
+            }
+          });
+        };
+
+        const protectPangu = () => {
+          const pg = window.pangu;
+          if (!pg || pg.__walineProtected) return;
+          pg.__walineProtected = true;
+          const inWaline = (node) => {
+            let cur = node;
+            while (cur) {
+              if (cur.id === 'waline' || (cur.hasAttribute && cur.hasAttribute('data-waline'))) return true;
+              cur = cur.parentNode;
+            }
+            return false;
+          };
+          if (typeof pg.canIgnoreNode === 'function') {
+            const origIgnore = pg.canIgnoreNode.bind(pg);
+            pg.canIgnoreNode = function(node) {
+              return inWaline(node) || origIgnore(node);
+            };
+          }
+          if (typeof pg.spacingNode === 'function') {
+            const origSpacing = pg.spacingNode.bind(pg);
+            pg.spacingNode = function(node) {
+              if (inWaline(node)) return;
+              return origSpacing(node);
+            };
+          }
+        };
+
+        const runWaline = () => {
+          if (location.pathname !== startPath) {
+            return;
+          }
+
+          const container = document.getElementById('waline');
+          if (!container) {
+            if (Date.now() - startTime < retryLimit) {
+              setTimeout(runWaline, retryDelay);
+            }
+            return;
+          }
+
+          if (window.redefineWalineInstance?.destroy) {
+            window.redefineWalineInstance.destroy();
+          }
+
+          container.innerHTML = '';
+          window.redefineWalineInstance = init({
+            el: '#waline',
+            serverURL: 'https://example.example.com',
+            path: location.pathname,
+            dark: 'body[class~="dark-mode"]',
+            reaction: false,
+            requiredMeta: ['nick', 'mail'],
+            emoji: [],
+                      lang: 'zh-CN',
+          });
+
+          if (container.__avatarObserver) {
+            container.__avatarObserver.disconnect();
+          }
+          container.__avatarObserver = new MutationObserver(() => applyCommentAvatar(container));
+          container.__avatarObserver.observe(container, { childList: true, subtree: true });
+          applyCommentAvatar(container);
+        };
+
+        protectPangu();
+        document.addEventListener('DOMContentLoaded', protectPangu);
+        window.addEventListener('load', protectPangu);
+
+        let recoverCount = 0;
+        const scheduleRecover = () => {
+          [400, 1100].forEach((delay) => {
+            setTimeout(() => {
+              if (location.pathname !== startPath || recoverCount >= 2) return;
+              const c = document.getElementById('waline');
+              if (!c) return;
+              const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+              const cards = c.querySelectorAll('.wl-card-item').length;
+              const stuck = Boolean(c.querySelector('.wl-empty') || c.querySelector('.wl-loading'));
+              if (num > 0 && cards === 0 && stuck) {
+                recoverCount += 1;
+                protectPangu();
+                runWaline();
+              }
+            }, delay);
+          });
+        };
+
+        window.__redefineRunWaline = runWaline;
+
+        // Recover if Waline v3.6.0 hits Vue insertBefore bug on 0 -> 1 first comment or initial load
+        if (!window.__redefineWalineEmptyFix) {
+          window.__redefineWalineEmptyFix = true;
+          document.addEventListener('click', (ev) => {
+            const btn = ev.target?.closest?.('#waline button.wl-btn.primary');
+            if (!btn) return;
+            [500, 1200].forEach((delay) => {
+              setTimeout(() => {
+                const c = document.getElementById('waline');
+                if (!c) return;
+                const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+                const cards = c.querySelectorAll('.wl-card-item').length;
+                if (num > 0 && cards === 0 && (c.querySelector('.wl-empty') || c.querySelector('.wl-loading'))) {
+                  protectPangu();
+                  window.__redefineRunWaline?.();
+                }
+              }, delay);
+            });
+          });
+        }
+
+        const startAfterReady = () => {
+          protectPangu();
+          runWaline();
+          scheduleRecover();
+        };
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', () => setTimeout(startAfterReady, 60), { once: true });
+        } else {
+          setTimeout(startAfterReady, 60);
+        }
+      })();
+    </script>
+
 
 
         

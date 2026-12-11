@@ -1557,7 +1557,7 @@ S(G)=
 <p>论文只说采用了 GIES 的变体，没有详细列出该变体的操作规则。</p>
 <p><strong>4．为什么名字里有“等价”？</strong></p>
 <p>因为不同方向的图，有时表达完全相同的条件独立关系。例如：</p>
-<div class="code-container" data-rel="Text"><figure class="iseeu highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">A → B → C</span><br><span class="line">A ← B → C</span><br><span class="line">A ← B ← C</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Text"><figure class="iseeu highlight text"><table><tr><td class="code"><pre><span class="line">A → B → C</span><br><span class="line">A ← B → C</span><br><span class="line">A ← B ← C</span><br></pre></td></tr></table></figure></div>
 <p>这三个图都表达：</p>
 <script type="math/tex; mode=display">
 A\perp C\mid B</script><p>它们属于同一个马尔可夫等价类。在标准观测数据设定和评分等价的评分下，不能仅靠这种分数把它们区分开。</p>
@@ -1695,7 +1695,7 @@ s(X,\mathrm{Pa}(X))
 <p>父节点越多，模型越复杂，因此惩罚越大。</p>
 <p><strong>2．第 0 步：从空图开始，计算初始总分</strong></p>
 <p>当前图是：</p>
-<div class="code-container" data-rel="Text"><figure class="iseeu highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">A       B       C</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Text"><figure class="iseeu highlight text"><table><tr><td class="code"><pre><span class="line">A       B       C</span><br></pre></td></tr></table></figure></div>
 <p>没有任何边，所以：</p>
 <script type="math/tex; mode=display">
 S(G_0,U)
@@ -1718,7 +1718,7 @@ S(G_0,U)=3\times(-141.279)\approx-423.836
 }</script><p>分数是负数没有关系，<strong>比较时越大越好</strong>。</p>
 <p><strong>3．第 1 轮：尝试加边，选择增分最大的一个</strong></p>
 <p>先看候选操作 $A\to B$：</p>
-<div class="code-container" data-rel="Text"><figure class="iseeu highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">A → B       C</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Text"><figure class="iseeu highlight text"><table><tr><td class="code"><pre><span class="line">A → B       C</span><br></pre></td></tr></table></figure></div>
 <p>此时：</p>
 <script type="math/tex; mode=display">
 S(G_1,U)
@@ -1801,7 +1801,7 @@ s(B,\{A\})
 </div>
 <p>因此，第一轮选择建立 $A$ 和 $B$ 的连接。</p>
 <p>为了继续演算，我们取代表图：</p>
-<div class="code-container" data-rel="Text"><figure class="iseeu highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">A → B       C</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Text"><figure class="iseeu highlight text"><table><tr><td class="code"><pre><span class="line">A → B       C</span><br></pre></td></tr></table></figure></div>
 <p>总分变为：</p>
 <script type="math/tex; mode=display">
 \boxed{
@@ -1809,7 +1809,7 @@ S(G_1,U)=-423.836+70.964=-352.872
 }</script><p>这里两个方向同分；严格的 GES 会保留它们所属的等价类，可表示为 $A-B$，暂时不能确定方向。</p>
 <p><strong>4．第 2 轮：在新图上重新计算候选操作</strong></p>
 <p>现在考虑加入 $B\to C$：</p>
-<div class="code-container" data-rel="Text"><figure class="iseeu highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">A → B → C</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Text"><figure class="iseeu highlight text"><table><tr><td class="code"><pre><span class="line">A → B → C</span><br></pre></td></tr></table></figure></div>
 <p>这次改变的是 $C$ 的父节点，因此：</p>
 <script type="math/tex; mode=display">
 \Delta S_{B\to C}
@@ -1884,9 +1884,9 @@ S(G_2,U)
 \end{aligned}</script><p>注意：<strong>第二轮的 $C\to B$ 只增分 9.233，而第一轮它增分 35.900。</strong> 因为现在 $B$ 已经有了父节点 $A$，需要评价的是“在知道 $A$ 的基础上，$C$ 还能提供多少额外信息”。</p>
 <p><strong>5．第 3 轮：为什么不继续把所有节点连满？</strong></p>
 <p>当前代表图：</p>
-<div class="code-container" data-rel="Text"><figure class="iseeu highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">A → B → C</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Text"><figure class="iseeu highlight text"><table><tr><td class="code"><pre><span class="line">A → B → C</span><br></pre></td></tr></table></figure></div>
 <p>尝试再加入 $A\to C$：</p>
-<div class="code-container" data-rel="Text"><figure class="iseeu highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">A → B → C</span><br><span class="line">╰──────→╯</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Text"><figure class="iseeu highlight text"><table><tr><td class="code"><pre><span class="line">A → B → C</span><br><span class="line">╰──────→╯</span><br></pre></td></tr></table></figure></div>
 <p>此时需要比较：</p>
 <script type="math/tex; mode=display">
 s(C,\{A,B\})-s(C,\{B\})</script><p>从数据可以直接检查：</p>
@@ -2084,6 +2084,158 @@ s(C,\{A,B\})
 
         
             
+    <div id="waline"></div>
+    <script type="module" data-swup-reload-script>
+      import { init } from '/js/libs/waline.js';
+
+      (function() {
+        const startPath = location.pathname;
+        const startTime = Date.now();
+        const retryDelay = 200;
+        const retryLimit = 5000;
+        const defaultAvatarUrl = '/images/comment-avatar.svg';
+
+        const applyCommentAvatar = (root) => {
+          if (!root) return;
+          root.querySelectorAll('.wl-user img, .wl-user-avatar img, img.wl-avatar').forEach((img) => {
+            const src = img.getAttribute('src') || '';
+            if (!src || src.includes('gravatar') || src.includes('libravatar') || src.includes('sdn.geekzu.org') || src.includes('cravatar')) {
+              img.setAttribute('src', defaultAvatarUrl);
+            }
+            if (!img.dataset.avatarFallbackBound) {
+              img.dataset.avatarFallbackBound = '1';
+              img.addEventListener('error', () => {
+                if (img.getAttribute('src') !== defaultAvatarUrl) {
+                  img.setAttribute('src', defaultAvatarUrl);
+                }
+              });
+            }
+          });
+        };
+
+        const protectPangu = () => {
+          const pg = window.pangu;
+          if (!pg || pg.__walineProtected) return;
+          pg.__walineProtected = true;
+          const inWaline = (node) => {
+            let cur = node;
+            while (cur) {
+              if (cur.id === 'waline' || (cur.hasAttribute && cur.hasAttribute('data-waline'))) return true;
+              cur = cur.parentNode;
+            }
+            return false;
+          };
+          if (typeof pg.canIgnoreNode === 'function') {
+            const origIgnore = pg.canIgnoreNode.bind(pg);
+            pg.canIgnoreNode = function(node) {
+              return inWaline(node) || origIgnore(node);
+            };
+          }
+          if (typeof pg.spacingNode === 'function') {
+            const origSpacing = pg.spacingNode.bind(pg);
+            pg.spacingNode = function(node) {
+              if (inWaline(node)) return;
+              return origSpacing(node);
+            };
+          }
+        };
+
+        const runWaline = () => {
+          if (location.pathname !== startPath) {
+            return;
+          }
+
+          const container = document.getElementById('waline');
+          if (!container) {
+            if (Date.now() - startTime < retryLimit) {
+              setTimeout(runWaline, retryDelay);
+            }
+            return;
+          }
+
+          if (window.redefineWalineInstance?.destroy) {
+            window.redefineWalineInstance.destroy();
+          }
+
+          container.innerHTML = '';
+          window.redefineWalineInstance = init({
+            el: '#waline',
+            serverURL: 'https://example.example.com',
+            path: location.pathname,
+            dark: 'body[class~="dark-mode"]',
+            reaction: false,
+            requiredMeta: ['nick', 'mail'],
+            emoji: [],
+                      lang: 'zh-CN',
+          });
+
+          if (container.__avatarObserver) {
+            container.__avatarObserver.disconnect();
+          }
+          container.__avatarObserver = new MutationObserver(() => applyCommentAvatar(container));
+          container.__avatarObserver.observe(container, { childList: true, subtree: true });
+          applyCommentAvatar(container);
+        };
+
+        protectPangu();
+        document.addEventListener('DOMContentLoaded', protectPangu);
+        window.addEventListener('load', protectPangu);
+
+        let recoverCount = 0;
+        const scheduleRecover = () => {
+          [400, 1100].forEach((delay) => {
+            setTimeout(() => {
+              if (location.pathname !== startPath || recoverCount >= 2) return;
+              const c = document.getElementById('waline');
+              if (!c) return;
+              const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+              const cards = c.querySelectorAll('.wl-card-item').length;
+              const stuck = Boolean(c.querySelector('.wl-empty') || c.querySelector('.wl-loading'));
+              if (num > 0 && cards === 0 && stuck) {
+                recoverCount += 1;
+                protectPangu();
+                runWaline();
+              }
+            }, delay);
+          });
+        };
+
+        window.__redefineRunWaline = runWaline;
+
+        // Recover if Waline v3.6.0 hits Vue insertBefore bug on 0 -> 1 first comment or initial load
+        if (!window.__redefineWalineEmptyFix) {
+          window.__redefineWalineEmptyFix = true;
+          document.addEventListener('click', (ev) => {
+            const btn = ev.target?.closest?.('#waline button.wl-btn.primary');
+            if (!btn) return;
+            [500, 1200].forEach((delay) => {
+              setTimeout(() => {
+                const c = document.getElementById('waline');
+                if (!c) return;
+                const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+                const cards = c.querySelectorAll('.wl-card-item').length;
+                if (num > 0 && cards === 0 && (c.querySelector('.wl-empty') || c.querySelector('.wl-loading'))) {
+                  protectPangu();
+                  window.__redefineRunWaline?.();
+                }
+              }, delay);
+            });
+          });
+        }
+
+        const startAfterReady = () => {
+          protectPangu();
+          runWaline();
+          scheduleRecover();
+        };
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', () => setTimeout(startAfterReady, 60), { once: true });
+        } else {
+          setTimeout(startAfterReady, 60);
+        }
+      })();
+    </script>
+
 
 
         

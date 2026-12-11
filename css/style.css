@@ -988,7 +988,7 @@ body.dark-mode .markdown-body {
   --highlight-addition: #144212;
   --highlight-deletion: #600;
 }
-pre,
+pre:not(.mermaid),
 .highlight {
   -webkit-text-size-adjust: none;
   overflow: auto;
@@ -1006,6 +1006,8 @@ code {
 }
 pre.mermaid {
   background-color: var(--background-color);
+  white-space: normal !important;
+  padding: 0 !important;
 }
 pre.mermaid svg {
   display: block;
@@ -1021,23 +1023,32 @@ code {
 .main-content code {
   font-size: 0.9em;
 }
-pre {
+pre:not(.mermaid) {
   font-size: 0.9rem !important;
-  padding-top: 14px !important;
+  padding: 14px 18px !important;
   tab-size: 4;
+  white-space: pre-wrap !important;
+  word-break: break-word !important;
+  overflow-wrap: anywhere !important;
+  overflow-x: hidden !important;
+  border-radius: 10px;
 }
-pre code {
+pre:not(.mermaid) code {
   padding: 0;
   color: var(--highlight-foreground);
   background: none;
   text-shadow: none;
+  white-space: pre-wrap !important;
+  word-break: break-word !important;
+  overflow-wrap: anywhere !important;
 }
 .highlight {
-  border-radius: 0px 0px 18px 18px;
-  padding-bottom: 5px;
-  overflow: auto;
+  border-radius: 10px;
+  padding: 0;
+  width: 100% !important;
+  overflow-x: hidden !important;
+  overflow-y: visible;
   margin: 0 !important;
-  border-top: 1px solid var(--shadow-color-1);
 }
 .highlight:hover::-webkit-scrollbar-thumb {
   border: 3px solid rgba(183,183,183,0.3);
@@ -1060,11 +1071,15 @@ pre code {
 .highlight pre {
   border: none;
   margin: 0;
-  padding: 10px 0;
+  padding: 14px 18px 22px 18px !important;
+  white-space: pre-wrap !important;
+  word-break: break-word !important;
+  overflow-wrap: anywhere !important;
 }
 .highlight table {
   margin: 0;
-  width: auto;
+  width: 100% !important;
+  table-layout: fixed !important;
   border: none;
   border-spacing: unset;
 }
@@ -1076,7 +1091,7 @@ pre code {
   font-size: 1rem;
   color: var(--highlight-foreground);
   line-height: 1rem;
-  margin-bottom: 1rem;
+  margin-bottom: 0.5rem;
 }
 .highlight figcaption a {
   float: right;
@@ -1085,18 +1100,22 @@ pre code {
 .highlight figcaption a:hover {
   border-bottom-color: var(--highlight-foreground);
 }
-.highlight .gutter pre {
-  padding-left: 10px;
-  padding-right: 10px;
-  color: var(--highlight-gutter-color);
-  text-align: center;
-  background-color: var(--highlight-gutter-bg-color);
+.highlight .gutter {
+  display: none !important;
 }
 .highlight .code pre {
-  width: 100%;
-  padding-left: 10px;
-  padding-right: 10px;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 14px 18px 22px 18px !important;
+  white-space: pre-wrap !important;
+  word-break: break-word !important;
+  overflow-wrap: anywhere !important;
   background-color: var(--highlight-background);
+}
+.highlight .code .line {
+  white-space: pre-wrap !important;
+  word-break: break-word !important;
+  overflow-wrap: anywhere !important;
 }
 .gutter {
   -webkit-user-select: none;
@@ -1202,17 +1221,17 @@ pre .deletion {
 }
 .fold-button {
   cursor: pointer;
-  border-radius: 0 0 0 0;
+  border-radius: 6px;
   display: inline-block;
   font-weight: bold;
-  line-height: 1.8;
+  line-height: 1.5;
   opacity: 0;
   outline: 0;
-  padding: 6px 15px;
+  padding: 4px 10px;
   position: absolute;
   vertical-align: middle;
   white-space: nowrap;
-  font-size: 1rem;
+  font-size: 0.85rem;
   color: var(--default-text-color);
   -moz-user-select: none;
   -ms-user-select: none;
@@ -1222,24 +1241,25 @@ pre .deletion {
   transition-delay: 0s, 0s, 0s, 0s, 0s;
   transition-duration: 0.2s, 0.2s, 0.2s, 0.2s, 0.2s;
   transition-timing-function: ease, ease, ease, ease, ease-in-out;
-  background: var(--scond-background-color);
-  border: 0;
-  right: 40px;
-  top: 0;
+  background: var(--second-background-color);
+  border: 1px solid var(--border-color);
+  right: 44px;
+  top: 8px;
+  z-index: 4;
 }
 .copy-button {
   cursor: pointer;
-  border-radius: 0 18px 0 0;
+  border-radius: 6px;
   display: inline-block;
   font-weight: bold;
-  line-height: 1.8;
+  line-height: 1.5;
   opacity: 0;
   outline: 0;
-  padding: 6px 15px;
+  padding: 4px 10px;
   position: absolute;
   vertical-align: middle;
   white-space: nowrap;
-  font-size: 1rem;
+  font-size: 0.85rem;
   color: var(--default-text-color);
   -moz-user-select: none;
   -ms-user-select: none;
@@ -1249,27 +1269,27 @@ pre .deletion {
   transition-delay: 0s, 0s, 0s, 0s, 0s;
   transition-duration: 0.2s, 0.2s, 0.2s, 0.2s, 0.2s;
   transition-timing-function: ease, ease, ease, ease, ease-in-out;
-  background: var(--scond-background-color);
-  border: 0;
-  right: 0;
-  top: 0;
+  background: var(--second-background-color);
+  border: 1px solid var(--border-color);
+  right: 8px;
+  top: 8px;
+  z-index: 4;
 }
 .code-container {
-  background: var(--third-background-color);
-  border-radius: 18px;
-  box-shadow: var(--redefine-box-shadow-flat);
-  padding-top: 40px;
-  margin-top: 10px;
-  margin-bottom: 1.2rem;
+  background: var(--highlight-background);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  box-shadow: none;
+  padding: 0;
+  margin: 1rem 0 1.25rem;
   position: relative;
+  overflow: hidden;
 }
 .code-container figcaption {
-  font-weight: bold;
-  font-size: 16px;
-  position: absolute;
-  top: 12px;
-  left: 50%;
-  transform: translateX(-50%);
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 8px 16px 0;
+  color: var(--third-text-color);
 }
 .code-container figcaption a {
   margin-left: 10px;
@@ -1277,41 +1297,26 @@ pre .deletion {
 .code-container::before {
   position: absolute;
   content: attr(data-rel);
-  line-height: 38px;
-  border-radius: 50%;
-  box-shadow: none;
-  height: 12px;
-  left: 12px;
-  position: absolute;
-  width: auto;
-  margin-left: 80px;
-  top: 0;
-  color: var(--default-text-color);
-  font-weight: bold;
-  font-size: 16px;
+  right: 14px;
+  bottom: 6px;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  color: var(--third-text-color);
+  opacity: 0.58;
+  pointer-events: none;
+  z-index: 2;
+}
+.code-container::after {
+  display: none;
 }
 .code-container .folded {
-  height: 0 !important;
+  height: 34px !important;
+  overflow: hidden !important;
 }
 .code-container .folded figure {
   height: 0 !important;
   width: 0 !important;
   overflow: hidden !important;
-}
-.code-container::after {
-  content: ' ';
-  position: absolute;
-  -webkit-border-radius: 50%;
-  border-radius: 50%;
-  background: #fc625d;
-  width: 12px;
-  height: 12px;
-  top: 0;
-  left: 20px;
-  margin-top: 13px;
-  -webkit-box-shadow: 20px 0px #fdbc40, 40px 0px #35cd4b;
-  box-shadow: 20px 0px #fdbc40, 40px 0px #35cd4b;
-  z-index: 3;
 }
 .nf-container {
   width: 100%;

@@ -1480,13 +1480,13 @@
                       alt="image-20261211113839989"
                 ></p>
 <p><code>MRCONSO.RRF</code>：负责EHR 编码 → UMLS CUI的实体转换</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">疾病/诊断侧（最核心）：电子病历（如 MIMIC-III/IV、eICU）里的诊断记录使用的是 ICD-9-CM 或 ICD-10-CM 编码，而 PrimeKG 的疾病节点以 MONDO ID 为主键。代码通过筛选 MRCONSO.RRF 中 SAB IN (&#x27;ICD9CM&#x27;, &#x27;ICD10CM&#x27;)（有时会补充 MTHICD9）的记录，抽出 CODE → CUI 的对应字典，完成映射链路的前半段 [1.2.1]。之后再拼接截图里的下一项 CUI→MONDO 对照，就能把病历诊断精准锚定到 PrimeKG 的疾病节点。</span><br></pre></td></tr></table></figure></div>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">药物侧（辅助与补全）：虽然有 DrugBank ID→完整 ATC 编码 来打通 PrimeKG 药物节点与处方标签，但 MRCONSO.RRF 内部同样收录了 ATC、RXNORM、DRUGBANK 等词表 [1.2.1, 1.2.3]。当病历里的药物只有商品名、RxNorm 码，或者在主对照表里发生漏配时，可以通过 MRCONSO.RRF 的 CODE ↔ CUI ↔ STR 做二次桥接或标准英文名称匹配。   </span><br></pre></td></tr></table></figure></div>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">其他临床实体（可选扩展）：流程涉及手术操作或检验指标，依赖 MRCONSO.RRF 中的 ICD10PCS、CPT、LNC（LOINC）将其转化为标准名称或 CUI [1.2.1]。</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">疾病/诊断侧（最核心）：电子病历（如 MIMIC-III/IV、eICU）里的诊断记录使用的是 ICD-9-CM 或 ICD-10-CM 编码，而 PrimeKG 的疾病节点以 MONDO ID 为主键。代码通过筛选 MRCONSO.RRF 中 SAB IN (&#x27;ICD9CM&#x27;, &#x27;ICD10CM&#x27;)（有时会补充 MTHICD9）的记录，抽出 CODE → CUI 的对应字典，完成映射链路的前半段 [1.2.1]。之后再拼接截图里的下一项 CUI→MONDO 对照，就能把病历诊断精准锚定到 PrimeKG 的疾病节点。</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">药物侧（辅助与补全）：虽然有 DrugBank ID→完整 ATC 编码 来打通 PrimeKG 药物节点与处方标签，但 MRCONSO.RRF 内部同样收录了 ATC、RXNORM、DRUGBANK 等词表 [1.2.1, 1.2.3]。当病历里的药物只有商品名、RxNorm 码，或者在主对照表里发生漏配时，可以通过 MRCONSO.RRF 的 CODE ↔ CUI ↔ STR 做二次桥接或标准英文名称匹配。   </span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">其他临床实体（可选扩展）：流程涉及手术操作或检验指标，依赖 MRCONSO.RRF 中的 ICD10PCS、CPT、LNC（LOINC）将其转化为标准名称或 CUI [1.2.1]。</span><br></pre></td></tr></table></figure></div>
 <p><code>MRSAB.RRF</code>：负责词表完整性与版本的元数据校验（其实就是当前下载的UMLS_FULL数据包的完整性校验文件）</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">UMLS 下载后需要用 MetamorphoSys 工具提取子集，很多开源词表和受限词表（比如 ICD10CM 的限制级别 SRL=4）在安装时如果不勾选就不会出现在本地 MRCONSO.RRF 中 [1.2.1]。读取 MRSAB.RRF 检查 SABIN = &#x27;Y&#x27;（是否在当前子集中）以及对应 RSAB（根词表缩写）是否存在，能第一时间发现词表漏装</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">UMLS 下载后需要用 MetamorphoSys 工具提取子集，很多开源词表和受限词表（比如 ICD10CM 的限制级别 SRL=4）在安装时如果不勾选就不会出现在本地 MRCONSO.RRF 中 [1.2.1]。读取 MRSAB.RRF 检查 SABIN = &#x27;Y&#x27;（是否在当前子集中）以及对应 RSAB（根词表缩写）是否存在，能第一时间发现词表漏装</span><br></pre></td></tr></table></figure></div>
 <p><code>MRCUI.RRF</code>：负责跨版本废弃/合并 CUI的防断链修复</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">UMLS 每年发布两次更新，过程中会不断合并重复概念或删除旧概念 。这就带来一个极其常见的版本错位问题—本地下载的 `MRCONSO.RRF` 可能是最新年份的 UMLS，而外部拿到的 `CUI→MONDO 对照`（通常提取自 MONDO 本体里的 `xref` 交叉引用）中，往往夹杂着几年前旧版 UMLS 的 `CUI`。如果直接拿 `MRCONSO.RRF` 查出来的现行 `CUI` 去和对照表里的旧 `CUI` 做精确匹配，就会出现大量明明是同一种病却匹配不上的断链。</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">UMLS 每年发布两次更新，过程中会不断合并重复概念或删除旧概念 。这就带来一个极其常见的版本错位问题—本地下载的 `MRCONSO.RRF` 可能是最新年份的 UMLS，而外部拿到的 `CUI→MONDO 对照`（通常提取自 MONDO 本体里的 `xref` 交叉引用）中，往往夹杂着几年前旧版 UMLS 的 `CUI`。如果直接拿 `MRCONSO.RRF` 查出来的现行 `CUI` 去和对照表里的旧 `CUI` 做精确匹配，就会出现大量明明是同一种病却匹配不上的断链。</span><br></pre></td></tr></table></figure></div>
 <blockquote>
 <p>（<code>CUI1</code> → <code>CUI2</code> 与 <code>REL</code>）：UMLS 官方保证，历史上任何一个旧版 CUI 要么还活在当前的 <code>MRCONSO.RRF</code> 里，要么一定被记录在 <code>MRCUI.RRF</code> 的 <code>CUI1</code> 列中 [1.1.3]。映射脚本在对接 <code>CUI→MONDO 对照</code> 前，会先用 <code>MRCUI.RRF</code> 把旧 CUI 洗一遍：</p>
 <ul>
@@ -1903,7 +1903,7 @@
 </tbody>
 </table>
 </div>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br></pre></td><td class="code"><pre><span class="line">SY（Synonym / 同义合并，最安全、最常见）</span><br><span class="line"></span><br><span class="line">样本示例：C0000002|2000AC|SY|||C0007404|Y|</span><br><span class="line"></span><br><span class="line">含义：C0000002 在 2000AC 版后被 UMLS 编辑认定与 C0007404 是同一个医学概念，因此被完整合并进 C0007404。在工程上可以无损直接替换。</span><br><span class="line"></span><br><span class="line">RB（Broader / 映射到更宽泛的上位概念）</span><br><span class="line"></span><br><span class="line">样本示例：C0000366|2007AB|RB|||C0017280|Y|</span><br><span class="line"></span><br><span class="line">含义：C0000366 已被删除，但它所对应的含义被“遗赠”给了范围更宽泛的现行概念 C0017280（语义粒度变粗了）。</span><br><span class="line"></span><br><span class="line">RN（Narrower / 映射到更狭窄的下位概念）</span><br><span class="line"></span><br><span class="line">含义：旧概念被删除，但映射到范围更窄的现行概念（你这段切片里刚好没遇到，全表中存在）。</span><br><span class="line"></span><br><span class="line">RO（Other Related / 映射到其他相关概念）</span><br><span class="line"></span><br><span class="line">样本示例：C0000164|2003AB|RO|||C0000163|Y|</span><br><span class="line"></span><br><span class="line">含义：C0000164 已被删除，官方只保留了它与现行概念 C0000163 的一般相关性提示，两者并不等价。</span><br><span class="line"></span><br><span class="line">DEL（Deleted / 彻底删除，无替代概念）</span><br><span class="line"></span><br><span class="line">样本示例：C0000136|1993AA|DEL|||||</span><br><span class="line"></span><br><span class="line">含义：C0000136 在 1993AA 之后被彻底废弃且找不到任何相近的替代概念，因此后面的 CUI2 和 MAPIN 全部为空。</span><br><span class="line"></span><br><span class="line">SUBX（Removed from Subset / 仅因本地子集裁剪而缺失）</span><br><span class="line"></span><br><span class="line">含义：如果你是用 MetamorphoSys 自己裁剪的子集，被你过滤掉的词表所对应的概念会被标为 SUBX；在官方预生成的 Full Subset 中一般不会出现该标记。</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">SY（Synonym / 同义合并，最安全、最常见）</span><br><span class="line"></span><br><span class="line">样本示例：C0000002|2000AC|SY|||C0007404|Y|</span><br><span class="line"></span><br><span class="line">含义：C0000002 在 2000AC 版后被 UMLS 编辑认定与 C0007404 是同一个医学概念，因此被完整合并进 C0007404。在工程上可以无损直接替换。</span><br><span class="line"></span><br><span class="line">RB（Broader / 映射到更宽泛的上位概念）</span><br><span class="line"></span><br><span class="line">样本示例：C0000366|2007AB|RB|||C0017280|Y|</span><br><span class="line"></span><br><span class="line">含义：C0000366 已被删除，但它所对应的含义被“遗赠”给了范围更宽泛的现行概念 C0017280（语义粒度变粗了）。</span><br><span class="line"></span><br><span class="line">RN（Narrower / 映射到更狭窄的下位概念）</span><br><span class="line"></span><br><span class="line">含义：旧概念被删除，但映射到范围更窄的现行概念（你这段切片里刚好没遇到，全表中存在）。</span><br><span class="line"></span><br><span class="line">RO（Other Related / 映射到其他相关概念）</span><br><span class="line"></span><br><span class="line">样本示例：C0000164|2003AB|RO|||C0000163|Y|</span><br><span class="line"></span><br><span class="line">含义：C0000164 已被删除，官方只保留了它与现行概念 C0000163 的一般相关性提示，两者并不等价。</span><br><span class="line"></span><br><span class="line">DEL（Deleted / 彻底删除，无替代概念）</span><br><span class="line"></span><br><span class="line">样本示例：C0000136|1993AA|DEL|||||</span><br><span class="line"></span><br><span class="line">含义：C0000136 在 1993AA 之后被彻底废弃且找不到任何相近的替代概念，因此后面的 CUI2 和 MAPIN 全部为空。</span><br><span class="line"></span><br><span class="line">SUBX（Removed from Subset / 仅因本地子集裁剪而缺失）</span><br><span class="line"></span><br><span class="line">含义：如果你是用 MetamorphoSys 自己裁剪的子集，被你过滤掉的词表所对应的概念会被标为 SUBX；在官方预生成的 Full Subset 中一般不会出现该标记。</span><br></pre></td></tr></table></figure></div>
 
 		</div>
 
@@ -1983,6 +1983,158 @@
 
         
             
+    <div id="waline"></div>
+    <script type="module" data-swup-reload-script>
+      import { init } from '/js/libs/waline.js';
+
+      (function() {
+        const startPath = location.pathname;
+        const startTime = Date.now();
+        const retryDelay = 200;
+        const retryLimit = 5000;
+        const defaultAvatarUrl = '/images/comment-avatar.svg';
+
+        const applyCommentAvatar = (root) => {
+          if (!root) return;
+          root.querySelectorAll('.wl-user img, .wl-user-avatar img, img.wl-avatar').forEach((img) => {
+            const src = img.getAttribute('src') || '';
+            if (!src || src.includes('gravatar') || src.includes('libravatar') || src.includes('sdn.geekzu.org') || src.includes('cravatar')) {
+              img.setAttribute('src', defaultAvatarUrl);
+            }
+            if (!img.dataset.avatarFallbackBound) {
+              img.dataset.avatarFallbackBound = '1';
+              img.addEventListener('error', () => {
+                if (img.getAttribute('src') !== defaultAvatarUrl) {
+                  img.setAttribute('src', defaultAvatarUrl);
+                }
+              });
+            }
+          });
+        };
+
+        const protectPangu = () => {
+          const pg = window.pangu;
+          if (!pg || pg.__walineProtected) return;
+          pg.__walineProtected = true;
+          const inWaline = (node) => {
+            let cur = node;
+            while (cur) {
+              if (cur.id === 'waline' || (cur.hasAttribute && cur.hasAttribute('data-waline'))) return true;
+              cur = cur.parentNode;
+            }
+            return false;
+          };
+          if (typeof pg.canIgnoreNode === 'function') {
+            const origIgnore = pg.canIgnoreNode.bind(pg);
+            pg.canIgnoreNode = function(node) {
+              return inWaline(node) || origIgnore(node);
+            };
+          }
+          if (typeof pg.spacingNode === 'function') {
+            const origSpacing = pg.spacingNode.bind(pg);
+            pg.spacingNode = function(node) {
+              if (inWaline(node)) return;
+              return origSpacing(node);
+            };
+          }
+        };
+
+        const runWaline = () => {
+          if (location.pathname !== startPath) {
+            return;
+          }
+
+          const container = document.getElementById('waline');
+          if (!container) {
+            if (Date.now() - startTime < retryLimit) {
+              setTimeout(runWaline, retryDelay);
+            }
+            return;
+          }
+
+          if (window.redefineWalineInstance?.destroy) {
+            window.redefineWalineInstance.destroy();
+          }
+
+          container.innerHTML = '';
+          window.redefineWalineInstance = init({
+            el: '#waline',
+            serverURL: 'https://example.example.com',
+            path: location.pathname,
+            dark: 'body[class~="dark-mode"]',
+            reaction: false,
+            requiredMeta: ['nick', 'mail'],
+            emoji: [],
+                      lang: 'zh-CN',
+          });
+
+          if (container.__avatarObserver) {
+            container.__avatarObserver.disconnect();
+          }
+          container.__avatarObserver = new MutationObserver(() => applyCommentAvatar(container));
+          container.__avatarObserver.observe(container, { childList: true, subtree: true });
+          applyCommentAvatar(container);
+        };
+
+        protectPangu();
+        document.addEventListener('DOMContentLoaded', protectPangu);
+        window.addEventListener('load', protectPangu);
+
+        let recoverCount = 0;
+        const scheduleRecover = () => {
+          [400, 1100].forEach((delay) => {
+            setTimeout(() => {
+              if (location.pathname !== startPath || recoverCount >= 2) return;
+              const c = document.getElementById('waline');
+              if (!c) return;
+              const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+              const cards = c.querySelectorAll('.wl-card-item').length;
+              const stuck = Boolean(c.querySelector('.wl-empty') || c.querySelector('.wl-loading'));
+              if (num > 0 && cards === 0 && stuck) {
+                recoverCount += 1;
+                protectPangu();
+                runWaline();
+              }
+            }, delay);
+          });
+        };
+
+        window.__redefineRunWaline = runWaline;
+
+        // Recover if Waline v3.6.0 hits Vue insertBefore bug on 0 -> 1 first comment or initial load
+        if (!window.__redefineWalineEmptyFix) {
+          window.__redefineWalineEmptyFix = true;
+          document.addEventListener('click', (ev) => {
+            const btn = ev.target?.closest?.('#waline button.wl-btn.primary');
+            if (!btn) return;
+            [500, 1200].forEach((delay) => {
+              setTimeout(() => {
+                const c = document.getElementById('waline');
+                if (!c) return;
+                const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+                const cards = c.querySelectorAll('.wl-card-item').length;
+                if (num > 0 && cards === 0 && (c.querySelector('.wl-empty') || c.querySelector('.wl-loading'))) {
+                  protectPangu();
+                  window.__redefineRunWaline?.();
+                }
+              }, delay);
+            });
+          });
+        }
+
+        const startAfterReady = () => {
+          protectPangu();
+          runWaline();
+          scheduleRecover();
+        };
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', () => setTimeout(startAfterReady, 60), { once: true });
+        } else {
+          setTimeout(startAfterReady, 60);
+        }
+      })();
+    </script>
+
 
 
         

@@ -1498,7 +1498,7 @@
                 ></p>
 <p>图一为BR模型，图二为cc模型</p>
 <h4 id="4-Multi-Instance-Multi-Label-Learning-多样本多标签学习"><a href="#4-Multi-Instance-Multi-Label-Learning-多样本多标签学习" class="headerlink" title="4.Multi-Instance Multi-Label Learning 多样本多标签学习"></a>4.Multi-Instance Multi-Label Learning 多样本多标签学习</h4><p>提出将问题视为上下文分类问题，将其视为单样本单标签子问题，通过样例触发了那些标签来考虑标签的相关性</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br></pre></td><td class="code"><pre><span class="line">MIML 实例标注</span><br><span class="line">MIML（Multi-Instance Multi-Label） 的设定是：</span><br><span class="line"></span><br><span class="line">一个对象（bag）由多个实例组成；</span><br><span class="line"></span><br><span class="line">这个对象同时有多个标签；</span><br><span class="line"></span><br><span class="line">实例本身没有标签，只有 bag 有标签。</span><br><span class="line"></span><br><span class="line">实例标注（instance annotation） 则是更进一步：</span><br><span class="line"></span><br><span class="line">不仅要预测整个 bag 有哪些标签，还要预测 bag 中的每个实例分别对应哪个标签。</span><br><span class="line"></span><br><span class="line">举个例子：</span><br><span class="line"></span><br><span class="line">一张图片是一个 bag；</span><br><span class="line"></span><br><span class="line">图片中的多个区域是实例；</span><br><span class="line"></span><br><span class="line">图片的标签是“天空、树、人”；</span><br><span class="line"></span><br><span class="line">实例标注要指出：哪个区域是天空，哪个区域是树，哪个区域是人。</span><br><span class="line"></span><br><span class="line">在治疗推荐里可以类比为：</span><br><span class="line"></span><br><span class="line">患者是一个 bag；</span><br><span class="line"></span><br><span class="line">患者的一组诊断是实例；</span><br><span class="line"></span><br><span class="line">患者被开的药物是标签；</span><br><span class="line"></span><br><span class="line">实例标注就是要指出：哪个诊断对应哪种药物。</span><br><span class="line">2. Briggs 等人的方法做了什么？</span><br><span class="line">Briggs et al. [6] 提出的 rank-loss support instance machines 大致是：</span><br><span class="line"></span><br><span class="line">用 ranking loss（排序损失） 来训练模型；</span><br><span class="line"></span><br><span class="line">目标不是简单做二分类，而是让正确标签的得分高于错误标签；</span><br><span class="line"></span><br><span class="line">同时尝试在实例级别进行标注，即判断哪些实例触发了哪些标签；</span><br><span class="line"></span><br><span class="line">可以看作是把 SVM 类方法 扩展到 MIML 实例标注场景。</span><br><span class="line"></span><br><span class="line">所以论文引用它，是为了说明：在 MIML 领域，已经有工作尝试解决“实例到标签”的标注问题。</span><br><span class="line"></span><br><span class="line"></span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">MIML 实例标注</span><br><span class="line">MIML（Multi-Instance Multi-Label） 的设定是：</span><br><span class="line"></span><br><span class="line">一个对象（bag）由多个实例组成；</span><br><span class="line"></span><br><span class="line">这个对象同时有多个标签；</span><br><span class="line"></span><br><span class="line">实例本身没有标签，只有 bag 有标签。</span><br><span class="line"></span><br><span class="line">实例标注（instance annotation） 则是更进一步：</span><br><span class="line"></span><br><span class="line">不仅要预测整个 bag 有哪些标签，还要预测 bag 中的每个实例分别对应哪个标签。</span><br><span class="line"></span><br><span class="line">举个例子：</span><br><span class="line"></span><br><span class="line">一张图片是一个 bag；</span><br><span class="line"></span><br><span class="line">图片中的多个区域是实例；</span><br><span class="line"></span><br><span class="line">图片的标签是“天空、树、人”；</span><br><span class="line"></span><br><span class="line">实例标注要指出：哪个区域是天空，哪个区域是树，哪个区域是人。</span><br><span class="line"></span><br><span class="line">在治疗推荐里可以类比为：</span><br><span class="line"></span><br><span class="line">患者是一个 bag；</span><br><span class="line"></span><br><span class="line">患者的一组诊断是实例；</span><br><span class="line"></span><br><span class="line">患者被开的药物是标签；</span><br><span class="line"></span><br><span class="line">实例标注就是要指出：哪个诊断对应哪种药物。</span><br><span class="line">2. Briggs 等人的方法做了什么？</span><br><span class="line">Briggs et al. [6] 提出的 rank-loss support instance machines 大致是：</span><br><span class="line"></span><br><span class="line">用 ranking loss（排序损失） 来训练模型；</span><br><span class="line"></span><br><span class="line">目标不是简单做二分类，而是让正确标签的得分高于错误标签；</span><br><span class="line"></span><br><span class="line">同时尝试在实例级别进行标注，即判断哪些实例触发了哪些标签；</span><br><span class="line"></span><br><span class="line">可以看作是把 SVM 类方法 扩展到 MIML 实例标注场景。</span><br><span class="line"></span><br><span class="line">所以论文引用它，是为了说明：在 MIML 领域，已经有工作尝试解决“实例到标签”的标注问题。</span><br><span class="line"></span><br><span class="line"></span><br></pre></td></tr></table></figure></div>
 <p>局限性：大多数方法假设样本的标签集的标签组权重是平等的，leap通过疾病和药品的复杂的高阶关系区分标签不同贡献</p>
 <h4 id="5-Recurrent-Neural-Networks-and-Attention-Mechanism-递归神经网络与注意机制"><a href="#5-Recurrent-Neural-Networks-and-Attention-Mechanism-递归神经网络与注意机制" class="headerlink" title="5.Recurrent Neural Networks and Attention Mechanism 递归神经网络与注意机制"></a>5.Recurrent Neural Networks and Attention Mechanism 递归神经网络与注意机制</h4><p>利用RNN解码器对多标签学习问题对标签依赖性进行建模。用链式法则对分解输出随机变量得到的无需数据集进行建模，通过RNN对标签的长期关系进行挖掘，但是还没有通过RNN解决MIML学习问题的研究。</p>
 <h3 id="5-诊断推荐的挑战"><a href="#5-诊断推荐的挑战" class="headerlink" title="5.诊断推荐的挑战"></a>5.诊断推荐的挑战</h3><p>Drug to Disease Mapping构建-药物对疾病的有效性，药物和疾病状况之间存在潜在的映射关系</p>
@@ -1509,7 +1509,7 @@
                      data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20261110200644794.png"
                       alt="image-20261110200644794"
                 ></p>
-<h3 id="Problem-Formulation-问题建模"><a href="#Problem-Formulation-问题建模" class="headerlink" title="Problem Formulation 问题建模"></a>Problem Formulation 问题建模</h3><h3 id="基础leap模型"><a href="#基础leap模型" class="headerlink" title="基础leap模型"></a>基础leap模型</h3><div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br></pre></td><td class="code"><pre><span class="line">“端到端”（end-to-end）在机器学习里，指的是从原始输入直接到最终输出，中间不需要人工设计特征、规则或分阶段独立模块，整个系统作为一个整体联合训练和优化。</span><br><span class="line">1. 传统方法通常不是端到端的</span><br><span class="line">在 LEAP 之前，治疗推荐常见做法是：</span><br><span class="line"></span><br><span class="line">先根据医学知识库，人工构建“疾病—药物”映射表；</span><br><span class="line"></span><br><span class="line">再对每种疾病独立推荐药物；</span><br><span class="line"></span><br><span class="line">最后用规则或后处理，过滤掉有害的药物组合。</span><br><span class="line"></span><br><span class="line">这些步骤是分开的，每一部分可能由不同方法、不同规则完成，误差会累积，而且很难全局优化。</span><br><span class="line"></span><br><span class="line">2. LEAP 的端到端含义</span><br><span class="line">论文中说：</span><br><span class="line"></span><br><span class="line">“jointly consider label dependency and label instance mapping in an end-to-end learning framework”</span><br><span class="line"></span><br><span class="line">意思是：LEAP 把两个核心任务——</span><br><span class="line"></span><br><span class="line">标签-实例映射：哪个病对应哪个药；</span><br><span class="line"></span><br><span class="line">标签依赖：药物之间的相互作用和依赖；</span><br><span class="line"></span><br><span class="line">——放在同一个模型里一起学习，而不是分开建模。</span><br><span class="line"></span><br><span class="line">具体来说：</span><br><span class="line"></span><br><span class="line">输入：患者的诊断集合 </span><br><span class="line">X</span><br><span class="line">X</span><br><span class="line"></span><br><span class="line">输出：药物组合 </span><br><span class="line">Y</span><br><span class="line">Y</span><br><span class="line"></span><br><span class="line">中间过程：嵌入 → 注意力 → RNN 解码 → 输出药物序列</span><br><span class="line"></span><br><span class="line">训练：用交叉熵损失预训练，再用强化学习微调</span><br><span class="line"></span><br><span class="line">整个流程从 </span><br><span class="line">X</span><br><span class="line">X 到 </span><br><span class="line">Y</span><br><span class="line">Y 是一个统一的神经网络，参数一起更新，不需要人工写规则去决定“哪个药治哪个病”，也不需要后处理模块单独过滤相互作用。</span><br></pre></td></tr></table></figure></div>
+<h3 id="Problem-Formulation-问题建模"><a href="#Problem-Formulation-问题建模" class="headerlink" title="Problem Formulation 问题建模"></a>Problem Formulation 问题建模</h3><h3 id="基础leap模型"><a href="#基础leap模型" class="headerlink" title="基础leap模型"></a>基础leap模型</h3><div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">“端到端”（end-to-end）在机器学习里，指的是从原始输入直接到最终输出，中间不需要人工设计特征、规则或分阶段独立模块，整个系统作为一个整体联合训练和优化。</span><br><span class="line">1. 传统方法通常不是端到端的</span><br><span class="line">在 LEAP 之前，治疗推荐常见做法是：</span><br><span class="line"></span><br><span class="line">先根据医学知识库，人工构建“疾病—药物”映射表；</span><br><span class="line"></span><br><span class="line">再对每种疾病独立推荐药物；</span><br><span class="line"></span><br><span class="line">最后用规则或后处理，过滤掉有害的药物组合。</span><br><span class="line"></span><br><span class="line">这些步骤是分开的，每一部分可能由不同方法、不同规则完成，误差会累积，而且很难全局优化。</span><br><span class="line"></span><br><span class="line">2. LEAP 的端到端含义</span><br><span class="line">论文中说：</span><br><span class="line"></span><br><span class="line">“jointly consider label dependency and label instance mapping in an end-to-end learning framework”</span><br><span class="line"></span><br><span class="line">意思是：LEAP 把两个核心任务——</span><br><span class="line"></span><br><span class="line">标签-实例映射：哪个病对应哪个药；</span><br><span class="line"></span><br><span class="line">标签依赖：药物之间的相互作用和依赖；</span><br><span class="line"></span><br><span class="line">——放在同一个模型里一起学习，而不是分开建模。</span><br><span class="line"></span><br><span class="line">具体来说：</span><br><span class="line"></span><br><span class="line">输入：患者的诊断集合 </span><br><span class="line">X</span><br><span class="line">X</span><br><span class="line"></span><br><span class="line">输出：药物组合 </span><br><span class="line">Y</span><br><span class="line">Y</span><br><span class="line"></span><br><span class="line">中间过程：嵌入 → 注意力 → RNN 解码 → 输出药物序列</span><br><span class="line"></span><br><span class="line">训练：用交叉熵损失预训练，再用强化学习微调</span><br><span class="line"></span><br><span class="line">整个流程从 </span><br><span class="line">X</span><br><span class="line">X 到 </span><br><span class="line">Y</span><br><span class="line">Y 是一个统一的神经网络，参数一起更新，不需要人工写规则去决定“哪个药治哪个病”，也不需要后处理模块单独过滤相互作用。</span><br></pre></td></tr></table></figure></div>
 <h3 id="2-2-基础LEAP模型"><a href="#2-2-基础LEAP模型" class="headerlink" title="2.2 基础LEAP模型"></a>2.2 基础LEAP模型</h3><p>模型流程可概括为：</p>
 <ol>
 <li>将诊断 $x_i$ 和药物 $y_j$ 嵌入到统一 $d$ 维空间；</li>
@@ -1550,7 +1550,7 @@ y_t
 \sum_{(X,Y)\in\mathbf{R} }
 \sum_{t=1}^{|Y|}
 \log p\left(y_t\mid X,y_1,\dots,y_{t-1};\theta\right)</script><p>“端到端”在本文中的含义：</p>
-<div class="code-container" data-rel="Text"><figure class="iseeu highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">输入：诊断集合 X</span><br><span class="line">输出：药物组合 Y</span><br><span class="line">中间：嵌入 -&gt; 注意力 -&gt; RNN 解码 -&gt; 药物序列</span><br><span class="line">训练：交叉熵预训练 + 强化学习微调</span><br><span class="line">整个流程作为一个统一模型联合优化，不需要人工写规则决定“哪个药治哪个病”，也不需要单独的后处理模块过滤冲突药物。</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Text"><figure class="iseeu highlight text"><table><tr><td class="code"><pre><span class="line">输入：诊断集合 X</span><br><span class="line">输出：药物组合 Y</span><br><span class="line">中间：嵌入 -&gt; 注意力 -&gt; RNN 解码 -&gt; 药物序列</span><br><span class="line">训练：交叉熵预训练 + 强化学习微调</span><br><span class="line">整个流程作为一个统一模型联合优化，不需要人工写规则决定“哪个药治哪个病”，也不需要单独的后处理模块过滤冲突药物。</span><br></pre></td></tr></table></figure></div>
 <hr>
 <h3 id="2-3-推理：Beam-Search"><a href="#2-3-推理：Beam-Search" class="headerlink" title="2.3 推理：Beam Search"></a>2.3 推理：Beam Search</h3><p>推理时不能直接全局最大化 $p(Y\mid X)$，因此使用 beam search：</p>
 <ol>
@@ -1707,6 +1707,158 @@ R(X,Y,\hat{Y})
 
         
             
+    <div id="waline"></div>
+    <script type="module" data-swup-reload-script>
+      import { init } from '/js/libs/waline.js';
+
+      (function() {
+        const startPath = location.pathname;
+        const startTime = Date.now();
+        const retryDelay = 200;
+        const retryLimit = 5000;
+        const defaultAvatarUrl = '/images/comment-avatar.svg';
+
+        const applyCommentAvatar = (root) => {
+          if (!root) return;
+          root.querySelectorAll('.wl-user img, .wl-user-avatar img, img.wl-avatar').forEach((img) => {
+            const src = img.getAttribute('src') || '';
+            if (!src || src.includes('gravatar') || src.includes('libravatar') || src.includes('sdn.geekzu.org') || src.includes('cravatar')) {
+              img.setAttribute('src', defaultAvatarUrl);
+            }
+            if (!img.dataset.avatarFallbackBound) {
+              img.dataset.avatarFallbackBound = '1';
+              img.addEventListener('error', () => {
+                if (img.getAttribute('src') !== defaultAvatarUrl) {
+                  img.setAttribute('src', defaultAvatarUrl);
+                }
+              });
+            }
+          });
+        };
+
+        const protectPangu = () => {
+          const pg = window.pangu;
+          if (!pg || pg.__walineProtected) return;
+          pg.__walineProtected = true;
+          const inWaline = (node) => {
+            let cur = node;
+            while (cur) {
+              if (cur.id === 'waline' || (cur.hasAttribute && cur.hasAttribute('data-waline'))) return true;
+              cur = cur.parentNode;
+            }
+            return false;
+          };
+          if (typeof pg.canIgnoreNode === 'function') {
+            const origIgnore = pg.canIgnoreNode.bind(pg);
+            pg.canIgnoreNode = function(node) {
+              return inWaline(node) || origIgnore(node);
+            };
+          }
+          if (typeof pg.spacingNode === 'function') {
+            const origSpacing = pg.spacingNode.bind(pg);
+            pg.spacingNode = function(node) {
+              if (inWaline(node)) return;
+              return origSpacing(node);
+            };
+          }
+        };
+
+        const runWaline = () => {
+          if (location.pathname !== startPath) {
+            return;
+          }
+
+          const container = document.getElementById('waline');
+          if (!container) {
+            if (Date.now() - startTime < retryLimit) {
+              setTimeout(runWaline, retryDelay);
+            }
+            return;
+          }
+
+          if (window.redefineWalineInstance?.destroy) {
+            window.redefineWalineInstance.destroy();
+          }
+
+          container.innerHTML = '';
+          window.redefineWalineInstance = init({
+            el: '#waline',
+            serverURL: 'https://example.example.com',
+            path: location.pathname,
+            dark: 'body[class~="dark-mode"]',
+            reaction: false,
+            requiredMeta: ['nick', 'mail'],
+            emoji: [],
+                      lang: 'zh-CN',
+          });
+
+          if (container.__avatarObserver) {
+            container.__avatarObserver.disconnect();
+          }
+          container.__avatarObserver = new MutationObserver(() => applyCommentAvatar(container));
+          container.__avatarObserver.observe(container, { childList: true, subtree: true });
+          applyCommentAvatar(container);
+        };
+
+        protectPangu();
+        document.addEventListener('DOMContentLoaded', protectPangu);
+        window.addEventListener('load', protectPangu);
+
+        let recoverCount = 0;
+        const scheduleRecover = () => {
+          [400, 1100].forEach((delay) => {
+            setTimeout(() => {
+              if (location.pathname !== startPath || recoverCount >= 2) return;
+              const c = document.getElementById('waline');
+              if (!c) return;
+              const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+              const cards = c.querySelectorAll('.wl-card-item').length;
+              const stuck = Boolean(c.querySelector('.wl-empty') || c.querySelector('.wl-loading'));
+              if (num > 0 && cards === 0 && stuck) {
+                recoverCount += 1;
+                protectPangu();
+                runWaline();
+              }
+            }, delay);
+          });
+        };
+
+        window.__redefineRunWaline = runWaline;
+
+        // Recover if Waline v3.6.0 hits Vue insertBefore bug on 0 -> 1 first comment or initial load
+        if (!window.__redefineWalineEmptyFix) {
+          window.__redefineWalineEmptyFix = true;
+          document.addEventListener('click', (ev) => {
+            const btn = ev.target?.closest?.('#waline button.wl-btn.primary');
+            if (!btn) return;
+            [500, 1200].forEach((delay) => {
+              setTimeout(() => {
+                const c = document.getElementById('waline');
+                if (!c) return;
+                const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+                const cards = c.querySelectorAll('.wl-card-item').length;
+                if (num > 0 && cards === 0 && (c.querySelector('.wl-empty') || c.querySelector('.wl-loading'))) {
+                  protectPangu();
+                  window.__redefineRunWaline?.();
+                }
+              }, delay);
+            });
+          });
+        }
+
+        const startAfterReady = () => {
+          protectPangu();
+          runWaline();
+          scheduleRecover();
+        };
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', () => setTimeout(startAfterReady, 60), { once: true });
+        } else {
+          setTimeout(startAfterReady, 60);
+        }
+      })();
+    </script>
+
 
 
         

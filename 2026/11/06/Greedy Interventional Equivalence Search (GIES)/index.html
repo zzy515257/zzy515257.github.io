@@ -1480,12 +1480,12 @@
 <hr>
 <p><strong>一、这篇论文究竟想解决什么问题？</strong></p>
 <p>假设我们研究三个变量：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">A：某个基因的表达量</span><br><span class="line">B：另一个基因的表达量</span><br><span class="line">C：第三个基因的表达量</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">A：某个基因的表达量</span><br><span class="line">B：另一个基因的表达量</span><br><span class="line">C：第三个基因的表达量</span><br></pre></td></tr></table></figure></div>
 <p>希望根据数据恢复它们之间的因果结构，例如：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">A → B → C</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">A → B → C</span><br></pre></td></tr></table></figure></div>
 <p>问题是：<strong>不同的因果方向，可能生成无法仅靠观测数据区分的统计模型。</strong></p>
 <p>例如：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">图 1：A → B → C</span><br><span class="line"></span><br><span class="line">图 2：A ← B → C</span><br><span class="line"></span><br><span class="line">图 3：A ← B ← C</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">图 1：A → B → C</span><br><span class="line"></span><br><span class="line">图 2：A ← B → C</span><br><span class="line"></span><br><span class="line">图 3：A ← B ← C</span><br></pre></td></tr></table></figure></div>
 <p>这三个图都表达：</p>
 <script type="math/tex; mode=display">
 A\perp C\mid B</script><p>意思是：知道 $B$ 后，$A$ 和 $C$ 条件独立。</p>
@@ -1504,7 +1504,7 @@ A\perp C\mid B</script><p>意思是：知道 $B$ 后，$A$ 和 $C$ 条件独立�
 <p><strong>二、第一步：先把“图怎样生成数据”写清楚</strong></p>
 <p>对应第 2.1 节，PDF 第 3—4 页。</p>
 <p>对于图：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">A → B → C</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">A → B → C</span><br></pre></td></tr></table></figure></div>
 <p>联合概率密度可以分解为：</p>
 <script type="math/tex; mode=display">
 f(a,b,c)=f(a)f(b\mid a)f(c\mid b)</script><p>一般形式是：</p>
@@ -1517,14 +1517,14 @@ f(a,b,c)=f(a)f(b\mid a)f(c\mid b)</script><p>一般形式是：</p>
 </ul>
 <p>为什么要分解？</p>
 <p>因为整张图可以理解成一组局部生成机制：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">先生成 A；</span><br><span class="line">根据 A 生成 B；</span><br><span class="line">根据 B 生成 C。</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">先生成 A；</span><br><span class="line">根据 A 生成 B；</span><br><span class="line">根据 B 生成 C。</span><br></pre></td></tr></table></figure></div>
 <p>后面能够“只计算被修改节点的局部分数”，就是以这种分解为基础。</p>
 <p>不过要区分：<strong>一个分布符合某个 DAG 的统计分解，并不单独构成因果证据。</strong> 本文是在这个 DAG 确实代表因果机制的模型框架下研究干预。</p>
 <hr>
 <p><strong>三、第二步：明确“干预”到底改变什么</strong></p>
 <p>这是理解整篇论文最重要的一步。</p>
 <p>原系统：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">A → B → C</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">A → B → C</span><br></pre></td></tr></table></figure></div>
 <p>例如用结构方程表示：</p>
 <script type="math/tex; mode=display">
 \begin{aligned} A&=\varepsilon_A\\ B&=\beta_{BA}A+\varepsilon_B\\ C&=\beta_{CB}B+\varepsilon_C \end{aligned}</script><p>现在干预 $B$，把它的值交给外部随机变量 $U_B$ 决定：</p>
@@ -1533,9 +1533,9 @@ B:=U_B</script><p>方程变成：</p>
 <script type="math/tex; mode=display">
 \begin{aligned} A&=\varepsilon_A\\ B&=U_B\\ C&=\beta_{CB}B+\varepsilon_C \end{aligned}</script><p><strong>$B$ 不再由 $A$ 生成，但 $B$ 仍然可以影响 $C$。</strong></p>
 <p>因此干预后的图是：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">A       B → C</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">A       B → C</span><br></pre></td></tr></table></figure></div>
 <p>删掉的是：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">指向 B 的入边</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">指向 B 的入边</span><br></pre></td></tr></table></figure></div>
 <p>而不是删掉 $B$ 的所有连接。</p>
 <p>论文把干预后的图记为：</p>
 <script type="math/tex; mode=display">
@@ -1604,7 +1604,7 @@ X= \begin{pmatrix} x_A^{(1)}&x_B^{(1)}&x_C^{(1)}\\ \vdots&\vdots&\vdots \end{pma
 \mathcal I=\{\varnothing,\{A\},\{B\},\ldots\}</script><p><strong>$I$ 是一个目标集合，$\mathcal I$ 是一组目标集合。</strong></p>
 <p>为什么必须记录标签？</p>
 <p>因为同一个变量在不同实验中可能由不同机制生成：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">观测时：B 由 A 和噪声生成。</span><br><span class="line"></span><br><span class="line">干预 B 时：B 由实验者指定。</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">观测时：B 由 A 和噪声生成。</span><br><span class="line"></span><br><span class="line">干预 B 时：B 由实验者指定。</span><br></pre></td></tr></table></figure></div>
 <p>如果忽略标签，把所有样本都当成普通观测数据，就会错误地假设这些样本服从同一套未受干扰的联合分布。</p>
 <p>论文假设各条样本相互独立；但不同干预下的样本<strong>不要求同分布</strong>。</p>
 <hr>
@@ -1655,7 +1655,7 @@ B=f_B(\mathrm{pa}(B),\varepsilon_B)</script><p>自然就难以判断原来哪些
 <hr>
 <p><strong>六、第五步：干预为什么能区分原来的等价图？</strong></p>
 <p>现在回到：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">图 1：A → B → C</span><br><span class="line">图 2：A ← B → C</span><br><span class="line">图 3：A ← B ← C</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">图 1：A → B → C</span><br><span class="line">图 2：A ← B → C</span><br><span class="line">图 3：A ← B ← C</span><br></pre></td></tr></table></figure></div>
 <p>对 $B$ 进行干预，删除进入 $B$ 的边：</p>
 <div class="table-container">
 <table>
@@ -1695,12 +1695,12 @@ B=f_B(\mathrm{pa}(B),\varepsilon_B)</script><p>自然就难以判断原来哪些
 <li>对每一个 $I\in\mathcal I$，干预图 $D^{(I)}$ 具有相同骨架。</li>
 </ol>
 <p>其中：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">A → B ← C</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">A → B ← C</span><br></pre></td></tr></table></figure></div>
 <p>只有在 $A,C$ 不相邻时，才叫这里的 <strong>v 结构</strong>或无屏蔽碰撞结构。</p>
 <p>这个定理为什么重要？</p>
 <p>因为“两个图能否产生相同的一整组干预分布”本来是一个概率模型问题。</p>
 <p>定理把它转成了：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">比较骨架；</span><br><span class="line">比较 v 结构；</span><br><span class="line">比较删边后的骨架。</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">比较骨架；</span><br><span class="line">比较 v 结构；</span><br><span class="line">比较删边后的骨架。</span><br></pre></td></tr></table></figure></div>
 <p>这些都是可以在图上直接检查的操作。</p>
 <p>还有一个推论：</p>
 <blockquote>
@@ -1717,9 +1717,9 @@ B=f_B(\mathrm{pa}(B),\varepsilon_B)</script><p>自然就难以判断原来哪些
 <p><strong>七、第六步：怎样用一张图表示一个等价类？</strong></p>
 <p>对应第 3 节，PDF 第 8—12 页。</p>
 <p>假设当前仍不能区分：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">A → B → C</span><br><span class="line">A ← B → C</span><br><span class="line">A ← B ← C</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">A → B → C</span><br><span class="line">A ← B → C</span><br><span class="line">A ← B ← C</span><br></pre></td></tr></table></figure></div>
 <p>不必把三个 DAG 分别保存，可以用：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">A — B — C</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">A — B — C</span><br></pre></td></tr></table></figure></div>
 <p>表示。</p>
 <p>其中：</p>
 <ul>
@@ -1736,17 +1736,17 @@ B=f_B(\mathrm{pa}(B),\varepsilon_B)</script><p>自然就难以判断原来哪些
 </blockquote>
 <p>而且，无向边不能任意、独立地定向。</p>
 <p>例如：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">A — B — C</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">A — B — C</span><br></pre></td></tr></table></figure></div>
 <p>不能随意改成：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">A → B ← C</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">A → B ← C</span><br></pre></td></tr></table></figure></div>
 <p>因为这会引入原等价类没有的 v 结构，已经变成另一个统计模型。</p>
 <p><strong>为什么要搜索等价类？</strong></p>
 <p>因为同一类中的多个 DAG 表示相同的统计模型。如果只固定其中一个 DAG 搜索，它可以一步到达的邻居，可能少于整个等价类可以一步到达的邻居。</p>
 <p>具体看：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">当前代表：A → B → C</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">当前代表：A → B → C</span><br></pre></td></tr></table></figure></div>
 <p>直接加 $C\to A$ 会形成环，不合法。</p>
 <p>但同一等价类中的另一个代表：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">A ← B → C</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">A ← B → C</span><br></pre></td></tr></table></figure></div>
 <p>加入 $C\to A$ 却不会形成环。</p>
 <p>因此，<strong>只盯着一个代表图，会漏掉合法的下一步。</strong></p>
 <p>GIES 的关键是：考虑整个等价类所能到达的相邻类，又避免真的枚举这个类中的所有 DAG。</p>
@@ -1755,9 +1755,9 @@ B=f_B(\mathrm{pa}(B),\varepsilon_B)</script><p>自然就难以判断原来哪些
 <p>这些词是为算法服务的。</p>
 <p>先看<strong>链分量</strong>。</p>
 <p>例如：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">A — B → C — D</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">A — B → C — D</span><br></pre></td></tr></table></figure></div>
 <p>去掉有向边 $B\to C$ 后，剩下两个无向连通块：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">&#123;A,B&#125;    &#123;C,D&#125;</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">&#123;A,B&#125;    &#123;C,D&#125;</span><br></pre></td></tr></table></figure></div>
 <p>它们就是链分量。</p>
 <p>块内的方向尚未完全确定，块间已有方向约束。论文证明：本质图是链图，其无向链分量都是<strong>弦图</strong>。</p>
 <p>弦图的定义是：</p>
@@ -1809,20 +1809,20 @@ B=f_B(\mathrm{pa}(B),\varepsilon_B)</script><p>自然就难以判断原来哪些
 <hr>
 <p><strong>九、第八步：Algorithm 1 为什么反复把箭头改成无向边？</strong></p>
 <p>Algorithm 1 名叫：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">ReplaceUnprotected</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">ReplaceUnprotected</span><br></pre></td></tr></table></figure></div>
 <p>工作过程是：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">只要还有没有强保护的箭头 a → b：</span><br><span class="line"></span><br><span class="line">    把它改成 a — b。</span><br><span class="line"></span><br><span class="line">反复检查，直到所有保留的箭头都受到强保护。</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">只要还有没有强保护的箭头 a → b：</span><br><span class="line"></span><br><span class="line">    把它改成 a — b。</span><br><span class="line"></span><br><span class="line">反复检查，直到所有保留的箭头都受到强保护。</span><br></pre></td></tr></table></figure></div>
 <p>为什么这样做？</p>
 <p>因为算法为了执行一次结构修改，往往会临时选择一个具体 DAG 的方向。</p>
 <p>但临时选择的方向，不一定都是新等价类中确定的方向。</p>
 <p>所以需要清理：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">临时代表中的方向</span><br><span class="line">    ↓</span><br><span class="line">去掉没有依据的定向</span><br><span class="line">    ↓</span><br><span class="line">得到新等价类的本质图</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">临时代表中的方向</span><br><span class="line">    ↓</span><br><span class="line">去掉没有依据的定向</span><br><span class="line">    ↓</span><br><span class="line">得到新等价类的本质图</span><br></pre></td></tr></table></figure></div>
 <p>例如，在没有干预时：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">A → B → C</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">A → B → C</span><br></pre></td></tr></table></figure></div>
 <p>第一条 $A\to B$ 没有强保护，可以变成：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">A — B → C</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">A — B → C</span><br></pre></td></tr></table></figure></div>
 <p>此时 $B\to C$ 失去了原先来自 $A\to B\to C$ 的保护，也会变成：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">A — B — C</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">A — B — C</span><br></pre></td></tr></table></figure></div>
 <p>为什么要反复检查？</p>
 <p>因为<strong>去掉一个箭头的方向，可能让另一个箭头失去保护</strong>。</p>
 <p>如果存在干预 $A$，情况不同：</p>
@@ -1831,7 +1831,7 @@ B=f_B(\mathrm{pa}(B),\varepsilon_B)</script><p>自然就难以判断原来哪些
 <li>$B\to C$ 因 $A\to B\to C$ 的结构而受保护。</li>
 </ul>
 <p>最终可能保留整个：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">A → B → C</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">A → B → C</span><br></pre></td></tr></table></figure></div>
 <p>这也说明：一个干预的方向信息，可以沿图传播。</p>
 <p>注意，这个算法从 DAG 或符合论文条件的“部分本质图”出发，并不是对任意混合图都能这样处理。</p>
 <hr>
@@ -1909,7 +1909,7 @@ n_j=|\mathcal R_j|</script><p>拟合节点 $j$ 时，只用这些行：</p>
 <hr>
 <p><strong>十一、第十步：Algorithm 2 的完整循环是什么？</strong></p>
 <p>论文 PDF 第 14 页给出总体算法。</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line">建立空本质图 G。</span><br><span class="line"></span><br><span class="line">重复：</span><br><span class="line"></span><br><span class="line">    前向阶段：</span><br><span class="line">        每次执行最好的合法加边操作；</span><br><span class="line">        直到没有加边能增分。</span><br><span class="line"></span><br><span class="line">    后向阶段：</span><br><span class="line">        每次执行最好的合法删边操作；</span><br><span class="line">        直到没有删边能增分。</span><br><span class="line"></span><br><span class="line">    转向阶段：</span><br><span class="line">        每次执行最好的合法转向操作；</span><br><span class="line">        直到没有转向能增分。</span><br><span class="line"></span><br><span class="line">如果后向和转向阶段都没有改变图，就结束；</span><br><span class="line">否则回到前向阶段。</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">建立空本质图 G。</span><br><span class="line"></span><br><span class="line">重复：</span><br><span class="line"></span><br><span class="line">    前向阶段：</span><br><span class="line">        每次执行最好的合法加边操作；</span><br><span class="line">        直到没有加边能增分。</span><br><span class="line"></span><br><span class="line">    后向阶段：</span><br><span class="line">        每次执行最好的合法删边操作；</span><br><span class="line">        直到没有删边能增分。</span><br><span class="line"></span><br><span class="line">    转向阶段：</span><br><span class="line">        每次执行最好的合法转向操作；</span><br><span class="line">        直到没有转向能增分。</span><br><span class="line"></span><br><span class="line">如果后向和转向阶段都没有改变图，就结束；</span><br><span class="line">否则回到前向阶段。</span><br></pre></td></tr></table></figure></div>
 <p>为什么要分阶段？</p>
 <p>因为三类操作改变模型的方式不同：</p>
 <div class="table-container">
@@ -1950,16 +1950,16 @@ n_j=|\mathcal R_j|</script><p>拟合节点 $j$ 时，只用这些行：</p>
 <p>这是整篇算法部分最关键、也最难的一点。</p>
 <p>如果当前是一个完全定向的 DAG，那么加 $u\to v$ 基本明确。</p>
 <p>但当前是本质图，其中可能有：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">u       v — w</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">u       v — w</span><br></pre></td></tr></table></figure></div>
 <p>想加入 $u\to v$，存在两种不同结果。</p>
 <p>第一种，先选代表：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">u       v → w</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">u       v → w</span><br></pre></td></tr></table></figure></div>
 <p>再加边：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">u → v → w</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">u → v → w</span><br></pre></td></tr></table></figure></div>
 <p>第二种，先选代表：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">u       v ← w</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">u       v ← w</span><br></pre></td></tr></table></figure></div>
 <p>再加边：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">u → v ← w</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">u → v ← w</span><br></pre></td></tr></table></figure></div>
 <p>两个结果不等价：第二个有 v 结构，第一个没有。</p>
 <p>所以，仅说“加 $u\to v$”不够，还得指定：</p>
 <blockquote>
@@ -2064,7 +2064,7 @@ n_j=|\mathcal R_j|</script><p>拟合节点 $j$ 时，只用这些行：</p>
 <p>也就是 $C$ 内任意两个节点都相邻。</p>
 <p>为什么？</p>
 <p>假设 $a,c\in C$，却不相邻。把它们都指向 $v$：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">a → v ← c</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">a → v ← c</span><br></pre></td></tr></table></figure></div>
 <p>会在选择代表时就产生新的 v 结构，导致这个“代表”已经不属于原等价类。</p>
 <p>因此：</p>
 <script type="math/tex; mode=display">
@@ -2072,7 +2072,7 @@ C\text{ 是团}</script><p>是在保证<strong>临时选择代表时不擅自改
 <p><strong>条件二：</strong></p>
 <script type="math/tex; mode=display">
 N_{uv}\subseteq C</script><p>考虑已有无向路径：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">u — a — v</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">u — a — v</span><br></pre></td></tr></table></figure></div>
 <p>其中 $a$ 同时与 $u,v$ 相邻。</p>
 <p>如果不让 $a$ 指向 $v$，就要选择 $v\to a$。</p>
 <p>接着加入 $u\to v$：</p>
@@ -2089,7 +2089,7 @@ N_{uv}\subseteq C</script><p>考虑已有无向路径：</p>
 u\to v</script><p>最担心的是已有：</p>
 <script type="math/tex; mode=display">
 v\rightsquigarrow u</script><p>形成返回路径：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">u → v ⇝ u</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">u → v ⇝ u</span><br></pre></td></tr></table></figure></div>
 <p>使其成环。</p>
 <p>把路径与 $C$ 的关系检查好，再按指定方式定向，就能确保存在合法代表。</p>
 <p>条件通过后，评分只需要：</p>
@@ -2100,9 +2100,9 @@ v\rightsquigarrow u</script><p>形成返回路径：</p>
 <hr>
 <p><strong>十四、第十三步：LexBFS 到底负责什么？</strong></p>
 <p>前向算法选好了 $C$，还需要真的构造一个代表，使：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">C 中的节点 → v</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">C 中的节点 → v</span><br></pre></td></tr></table></figure></div>
 <p>同时满足：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">不成环；</span><br><span class="line">不新增原类没有的 v 结构。</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">不成环；</span><br><span class="line">不新增原类没有的 v 结构。</span><br></pre></td></tr></table></figure></div>
 <p>论文用 <strong>LexBFS，字典序广度优先搜索</strong>，生成合适的顶点顺序。</p>
 <p>其主要过程是：</p>
 <ol>
@@ -2114,21 +2114,21 @@ v\rightsquigarrow u</script><p>形成返回路径：</p>
 </ol>
 <p>它不仅看“距离”，还保留之前访问关系形成的优先级。</p>
 <p>例如：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">A — B — C</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">A — B — C</span><br></pre></td></tr></table></figure></div>
 <p>从 $B$ 开始，可以得到顺序：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">B, A, C</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">B, A, C</span><br></pre></td></tr></table></figure></div>
 <p>把边从顺序靠前的节点指向靠后的节点：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">A ← B → C</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">A ← B → C</span><br></pre></td></tr></table></figure></div>
 <p>就没有环，也没有新增 v 结构。</p>
 <p>为什么不用随便一个排序？</p>
 <p>因为随便排序可能得到：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">A, C, B</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">A, C, B</span><br></pre></td></tr></table></figure></div>
 <p>从而定向为：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">A → B ← C</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">A → B ← C</span><br></pre></td></tr></table></figure></div>
 <p>这已经离开原等价类。</p>
 <p>论文附录 A 证明：对弦图链分量，合适的 LexBFS 顺序可以安全构造代表。</p>
 <p>因此，一次前向操作执行的是：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">用 LexBFS 定向受影响链分量；</span><br><span class="line">加入选中的边；</span><br><span class="line">用 ReplaceUnprotected 去掉不确定方向。</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">用 LexBFS 定向受影响链分量；</span><br><span class="line">加入选中的边；</span><br><span class="line">用 ReplaceUnprotected 去掉不确定方向。</span><br></pre></td></tr></table></figure></div>
 <hr>
 <p><strong>十五、第十四步：后向删边 Algorithm 4 为什么更简单？</strong></p>
 <p>目标是在代表中删除：</p>
@@ -2155,7 +2155,7 @@ C\subseteq N_{uv}</script><ol>
 <p>对应增分：</p>
 <script type="math/tex; mode=display">
 \boxed{ \Delta S = s\!\left(v,(\mathrm{pa}_G(v)\cup C)\setminus\{u\}\right) - s\!\left(v,\mathrm{pa}_G(v)\cup C\cup\{u\}\right) }</script><p>直观理解就是：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">删去 u 后的 v 的局部分数</span><br><span class="line">减去</span><br><span class="line">保留 u 时的 v 的局部分数</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">删去 u 后的 v 的局部分数</span><br><span class="line">减去</span><br><span class="line">保留 u 时的 v 的局部分数</span><br></pre></td></tr></table></figure></div>
 <p>删边为什么可能提高 BIC？</p>
 <p>因为减少了一个回归系数。即使拟合变差一些，复杂度惩罚也减少了。</p>
 <p>如果这条边只是解释了少量样本噪声，删除它可能净增分。</p>
@@ -2184,9 +2184,9 @@ C\subseteq N_{uv}</script><ol>
 <hr>
 <p><strong>十六、第十五步：转向 Algorithm 5 为什么需要两种情况？</strong></p>
 <p>转向是在一个代表中执行：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">v → u</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">v → u</span><br></pre></td></tr></table></figure></div>
 <p>变成：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">v ← u</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">v ← u</span><br></pre></td></tr></table></figure></div>
 <p>边数不变。</p>
 <p>为什么还需要这个阶段？</p>
 <p>因为某些结构中：</p>
@@ -2199,13 +2199,13 @@ C\subseteq N_{uv}</script><ol>
 <p>但需要区分两种情况。</p>
 <p><strong>情况 A：这条边在本质图中是无向边。</strong></p>
 <p>也就是：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">u — v</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">u — v</span><br></pre></td></tr></table></figure></div>
 <p>某个代表把它定为 $v\to u$。</p>
 <p>反转后，可能只是换了同一类中的另一个代表，分数完全相同，没有真正搜索到新模型。</p>
 <p>例如：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">A → B → C</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">A → B → C</span><br></pre></td></tr></table></figure></div>
 <p>反转 $A\to B$ 得到：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">A ← B → C</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">A ← B → C</span><br></pre></td></tr></table></figure></div>
 <p>仍属于同一观测等价类。</p>
 <p>所以算法要求：</p>
 <blockquote>
@@ -2222,14 +2222,14 @@ N_{uv}=\mathrm{ne}_G(v)\cap\mathrm{ad}_G(u)</script><p>然后要求：</p>
 </ol>
 <p>第二条尤其直观：要有一个指向 $v$、却不与 $u$ 相邻的节点 $c$。</p>
 <p>原来：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">c → v → u</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">c → v → u</span><br></pre></td></tr></table></figure></div>
 <p>反转后：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">c → v ← u</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">c → v ← u</span><br></pre></td></tr></table></figure></div>
 <p>就形成了新 v 结构，真正进入另一个等价类。</p>
 <p>第三条分隔条件则保证其他邻居能被一致定向，避免形成环或破坏原代表的合法性。</p>
 <p><strong>情况 B：这条边在本质图中已经是箭头。</strong></p>
 <p>例如：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">v → u</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">v → u</span><br></pre></td></tr></table></figure></div>
 <p>既然所有原类代表中都是这个方向，反过来就必然离开当前类。</p>
 <p>但仍要保证：</p>
 <ul>
@@ -2253,7 +2253,7 @@ P_u\longrightarrow P_u\setminus\{v\}</script><p>因此：</p>
 <script type="math/tex; mode=display">
 \boxed{ \begin{aligned} \Delta S={}&s(v,P_v\cup\{u\})+s(u,P_u\setminus\{v\})\\ &-s(v,P_v)-s(u,P_u) \end{aligned} }</script><p>前向、后向只影响一个节点的父集；转向影响两个。</p>
 <p>最后仍然是：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">比较所有合法候选；</span><br><span class="line">接受增分最大的一个；</span><br><span class="line">恢复本质图；</span><br><span class="line">继续搜索。</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">比较所有合法候选；</span><br><span class="line">接受增分最大的一个；</span><br><span class="line">恢复本质图；</span><br><span class="line">继续搜索。</span><br></pre></td></tr></table></figure></div>
 <p>“受保护的方向”也可以作为转向候选。<strong>受保护是相对于当前等价类而言，不是说搜索永远不能改这个方向。</strong></p>
 <hr>
 <p><strong>十七、把上述步骤合起来：从空图实际构建一次</strong></p>
@@ -2296,7 +2296,7 @@ N=300</script><p>有效样本数：</p>
 <script type="math/tex; mode=display">
 n_A=200,\qquad n_B=200,\qquad n_C=300</script><p>按论文的零截距高斯 BIC 计算。</p>
 <p><strong>第 0 步：空图。</strong></p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">A       B       C</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">A       B       C</span><br></pre></td></tr></table></figure></div>
 <p>局部分数为：</p>
 <div class="table-container">
 <table>
@@ -2366,7 +2366,7 @@ S_0=-692.896</script><p><strong>第一轮：评估所有单条加边。</strong>
 </table>
 </div>
 <p>选择：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">A       B → C</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">A       B → C</span><br></pre></td></tr></table></figure></div>
 <p>此时：</p>
 <script type="math/tex; mode=display">
 S_1=-462.098</script><p>为什么两个方向分数不同？</p>
@@ -2402,7 +2402,7 @@ S_1=-462.098</script><p>为什么两个方向分数不同？</p>
 </table>
 </div>
 <p>选择：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">A → B → C</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">A → B → C</span><br></pre></td></tr></table></figure></div>
 <p>总分：</p>
 <script type="math/tex; mode=display">
 S_2=-343.965</script><p><strong>第三轮：尝试增加第三条边。</strong></p>
@@ -2412,9 +2412,9 @@ S_2=-343.965</script><p><strong>第三轮：尝试增加第三条边。</strong>
 \Delta S=-2.471</script><p>因此拒绝。</p>
 <p>解释是：$B$ 已经解释了 $A$ 对 $C$ 的传递关系，再加入 $A$ 只带来很小的残差下降，不足以抵消新增参数的惩罚。</p>
 <p>另一个方向：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">C → A</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">C → A</span><br></pre></td></tr></table></figure></div>
 <p>会形成：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">A → B → C → A</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">A → B → C → A</span><br></pre></td></tr></table></figure></div>
 <p>不合法。</p>
 <p>前向阶段结束。</p>
 <p><strong>第四步：后向删边。</strong></p>
@@ -2463,7 +2463,7 @@ S_2=-343.965</script><p><strong>第三轮：尝试增加第三条边。</strong>
 <p>都拒绝。</p>
 <p>后向和转向阶段没有改变图，因此结束。</p>
 <p>最终：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">A → B → C</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">A → B → C</span><br></pre></td></tr></table></figure></div>
 <p>在这个干预目标族下，两条边的端点都能被干预区分，最终可以是完全定向的本质图。</p>
 <p>这个例子还说明：<strong>算法并不规定一定先建立真实图最上游的边。</strong> 它先选择当前分数收益最大的边，这次先选了 $B\to C$。</p>
 <hr>
@@ -2522,7 +2522,7 @@ S_2=-343.965</script><p><strong>第三轮：尝试增加第三条边。</strong>
 </table>
 </div>
 <p>这些结果形成了一条完整链条：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">先证明“哪些图属于同一类”</span><br><span class="line">    ↓</span><br><span class="line">再证明“怎样用一张图表示一类”</span><br><span class="line">    ↓</span><br><span class="line">再证明“哪些局部操作能到达相邻类”</span><br><span class="line">    ↓</span><br><span class="line">最后证明“评分和更新都可以局部完成”</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">先证明“哪些图属于同一类”</span><br><span class="line">    ↓</span><br><span class="line">再证明“怎样用一张图表示一类”</span><br><span class="line">    ↓</span><br><span class="line">再证明“哪些局部操作能到达相邻类”</span><br><span class="line">    ↓</span><br><span class="line">最后证明“评分和更新都可以局部完成”</span><br></pre></td></tr></table></figure></div>
 <p>算法的效率正是从这些证明中得到的。</p>
 <hr>
 <p><strong>十九、为什么它比枚举 DAG 快？有没有复杂度保证？</strong></p>
@@ -2556,7 +2556,7 @@ s(v,P)</script><p>以及仍然合法、且局部分数差未变化的候选结�
 </ul>
 <p>为什么用人工数据？</p>
 <p>因为真实图已知，可以区分：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">算法估错了什么；</span><br><span class="line">以及在当前实验设定下，本来就不能识别什么。</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">算法估错了什么；</span><br><span class="line">以及在当前实验设定下，本来就不能识别什么。</span><br></pre></td></tr></table></figure></div>
 <p>比较方法的意义是：</p>
 <div class="table-container">
 <table>
@@ -2640,7 +2640,7 @@ s(v,P)</script><p>以及仍然合法、且局部分数差未变化的候选结�
 <li>20 条干预样本。</li>
 </ul>
 <p>每次留出一条干预样本：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">用剩下 80 条学习模型；</span><br><span class="line">把测试样本的干预条件代入所学结构方程；</span><br><span class="line">预测其他基因的表达；</span><br><span class="line">计算均方误差。</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">用剩下 80 条学习模型；</span><br><span class="line">把测试样本的干预条件代入所学结构方程；</span><br><span class="line">预测其他基因的表达；</span><br><span class="line">计算均方误差。</span><br></pre></td></tr></table></figure></div>
 <p>为什么预测干预结果？</p>
 <p>因为它直接考察所学模型能否回答：</p>
 <blockquote>
@@ -2658,7 +2658,7 @@ s(v,P)</script><p>以及仍然合法、且局部分数差未变化的候选结�
 <p><strong>第三，GIES 的干预信息来自真实的数据生成标签。</strong></p>
 <p>算法不会因为某列叫“药物”，就自动把它当作随机干预。</p>
 <p>回到我们前面检查的 CausalMed 源码：</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">cdt_algo = GES()</span><br><span class="line">causal_graph = cdt_algo.predict(visit_data)</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">cdt_algo = GES()</span><br><span class="line">causal_graph = cdt_algo.predict(visit_data)</span><br></pre></td></tr></table></figure></div>
 <p>它传入的是观测性的 0/1 矩阵，没有传入本文所需的每条样本干预标签 $T$，默认采用观测高斯评分。因此，<strong>那条调用并没有使用本文完整的“多干预数据 GIES”设定</strong>。</p>
 <p>同时，本文的因果识别结论建立在相应 DAG、干预和统计模型假设下；它没有提供一个能自动消除任意未观测混杂的通用算法。</p>
 <p>你前面关心的局部评分公式，在这篇论文里具体承担的是这个作用：</p>
@@ -2755,6 +2755,158 @@ s(v,P)</script><p>以及仍然合法、且局部分数差未变化的候选结�
 
         
             
+    <div id="waline"></div>
+    <script type="module" data-swup-reload-script>
+      import { init } from '/js/libs/waline.js';
+
+      (function() {
+        const startPath = location.pathname;
+        const startTime = Date.now();
+        const retryDelay = 200;
+        const retryLimit = 5000;
+        const defaultAvatarUrl = '/images/comment-avatar.svg';
+
+        const applyCommentAvatar = (root) => {
+          if (!root) return;
+          root.querySelectorAll('.wl-user img, .wl-user-avatar img, img.wl-avatar').forEach((img) => {
+            const src = img.getAttribute('src') || '';
+            if (!src || src.includes('gravatar') || src.includes('libravatar') || src.includes('sdn.geekzu.org') || src.includes('cravatar')) {
+              img.setAttribute('src', defaultAvatarUrl);
+            }
+            if (!img.dataset.avatarFallbackBound) {
+              img.dataset.avatarFallbackBound = '1';
+              img.addEventListener('error', () => {
+                if (img.getAttribute('src') !== defaultAvatarUrl) {
+                  img.setAttribute('src', defaultAvatarUrl);
+                }
+              });
+            }
+          });
+        };
+
+        const protectPangu = () => {
+          const pg = window.pangu;
+          if (!pg || pg.__walineProtected) return;
+          pg.__walineProtected = true;
+          const inWaline = (node) => {
+            let cur = node;
+            while (cur) {
+              if (cur.id === 'waline' || (cur.hasAttribute && cur.hasAttribute('data-waline'))) return true;
+              cur = cur.parentNode;
+            }
+            return false;
+          };
+          if (typeof pg.canIgnoreNode === 'function') {
+            const origIgnore = pg.canIgnoreNode.bind(pg);
+            pg.canIgnoreNode = function(node) {
+              return inWaline(node) || origIgnore(node);
+            };
+          }
+          if (typeof pg.spacingNode === 'function') {
+            const origSpacing = pg.spacingNode.bind(pg);
+            pg.spacingNode = function(node) {
+              if (inWaline(node)) return;
+              return origSpacing(node);
+            };
+          }
+        };
+
+        const runWaline = () => {
+          if (location.pathname !== startPath) {
+            return;
+          }
+
+          const container = document.getElementById('waline');
+          if (!container) {
+            if (Date.now() - startTime < retryLimit) {
+              setTimeout(runWaline, retryDelay);
+            }
+            return;
+          }
+
+          if (window.redefineWalineInstance?.destroy) {
+            window.redefineWalineInstance.destroy();
+          }
+
+          container.innerHTML = '';
+          window.redefineWalineInstance = init({
+            el: '#waline',
+            serverURL: 'https://example.example.com',
+            path: location.pathname,
+            dark: 'body[class~="dark-mode"]',
+            reaction: false,
+            requiredMeta: ['nick', 'mail'],
+            emoji: [],
+                      lang: 'zh-CN',
+          });
+
+          if (container.__avatarObserver) {
+            container.__avatarObserver.disconnect();
+          }
+          container.__avatarObserver = new MutationObserver(() => applyCommentAvatar(container));
+          container.__avatarObserver.observe(container, { childList: true, subtree: true });
+          applyCommentAvatar(container);
+        };
+
+        protectPangu();
+        document.addEventListener('DOMContentLoaded', protectPangu);
+        window.addEventListener('load', protectPangu);
+
+        let recoverCount = 0;
+        const scheduleRecover = () => {
+          [400, 1100].forEach((delay) => {
+            setTimeout(() => {
+              if (location.pathname !== startPath || recoverCount >= 2) return;
+              const c = document.getElementById('waline');
+              if (!c) return;
+              const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+              const cards = c.querySelectorAll('.wl-card-item').length;
+              const stuck = Boolean(c.querySelector('.wl-empty') || c.querySelector('.wl-loading'));
+              if (num > 0 && cards === 0 && stuck) {
+                recoverCount += 1;
+                protectPangu();
+                runWaline();
+              }
+            }, delay);
+          });
+        };
+
+        window.__redefineRunWaline = runWaline;
+
+        // Recover if Waline v3.6.0 hits Vue insertBefore bug on 0 -> 1 first comment or initial load
+        if (!window.__redefineWalineEmptyFix) {
+          window.__redefineWalineEmptyFix = true;
+          document.addEventListener('click', (ev) => {
+            const btn = ev.target?.closest?.('#waline button.wl-btn.primary');
+            if (!btn) return;
+            [500, 1200].forEach((delay) => {
+              setTimeout(() => {
+                const c = document.getElementById('waline');
+                if (!c) return;
+                const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+                const cards = c.querySelectorAll('.wl-card-item').length;
+                if (num > 0 && cards === 0 && (c.querySelector('.wl-empty') || c.querySelector('.wl-loading'))) {
+                  protectPangu();
+                  window.__redefineRunWaline?.();
+                }
+              }, delay);
+            });
+          });
+        }
+
+        const startAfterReady = () => {
+          protectPangu();
+          runWaline();
+          scheduleRecover();
+        };
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', () => setTimeout(startAfterReady, 60), { once: true });
+        } else {
+          setTimeout(startAfterReady, 60);
+        }
+      })();
+    </script>
+
 
 
         

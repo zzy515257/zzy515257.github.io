@@ -1462,7 +1462,7 @@
 
 		<div class="article-content markdown-body px-2 sm:px-6 md:px-8 pb-8">
 			<h1 id="transformer讲解"><a href="#transformer讲解" class="headerlink" title="transformer讲解"></a>transformer讲解</h1><h2 id="学习内容"><a href="#学习内容" class="headerlink" title="学习内容"></a>学习内容</h2><p>1.前置知识</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">线性代数：矩阵乘法、转置、softmax、广播。</span><br><span class="line"></span><br><span class="line">PyTorch：Tensor、nn.Linear、nn.Embedding、CrossEntropyLoss、DataLoader。</span><br><span class="line"></span><br><span class="line">NLP 基础：tokenization、词表、padding、OOV、词性标注。</span><br><span class="line"></span><br><span class="line">数学基础：交叉熵、LayerNorm、注意力公式。</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">线性代数：矩阵乘法、转置、softmax、广播。</span><br><span class="line"></span><br><span class="line">PyTorch：Tensor、nn.Linear、nn.Embedding、CrossEntropyLoss、DataLoader。</span><br><span class="line"></span><br><span class="line">NLP 基础：tokenization、词表、padding、OOV、词性标注。</span><br><span class="line"></span><br><span class="line">数学基础：交叉熵、LayerNorm、注意力公式。</span><br></pre></td></tr></table></figure></div>
 <h2 id="一-多头注意力机制"><a href="#一-多头注意力机制" class="headerlink" title="一.多头注意力机制"></a>一.多头注意力机制</h2><h3 id="1-注意力机制原理"><a href="#1-注意力机制原理" class="headerlink" title="1.注意力机制原理"></a>1.注意力机制原理</h3><p><img  
                      lazyload
                      src="/images/loading.svg"
@@ -1671,7 +1671,7 @@
                       alt="image-20260919121440053"
                 ></p>
 <p>问题</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">是不是有几个头就对应有几个键值对和查询，但是键值对和查询都是由输入乘权重矩阵的来的，是不是就代表有几组权重矩阵，但是权重矩阵又是学习参数，怎么保证权重矩阵实在不同语义对句子进行的理解呢</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">是不是有几个头就对应有几个键值对和查询，但是键值对和查询都是由输入乘权重矩阵的来的，是不是就代表有几组权重矩阵，但是权重矩阵又是学习参数，怎么保证权重矩阵实在不同语义对句子进行的理解呢</span><br></pre></td></tr></table></figure></div>
 <p><img  
                      lazyload
                      src="/images/loading.svg"
@@ -1691,7 +1691,7 @@
                       alt="image-20260919122417041"
                 ></p>
 <h4 id="残差连接"><a href="#残差连接" class="headerlink" title="残差连接"></a>残差连接</h4><p>残差连接是 Transformer 能够堆叠到几十层（甚至上百层）而不会崩溃的根本原因。</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">LayerNorm(x + Sublayer(x))</span><br><span class="line">这就是“Add &amp; Norm”（相加与归一化） 层</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">LayerNorm(x + Sublayer(x))</span><br><span class="line">这就是“Add &amp; Norm”（相加与归一化） 层</span><br></pre></td></tr></table></figure></div>
 <ol>
 <li>编码器（Encoder）中</li>
 </ol>
@@ -1787,7 +1787,7 @@
                       alt="image-20260920134833861"
                 ></p>
 <h3 id="3-解码器中的三个子层"><a href="#3-解码器中的三个子层" class="headerlink" title="3.解码器中的三个子层"></a>3.解码器中的三个子层</h3><h4 id="基于位置的前馈网络"><a href="#基于位置的前馈网络" class="headerlink" title="基于位置的前馈网络"></a>基于位置的前馈网络</h4><p>1.构成：它极其简单，就是一个两层全连接网络（MLP），中间夹着一个激活函数</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">self.dense1 = nn.Linear(ffn_num_input, ffn_num_hiddens)</span><br><span class="line">self.relu = nn.ReLU()</span><br><span class="line">self.dense2 = nn.Linear(ffn_num_hiddens, ffn_num_outputs)</span><br><span class="line">输入维度：ffn_num_input（通常等于 Transformer 的隐藏层维度 ，比如 512）。</span><br><span class="line"></span><br><span class="line">隐藏层维度：ffn_num_hiddens（通常是dmodel的 4 倍，比如 2048）。</span><br><span class="line"></span><br><span class="line">输出维度：ffn_num_outputs（通常重新变回dmodel，512，以便与残差连接相加）。</span><br><span class="line"></span><br><span class="line">激活函数：ReLU（原版论文用的是 ReLU，后来也有用 GELU 的，如 BERT 和 GPT）。</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">self.dense1 = nn.Linear(ffn_num_input, ffn_num_hiddens)</span><br><span class="line">self.relu = nn.ReLU()</span><br><span class="line">self.dense2 = nn.Linear(ffn_num_hiddens, ffn_num_outputs)</span><br><span class="line">输入维度：ffn_num_input（通常等于 Transformer 的隐藏层维度 ，比如 512）。</span><br><span class="line"></span><br><span class="line">隐藏层维度：ffn_num_hiddens（通常是dmodel的 4 倍，比如 2048）。</span><br><span class="line"></span><br><span class="line">输出维度：ffn_num_outputs（通常重新变回dmodel，512，以便与残差连接相加）。</span><br><span class="line"></span><br><span class="line">激活函数：ReLU（原版论文用的是 ReLU，后来也有用 GELU 的，如 BERT 和 GPT）。</span><br></pre></td></tr></table></figure></div>
 <p><img  
                      lazyload
                      src="/images/loading.svg"
@@ -2121,12 +2121,12 @@
 		<div class="article-nav my-8 flex justify-between items-center px-2 sm:px-6 md:px-8">
 			
 			<div class="article-prev border-border-color shadow-redefine-flat shadow-shadow-color-2 rounded-medium px-4 py-2 hover:shadow-redefine-flat-hover hover:shadow-shadow-color-2">
-				<a class="prev" rel="prev" href="/2026/11/05/git%E6%8C%87%E4%BB%A4%E4%BB%8B%E7%BB%8D/">
+				<a class="prev" rel="prev" href="/2026/11/05/demo2%E7%AC%94%E8%AE%B0/">
 					<span class="left arrow-icon flex justify-center items-center">
 						<i class="fa-solid fa-chevron-left"></i>
 					</span>
 					<span class="title flex justify-center items-center">
-						<span class="post-nav-title-item truncate max-w-48">git指令介绍</span>
+						<span class="post-nav-title-item truncate max-w-48">demo2笔记</span>
 						<span class="post-nav-item">Prev posts</span>
 					</span>
 				</a>
@@ -2160,6 +2160,158 @@
 
         
             
+    <div id="waline"></div>
+    <script type="module" data-swup-reload-script>
+      import { init } from '/js/libs/waline.js';
+
+      (function() {
+        const startPath = location.pathname;
+        const startTime = Date.now();
+        const retryDelay = 200;
+        const retryLimit = 5000;
+        const defaultAvatarUrl = '/images/comment-avatar.svg';
+
+        const applyCommentAvatar = (root) => {
+          if (!root) return;
+          root.querySelectorAll('.wl-user img, .wl-user-avatar img, img.wl-avatar').forEach((img) => {
+            const src = img.getAttribute('src') || '';
+            if (!src || src.includes('gravatar') || src.includes('libravatar') || src.includes('sdn.geekzu.org') || src.includes('cravatar')) {
+              img.setAttribute('src', defaultAvatarUrl);
+            }
+            if (!img.dataset.avatarFallbackBound) {
+              img.dataset.avatarFallbackBound = '1';
+              img.addEventListener('error', () => {
+                if (img.getAttribute('src') !== defaultAvatarUrl) {
+                  img.setAttribute('src', defaultAvatarUrl);
+                }
+              });
+            }
+          });
+        };
+
+        const protectPangu = () => {
+          const pg = window.pangu;
+          if (!pg || pg.__walineProtected) return;
+          pg.__walineProtected = true;
+          const inWaline = (node) => {
+            let cur = node;
+            while (cur) {
+              if (cur.id === 'waline' || (cur.hasAttribute && cur.hasAttribute('data-waline'))) return true;
+              cur = cur.parentNode;
+            }
+            return false;
+          };
+          if (typeof pg.canIgnoreNode === 'function') {
+            const origIgnore = pg.canIgnoreNode.bind(pg);
+            pg.canIgnoreNode = function(node) {
+              return inWaline(node) || origIgnore(node);
+            };
+          }
+          if (typeof pg.spacingNode === 'function') {
+            const origSpacing = pg.spacingNode.bind(pg);
+            pg.spacingNode = function(node) {
+              if (inWaline(node)) return;
+              return origSpacing(node);
+            };
+          }
+        };
+
+        const runWaline = () => {
+          if (location.pathname !== startPath) {
+            return;
+          }
+
+          const container = document.getElementById('waline');
+          if (!container) {
+            if (Date.now() - startTime < retryLimit) {
+              setTimeout(runWaline, retryDelay);
+            }
+            return;
+          }
+
+          if (window.redefineWalineInstance?.destroy) {
+            window.redefineWalineInstance.destroy();
+          }
+
+          container.innerHTML = '';
+          window.redefineWalineInstance = init({
+            el: '#waline',
+            serverURL: 'https://example.example.com',
+            path: location.pathname,
+            dark: 'body[class~="dark-mode"]',
+            reaction: false,
+            requiredMeta: ['nick', 'mail'],
+            emoji: [],
+                      lang: 'zh-CN',
+          });
+
+          if (container.__avatarObserver) {
+            container.__avatarObserver.disconnect();
+          }
+          container.__avatarObserver = new MutationObserver(() => applyCommentAvatar(container));
+          container.__avatarObserver.observe(container, { childList: true, subtree: true });
+          applyCommentAvatar(container);
+        };
+
+        protectPangu();
+        document.addEventListener('DOMContentLoaded', protectPangu);
+        window.addEventListener('load', protectPangu);
+
+        let recoverCount = 0;
+        const scheduleRecover = () => {
+          [400, 1100].forEach((delay) => {
+            setTimeout(() => {
+              if (location.pathname !== startPath || recoverCount >= 2) return;
+              const c = document.getElementById('waline');
+              if (!c) return;
+              const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+              const cards = c.querySelectorAll('.wl-card-item').length;
+              const stuck = Boolean(c.querySelector('.wl-empty') || c.querySelector('.wl-loading'));
+              if (num > 0 && cards === 0 && stuck) {
+                recoverCount += 1;
+                protectPangu();
+                runWaline();
+              }
+            }, delay);
+          });
+        };
+
+        window.__redefineRunWaline = runWaline;
+
+        // Recover if Waline v3.6.0 hits Vue insertBefore bug on 0 -> 1 first comment or initial load
+        if (!window.__redefineWalineEmptyFix) {
+          window.__redefineWalineEmptyFix = true;
+          document.addEventListener('click', (ev) => {
+            const btn = ev.target?.closest?.('#waline button.wl-btn.primary');
+            if (!btn) return;
+            [500, 1200].forEach((delay) => {
+              setTimeout(() => {
+                const c = document.getElementById('waline');
+                if (!c) return;
+                const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+                const cards = c.querySelectorAll('.wl-card-item').length;
+                if (num > 0 && cards === 0 && (c.querySelector('.wl-empty') || c.querySelector('.wl-loading'))) {
+                  protectPangu();
+                  window.__redefineRunWaline?.();
+                }
+              }, delay);
+            });
+          });
+        }
+
+        const startAfterReady = () => {
+          protectPangu();
+          runWaline();
+          scheduleRecover();
+        };
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', () => setTimeout(startAfterReady, 60), { once: true });
+        } else {
+          setTimeout(startAfterReady, 60);
+        }
+      })();
+    </script>
+
 
 
         

@@ -1477,7 +1477,7 @@
 <p>2.近期的方法没有明确提出在药物分子中具有特定生物学功能的化学子结构与病人病情演化之间进行建模</p>
 <h2 id="2-DEPOT的创新"><a href="#2-DEPOT的创新" class="headerlink" title="2.DEPOT的创新"></a>2.DEPOT的创新</h2><p>DEPOT（drug recommendation via in-depth exploration of motif realationships)用具体的化学知识键药物分子转换为功能团树，并将其与提出的结构意识图转换器相结合，高效的捕捉长距离的功能团的共同影响。</p>
 <p>1.不像以前方法，DEPOT不仅考虑了结构信息和药物功能团之间的相互作用，他还从循环和探索两个独特的视角挖掘了功能团之间动态的关系和疾病的进程。</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">repeat 编码器：将患者历史记录中的疾病进展和药物的功能特征纳入考虑，评估带有特定功能团的药物重新开具处方的可能性</span><br><span class="line">explore编码器：计算所有功能团的可能性，促进新药物的选择</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">repeat 编码器：将患者历史记录中的疾病进展和药物的功能特征纳入考虑，评估带有特定功能团的药物重新开具处方的可能性</span><br><span class="line">explore编码器：计算所有功能团的可能性，促进新药物的选择</span><br></pre></td></tr></table></figure></div>
 <p>2.采用了历史DDI作用序列</p>
 <h1 id="二-相关工作"><a href="#二-相关工作" class="headerlink" title="二.相关工作"></a>二.相关工作</h1><p>1.药物推荐类型：</p>
 <p>2.分子特征表示：基于序列的表达方式（SMILES);基于图的表现形式（Graph convolutional neural networks:GCN)( graph attention networks:GATS)</p>
@@ -1501,7 +1501,7 @@
 \mathbf{u}^{\mathcal{N}_k} = g \left( \mathbf{u}_d^{\mathcal{N}_k} \| \mathbf{u}_p^{\mathcal{N}_k} \right),</script><h3 id="2-2功能团意识药物推荐"><a href="#2-2功能团意识药物推荐" class="headerlink" title="2.2功能团意识药物推荐"></a>2.2功能团意识药物推荐</h3><h4 id="1-以药物为中心的表示模型—在功能团层次表示药物"><a href="#1-以药物为中心的表示模型—在功能团层次表示药物" class="headerlink" title="1.以药物为中心的表示模型—在功能团层次表示药物"></a>1.以药物为中心的表示模型—在功能团层次表示药物</h4><p><strong>功能团树的构建：</strong></p>
 <p>1.按照事先定义的规则和化学键反应规则进行药物功能团分解，模型使用BRICS方法，它基于16中事先定义的规则和一系列反应键分解药物，并添加虚拟节点标明功能团的位置</p>
 <p>2.采用MGSSL‘s的后处理方法去减少组合爆炸提高功能团的同时出现</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">在 MGSSL 原论文对大规模分子数据集（ZINC）的统计中，仅使用 BRICS 会切出超过 10 万（100k+）种不同的 motif，且超过 90% 的 motif 在整个数据集中出现次数不到 5 次。这种极度稀疏的长尾词表会导致模型的 motif 嵌入矩阵 E根本无法充分训练，也很难在不同药物之间共享药效知识。</span><br><span class="line">规则一（剥离环上取代基）：断开所有“一端原子在环内、另一端原子在环外”的化学键。作用：把环骨架与环外所有取代基、连接链彻底分离，极大减少“环变体（ring variants）”的数量。</span><br><span class="line">规则二（打断支链枢纽）：找出所有“不在环内、且相邻重原子数3（度数3）”的分叉原子，将其单独作为一个新 motif，并断开与它相连的所有键。作用：把复杂的非环分叉侧链在分叉点处拆散成更短、更通用的线性片段或单键片段。</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">在 MGSSL 原论文对大规模分子数据集（ZINC）的统计中，仅使用 BRICS 会切出超过 10 万（100k+）种不同的 motif，且超过 90% 的 motif 在整个数据集中出现次数不到 5 次。这种极度稀疏的长尾词表会导致模型的 motif 嵌入矩阵 E根本无法充分训练，也很难在不同药物之间共享药效知识。</span><br><span class="line">规则一（剥离环上取代基）：断开所有“一端原子在环内、另一端原子在环外”的化学键。作用：把环骨架与环外所有取代基、连接链彻底分离，极大减少“环变体（ring variants）”的数量。</span><br><span class="line">规则二（打断支链枢纽）：找出所有“不在环内、且相邻重原子数3（度数3）”的分叉原子，将其单独作为一个新 motif，并断开与它相连的所有键。作用：把复杂的非环分叉侧链在分叉点处拆散成更短、更通用的线性片段或单键片段。</span><br></pre></td></tr></table></figure></div>
 <p>3.通过虚拟节点的位置和节点之间的度的记录还有每个功能团出现的频率去组合功能团</p>
 <p>—-&gt;</p>
 <p>论文中以CNC[C@H](O)C1=CC(O)=C(O)C=C1为例，首先利用SMILE方法将药物的分子结构通过文本形式表示，然后通过1.2.3步将分子式拆分成功能团，{‘CN’, ‘CC’, ‘CO’,‘C’, ‘C1=CC=CC=C1’}，表示功能团位置（功能团的连接情况）的邻接矩阵存储在虚拟节点中,并通过结构化信息表示功能团的频率和度{‘CN’:2, ‘CC’:2,‘CO’:3, ‘C’:1, ‘C1=CC=CC=C1’:1} and {‘CN’:2, ‘CC’:2,‘CO’:1, ‘C’:3, ‘C1=CC=CC=C1’:3}</p>
@@ -1544,7 +1544,7 @@
 <script type="math/tex; mode=display">
 \mathbf{q}^u = \mathbf{u}^{\mathcal{N}_k} - \mathbf{u}^{\mathcal{N}_k - 1},</script><p>$q^u$表示各种疾病</p>
 <p>模型使用变分自动编码器建模分布，而不是直接利用$q^u$作为表示向量，这种做法可以固定训练减轻噪音，而且可以加入不确定性到表示中</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">如果直接把这个确定性的差值向量，q送入下游的注意力机制去计算 motif 得分，在医疗场景下存在明显隐患：</span><br><span class="line"></span><br><span class="line">- 医疗数据的天然噪声：电子病历（EHR）中的诊断和操作记录常常存在漏记、误记或编码粒度不一等问题，直接做向量相减会把两步的噪声叠加放大。</span><br><span class="line">- 病情演变的不确定性：论文明确指出，在真实临床中，患者病情的状态变化本身具有动态性和随机不确定性（例如相同的诊断变化背后可能对应不同的生理恢复或恶化路径）。   </span><br><span class="line">- 点估计容易过拟合：如果只把 q 当作潜空间里的一个固定“点”，下游注意力网络很容易死记硬背训练集中特定的差值噪声，导致泛化能力下降、训练波动大。</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">如果直接把这个确定性的差值向量，q送入下游的注意力机制去计算 motif 得分，在医疗场景下存在明显隐患：</span><br><span class="line"></span><br><span class="line">- 医疗数据的天然噪声：电子病历（EHR）中的诊断和操作记录常常存在漏记、误记或编码粒度不一等问题，直接做向量相减会把两步的噪声叠加放大。</span><br><span class="line">- 病情演变的不确定性：论文明确指出，在真实临床中，患者病情的状态变化本身具有动态性和随机不确定性（例如相同的诊断变化背后可能对应不同的生理恢复或恶化路径）。   </span><br><span class="line">- 点估计容易过拟合：如果只把 q 当作潜空间里的一个固定“点”，下游注意力网络很容易死记硬背训练集中特定的差值噪声，导致泛化能力下降、训练波动大。</span><br></pre></td></tr></table></figure></div>
 <hr>
 <p><strong>Variational Autoencoder（变分自编码器，简称 VAE）</strong> 是由 Kingma 和 Welling 在 2014 年提出的一种经典深度概率生成模型（即论文引用的参考文献 [47]）。对比传统自编码器，可以很清楚地看懂它的核心思想：   </p>
 <h4 id="1-先看普通自编码器（Autoencoder-AE）"><a href="#1-先看普通自编码器（Autoencoder-AE）" class="headerlink" title="1. 先看普通自编码器（Autoencoder, AE）"></a>1. 先看普通自编码器（Autoencoder, AE）</h4><ul>
@@ -1608,7 +1608,7 @@
 \mathbf{z}^u &= \boldsymbol{\mu} + \boldsymbol{\epsilon} \odot \boldsymbol{\sigma}, \quad \boldsymbol{\epsilon} \sim \mathcal{N}(0, I), \tag{9}
 \end{align}</script><p><strong>-&gt;公式的含义:</strong></p>
 <p>1.<strong>$\mathbf{q}^u = \text{ReLU}(\mathbf{W}_u \mathbf{q}^u)$</strong>：对原始病情差值做一次线性变换（乘以可学习矩阵 $\mathbf{W}_u$）和 $\text{ReLU}$ 非线性激活。这里等号左右都写了 $\mathbf{q}^u$，属于论文常见的原地覆盖写法（相当于代码里的 <code>q = F.relu(W_u(q))</code>）。   </p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">它们之所以被称为“均值”和“方差（标准差）”，不是因为前面用了求平均或求方差的统计公式，而是因为紧接着的下一行采样公式在数学上“赋予”了它们均值和标准差的物理意义。</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">它们之所以被称为“均值”和“方差（标准差）”，不是因为前面用了求平均或求方差的统计公式，而是因为紧接着的下一行采样公式在数学上“赋予”了它们均值和标准差的物理意义。</span><br></pre></td></tr></table></figure></div>
 <p><img  
                      lazyload
                      src="/images/loading.svg"
@@ -1823,6 +1823,158 @@ P(i \mid e, u, \mathcal{I}_S) &= \frac{\exp(\mathbf{f}_i)}{\sum_{j=1}^{\mathcal{
 
         
             
+    <div id="waline"></div>
+    <script type="module" data-swup-reload-script>
+      import { init } from '/js/libs/waline.js';
+
+      (function() {
+        const startPath = location.pathname;
+        const startTime = Date.now();
+        const retryDelay = 200;
+        const retryLimit = 5000;
+        const defaultAvatarUrl = '/images/comment-avatar.svg';
+
+        const applyCommentAvatar = (root) => {
+          if (!root) return;
+          root.querySelectorAll('.wl-user img, .wl-user-avatar img, img.wl-avatar').forEach((img) => {
+            const src = img.getAttribute('src') || '';
+            if (!src || src.includes('gravatar') || src.includes('libravatar') || src.includes('sdn.geekzu.org') || src.includes('cravatar')) {
+              img.setAttribute('src', defaultAvatarUrl);
+            }
+            if (!img.dataset.avatarFallbackBound) {
+              img.dataset.avatarFallbackBound = '1';
+              img.addEventListener('error', () => {
+                if (img.getAttribute('src') !== defaultAvatarUrl) {
+                  img.setAttribute('src', defaultAvatarUrl);
+                }
+              });
+            }
+          });
+        };
+
+        const protectPangu = () => {
+          const pg = window.pangu;
+          if (!pg || pg.__walineProtected) return;
+          pg.__walineProtected = true;
+          const inWaline = (node) => {
+            let cur = node;
+            while (cur) {
+              if (cur.id === 'waline' || (cur.hasAttribute && cur.hasAttribute('data-waline'))) return true;
+              cur = cur.parentNode;
+            }
+            return false;
+          };
+          if (typeof pg.canIgnoreNode === 'function') {
+            const origIgnore = pg.canIgnoreNode.bind(pg);
+            pg.canIgnoreNode = function(node) {
+              return inWaline(node) || origIgnore(node);
+            };
+          }
+          if (typeof pg.spacingNode === 'function') {
+            const origSpacing = pg.spacingNode.bind(pg);
+            pg.spacingNode = function(node) {
+              if (inWaline(node)) return;
+              return origSpacing(node);
+            };
+          }
+        };
+
+        const runWaline = () => {
+          if (location.pathname !== startPath) {
+            return;
+          }
+
+          const container = document.getElementById('waline');
+          if (!container) {
+            if (Date.now() - startTime < retryLimit) {
+              setTimeout(runWaline, retryDelay);
+            }
+            return;
+          }
+
+          if (window.redefineWalineInstance?.destroy) {
+            window.redefineWalineInstance.destroy();
+          }
+
+          container.innerHTML = '';
+          window.redefineWalineInstance = init({
+            el: '#waline',
+            serverURL: 'https://example.example.com',
+            path: location.pathname,
+            dark: 'body[class~="dark-mode"]',
+            reaction: false,
+            requiredMeta: ['nick', 'mail'],
+            emoji: [],
+                      lang: 'zh-CN',
+          });
+
+          if (container.__avatarObserver) {
+            container.__avatarObserver.disconnect();
+          }
+          container.__avatarObserver = new MutationObserver(() => applyCommentAvatar(container));
+          container.__avatarObserver.observe(container, { childList: true, subtree: true });
+          applyCommentAvatar(container);
+        };
+
+        protectPangu();
+        document.addEventListener('DOMContentLoaded', protectPangu);
+        window.addEventListener('load', protectPangu);
+
+        let recoverCount = 0;
+        const scheduleRecover = () => {
+          [400, 1100].forEach((delay) => {
+            setTimeout(() => {
+              if (location.pathname !== startPath || recoverCount >= 2) return;
+              const c = document.getElementById('waline');
+              if (!c) return;
+              const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+              const cards = c.querySelectorAll('.wl-card-item').length;
+              const stuck = Boolean(c.querySelector('.wl-empty') || c.querySelector('.wl-loading'));
+              if (num > 0 && cards === 0 && stuck) {
+                recoverCount += 1;
+                protectPangu();
+                runWaline();
+              }
+            }, delay);
+          });
+        };
+
+        window.__redefineRunWaline = runWaline;
+
+        // Recover if Waline v3.6.0 hits Vue insertBefore bug on 0 -> 1 first comment or initial load
+        if (!window.__redefineWalineEmptyFix) {
+          window.__redefineWalineEmptyFix = true;
+          document.addEventListener('click', (ev) => {
+            const btn = ev.target?.closest?.('#waline button.wl-btn.primary');
+            if (!btn) return;
+            [500, 1200].forEach((delay) => {
+              setTimeout(() => {
+                const c = document.getElementById('waline');
+                if (!c) return;
+                const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+                const cards = c.querySelectorAll('.wl-card-item').length;
+                if (num > 0 && cards === 0 && (c.querySelector('.wl-empty') || c.querySelector('.wl-loading'))) {
+                  protectPangu();
+                  window.__redefineRunWaline?.();
+                }
+              }, delay);
+            });
+          });
+        }
+
+        const startAfterReady = () => {
+          protectPangu();
+          runWaline();
+          scheduleRecover();
+        };
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', () => setTimeout(startAfterReady, 60), { once: true });
+        } else {
+          setTimeout(startAfterReady, 60);
+        }
+      })();
+    </script>
+
 
 
         

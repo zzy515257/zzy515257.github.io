@@ -1474,9 +1474,9 @@
                      data-src="https://cdn.jsdelivr.net/gh/zzy133509/blogimage@main/imageimage-20260724162550239.png"
                       alt="image-20260724162550239"
                 ></p>
-<h1 id="2-Tensorboard的使用"><a href="#2-Tensorboard的使用" class="headerlink" title="2.Tensorboard的使用"></a>2.Tensorboard的使用</h1><h2 id="1-查看package重要函数-dir，help"><a href="#1-查看package重要函数-dir，help" class="headerlink" title="1.查看package重要函数(dir，help):"></a>1.查看package重要函数(dir，help):</h2><div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line">dir():函数可以应用于任何对象，包括模块、类、实例等。</span><br><span class="line">它的基本语法：dir([object])</span><br><span class="line">其中，object 是要查找属性和方法的对象。如果省略 object 参数，则返回当前作用域中的所有变量、方法和定义的类型。</span><br><span class="line">dir() 函数返回一个包含对象的所有属性和方法名称的字符串列表。</span><br><span class="line">这些名称按照字母顺序排序，并包括以下几种类型的信息：</span><br><span class="line"></span><br><span class="line">（1）对象的属性（变量）</span><br><span class="line"></span><br><span class="line">（2）对象的方法（函数）</span><br><span class="line"></span><br><span class="line">（3）内置函数和变量</span><br><span class="line"></span><br><span class="line">（4）类型信息</span><br><span class="line"></span><br></pre></td></tr></table></figure></div>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">help:它用于提供函数、模块、类或方法的详细帮助信息。这个函数对于理解Python的各种功能以及如何正确使用它们非常有帮助。</span><br><span class="line"></span><br></pre></td></tr></table></figure></div>
-<h2 id="2-self含义"><a href="#2-self含义" class="headerlink" title="2.self含义"></a>2.self含义</h2><div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">在Python中，self是约定俗成的标识符，用于表示类的实例。它实际上可以是任何标识符，但强烈建议使用self以提高代码的可读性和可维护性。self通常作为实例方法的第一个参数出现，它用于引用实例本身。在Python中，self的主要作用是允许类的实例方法访问类的属性和其他方法。没有self，实例方法无法知道它们所属的对象，也无法访问该对象的属性和方法。</span><br><span class="line">通过self可以使每个实例定义属于自己实例的类属性</span><br></pre></td></tr></table></figure></div>
+<h1 id="2-Tensorboard的使用"><a href="#2-Tensorboard的使用" class="headerlink" title="2.Tensorboard的使用"></a>2.Tensorboard的使用</h1><h2 id="1-查看package重要函数-dir，help"><a href="#1-查看package重要函数-dir，help" class="headerlink" title="1.查看package重要函数(dir，help):"></a>1.查看package重要函数(dir，help):</h2><div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">dir():函数可以应用于任何对象，包括模块、类、实例等。</span><br><span class="line">它的基本语法：dir([object])</span><br><span class="line">其中，object 是要查找属性和方法的对象。如果省略 object 参数，则返回当前作用域中的所有变量、方法和定义的类型。</span><br><span class="line">dir() 函数返回一个包含对象的所有属性和方法名称的字符串列表。</span><br><span class="line">这些名称按照字母顺序排序，并包括以下几种类型的信息：</span><br><span class="line"></span><br><span class="line">（1）对象的属性（变量）</span><br><span class="line"></span><br><span class="line">（2）对象的方法（函数）</span><br><span class="line"></span><br><span class="line">（3）内置函数和变量</span><br><span class="line"></span><br><span class="line">（4）类型信息</span><br><span class="line"></span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">help:它用于提供函数、模块、类或方法的详细帮助信息。这个函数对于理解Python的各种功能以及如何正确使用它们非常有帮助。</span><br><span class="line"></span><br></pre></td></tr></table></figure></div>
+<h2 id="2-self含义"><a href="#2-self含义" class="headerlink" title="2.self含义"></a>2.self含义</h2><div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">在Python中，self是约定俗成的标识符，用于表示类的实例。它实际上可以是任何标识符，但强烈建议使用self以提高代码的可读性和可维护性。self通常作为实例方法的第一个参数出现，它用于引用实例本身。在Python中，self的主要作用是允许类的实例方法访问类的属性和其他方法。没有self，实例方法无法知道它们所属的对象，也无法访问该对象的属性和方法。</span><br><span class="line">通过self可以使每个实例定义属于自己实例的类属性</span><br></pre></td></tr></table></figure></div>
 <h2 id="3-TensorBoard的使用"><a href="#3-TensorBoard的使用" class="headerlink" title="3.TensorBoard的使用"></a>3.TensorBoard的使用</h2><ol>
 <li><h4 id="SummaryWriter的使用"><a href="#SummaryWriter的使用" class="headerlink" title="SummaryWriter的使用"></a>SummaryWriter的使用</h4></li>
 </ol>
@@ -1485,9 +1485,9 @@
 <h3 id="2-add-image的使用（常用来管查训练结果）"><a href="#2-add-image的使用（常用来管查训练结果）" class="headerlink" title="2.add_image的使用（常用来管查训练结果）"></a>2.add_image的使用（常用来管查训练结果）</h3><p>add_image需要(torch.Tensor, numpy.ndarray, or string/blobname）格式,对图片的shape也有要求，通过print(img.shape)查看</p>
 <p>①通过opencv读取图片，获取numpy型图片数据：</p>
 <p>②利用numpy.array（）对PIL图片进行转换</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">import numpy as np</span><br><span class="line">img_array = np.array()</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">import numpy as np</span><br><span class="line">img_array = np.array()</span><br></pre></td></tr></table></figure></div>
 <h3 id="3-torchvision中的transforms对图像进行变换"><a href="#3-torchvision中的transforms对图像进行变换" class="headerlink" title="3.torchvision中的transforms对图像进行变换"></a>3.torchvision中的transforms对图像进行变换</h3><p>transform的结构及用法</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">XXX = transform.工具类</span><br><span class="line">例如：</span><br><span class="line">to_tensor=transform.ToTensor</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">XXX = transform.工具类</span><br><span class="line">例如：</span><br><span class="line">to_tensor=transform.ToTensor</span><br></pre></td></tr></table></figure></div>
 <h3 id="4-python中call的用法"><a href="#4-python中call的用法" class="headerlink" title="4.python中call的用法"></a>4.python中<strong>call</strong>的用法</h3><p>可以直接通过实例()的方法进行调用</p>
 <p>例如class（参数）而不是class.def（）</p>
 
@@ -1561,6 +1561,158 @@
 
         
             
+    <div id="waline"></div>
+    <script type="module" data-swup-reload-script>
+      import { init } from '/js/libs/waline.js';
+
+      (function() {
+        const startPath = location.pathname;
+        const startTime = Date.now();
+        const retryDelay = 200;
+        const retryLimit = 5000;
+        const defaultAvatarUrl = '/images/comment-avatar.svg';
+
+        const applyCommentAvatar = (root) => {
+          if (!root) return;
+          root.querySelectorAll('.wl-user img, .wl-user-avatar img, img.wl-avatar').forEach((img) => {
+            const src = img.getAttribute('src') || '';
+            if (!src || src.includes('gravatar') || src.includes('libravatar') || src.includes('sdn.geekzu.org') || src.includes('cravatar')) {
+              img.setAttribute('src', defaultAvatarUrl);
+            }
+            if (!img.dataset.avatarFallbackBound) {
+              img.dataset.avatarFallbackBound = '1';
+              img.addEventListener('error', () => {
+                if (img.getAttribute('src') !== defaultAvatarUrl) {
+                  img.setAttribute('src', defaultAvatarUrl);
+                }
+              });
+            }
+          });
+        };
+
+        const protectPangu = () => {
+          const pg = window.pangu;
+          if (!pg || pg.__walineProtected) return;
+          pg.__walineProtected = true;
+          const inWaline = (node) => {
+            let cur = node;
+            while (cur) {
+              if (cur.id === 'waline' || (cur.hasAttribute && cur.hasAttribute('data-waline'))) return true;
+              cur = cur.parentNode;
+            }
+            return false;
+          };
+          if (typeof pg.canIgnoreNode === 'function') {
+            const origIgnore = pg.canIgnoreNode.bind(pg);
+            pg.canIgnoreNode = function(node) {
+              return inWaline(node) || origIgnore(node);
+            };
+          }
+          if (typeof pg.spacingNode === 'function') {
+            const origSpacing = pg.spacingNode.bind(pg);
+            pg.spacingNode = function(node) {
+              if (inWaline(node)) return;
+              return origSpacing(node);
+            };
+          }
+        };
+
+        const runWaline = () => {
+          if (location.pathname !== startPath) {
+            return;
+          }
+
+          const container = document.getElementById('waline');
+          if (!container) {
+            if (Date.now() - startTime < retryLimit) {
+              setTimeout(runWaline, retryDelay);
+            }
+            return;
+          }
+
+          if (window.redefineWalineInstance?.destroy) {
+            window.redefineWalineInstance.destroy();
+          }
+
+          container.innerHTML = '';
+          window.redefineWalineInstance = init({
+            el: '#waline',
+            serverURL: 'https://example.example.com',
+            path: location.pathname,
+            dark: 'body[class~="dark-mode"]',
+            reaction: false,
+            requiredMeta: ['nick', 'mail'],
+            emoji: [],
+                      lang: 'zh-CN',
+          });
+
+          if (container.__avatarObserver) {
+            container.__avatarObserver.disconnect();
+          }
+          container.__avatarObserver = new MutationObserver(() => applyCommentAvatar(container));
+          container.__avatarObserver.observe(container, { childList: true, subtree: true });
+          applyCommentAvatar(container);
+        };
+
+        protectPangu();
+        document.addEventListener('DOMContentLoaded', protectPangu);
+        window.addEventListener('load', protectPangu);
+
+        let recoverCount = 0;
+        const scheduleRecover = () => {
+          [400, 1100].forEach((delay) => {
+            setTimeout(() => {
+              if (location.pathname !== startPath || recoverCount >= 2) return;
+              const c = document.getElementById('waline');
+              if (!c) return;
+              const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+              const cards = c.querySelectorAll('.wl-card-item').length;
+              const stuck = Boolean(c.querySelector('.wl-empty') || c.querySelector('.wl-loading'));
+              if (num > 0 && cards === 0 && stuck) {
+                recoverCount += 1;
+                protectPangu();
+                runWaline();
+              }
+            }, delay);
+          });
+        };
+
+        window.__redefineRunWaline = runWaline;
+
+        // Recover if Waline v3.6.0 hits Vue insertBefore bug on 0 -> 1 first comment or initial load
+        if (!window.__redefineWalineEmptyFix) {
+          window.__redefineWalineEmptyFix = true;
+          document.addEventListener('click', (ev) => {
+            const btn = ev.target?.closest?.('#waline button.wl-btn.primary');
+            if (!btn) return;
+            [500, 1200].forEach((delay) => {
+              setTimeout(() => {
+                const c = document.getElementById('waline');
+                if (!c) return;
+                const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+                const cards = c.querySelectorAll('.wl-card-item').length;
+                if (num > 0 && cards === 0 && (c.querySelector('.wl-empty') || c.querySelector('.wl-loading'))) {
+                  protectPangu();
+                  window.__redefineRunWaline?.();
+                }
+              }, delay);
+            });
+          });
+        }
+
+        const startAfterReady = () => {
+          protectPangu();
+          runWaline();
+          scheduleRecover();
+        };
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', () => setTimeout(startAfterReady, 60), { once: true });
+        } else {
+          setTimeout(startAfterReady, 60);
+        }
+      })();
+    </script>
+
 
 
         
