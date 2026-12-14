@@ -94,7 +94,7 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://zzy515257.github.io/images/redefine-og.webp">
 <meta property="article:published_time" content="2026-11-11T02:23:58.000Z">
-<meta property="article:modified_time" content="2026-11-11T02:23:58.672Z">
+<meta property="article:modified_time" content="2026-12-14T09:24:39.391Z">
 <meta property="article:author" content="Zoe Raina">
 <meta property="article:tag" content="Model Learn">
 <meta name="twitter:card" content="summary">
@@ -1429,8 +1429,8 @@
     
         <span class="article-date article-meta-item">
             <i class="fa-regular fa-wrench"></i>&nbsp;
-            <span class="desktop">2026-11-11 10:23:58</span>
-            <span class="mobile">2026-11-11 10:23:58</span>
+            <span class="desktop">2026-12-14 17:24:39</span>
+            <span class="mobile">2026-12-14 17:24:39</span>
             <span class="hover-info">Updated</span>
         </span>
     
@@ -1484,106 +1484,12 @@
 
 
 		<div class="article-content markdown-body px-2 sm:px-6 md:px-8 pb-8">
-			<h1 id="图的归一化操作：GCN归一化"><a href="#图的归一化操作：GCN归一化" class="headerlink" title="图的归一化操作：GCN归一化"></a>图的归一化操作：GCN归一化</h1><h1 id="1-为什么要进行图的归一化"><a href="#1-为什么要进行图的归一化" class="headerlink" title="1.为什么要进行图的归一化"></a>1.为什么要进行图的归一化</h1><p>归一化（Normalization）是极其核心的一步。对于目前研究的药物推荐或分子图谱来说，图中的节点（如药物、疾病、靶点）度数差异巨大，如果不做归一化，整个信息传递网络会在前向传播中瞬间崩溃。</p>
-<p>如果不加 $\tilde{D}^{-\frac{1}{2} }$，仅仅使用 $\tilde{A} H^{(l)}$ 来传递信息，会发生两件灾难性的事情：</p>
-<ol>
-<li><strong>数值爆炸与梯度弥散（尺度失衡）：</strong> 矩阵乘法 $\tilde{A} H^{(l)}$ 的本质是<strong>求和</strong>（Sum Aggregation）。它会把一个节点所有邻居的特征向量直接加起来。 在药物-药物相互作用（DDI）图中，某些广谱药物节点可能有几百个邻居（度数极高），而某些罕见药只有一个邻居。如果不归一化，高度数节点的特征值会随着网络层数的加深呈指数级爆炸；低度数节点的特征值相比之下会趋于0。这会导致模型在反向传播时梯度极度不稳定。</li>
-<li><strong>特征扭曲（掩盖自身信息）：</strong> 纯粹的求和会让度数极高的节点在特征表示上完全被周围邻居的声音“淹没”，丢失了节点本身的初始特征。</li>
-</ol>
-<p>归一化的根本目的，就是将“求和”操作转化为某种形式的“加权平均”，使得所有节点在聚合信息后，其特征向量的尺度保持在同一个稳定的量级</p>
-<h1 id="2-如何进行图的归一化"><a href="#2-如何进行图的归一化" class="headerlink" title="2.如何进行图的归一化"></a>2.如何进行图的归一化</h1><p>在GCN的一层网络中，节点特征的更新公式是：</p>
-<script type="math/tex; mode=display">H^{(l+1)} = \sigma \left( \tilde{D}^{-\frac{1}{2} } \tilde{A} \tilde{D}^{-\frac{1}{2} } H^{(l)} W^{(l)} \right)</script><p>这里面的核心操作算子就是 <strong>$\tilde{D}^{-\frac{1}{2} } \tilde{A} \tilde{D}^{-\frac{1}{2} }$</strong>，这就是所谓的<strong>对称归一化邻接矩阵</strong>（Symmetric Normalized Adjacency Matrix）。</p>
-<ul>
-<li><p>$A$ 是原始图的邻接矩阵（节点相连为1，否则为0）。</p>
-</li>
-<li><p>$\tilde{A} = A + I$ 是加了自环（Self-loop）的邻接矩阵（即对角线也全是1）。</p>
-</li>
-<li><p>$\tilde{D}$ 是 $\tilde{A}$ 的度矩阵（一个对角矩阵，对角线上的值 $d_i$ 是节点 $i$ 的度数，即它连接的边数加1）。</p>
-<hr>
-<p>在最常见的无权图（Unweighted Graph）中，邻接矩阵 $\tilde{A}$ 里面只有 0 和 1。此时，根据度的定义，矩阵 $\tilde{D}$ 对角线上节点 $i$ 的度数 $d_i$，在数学计算上就是矩阵 $\tilde{A}$ 第 $i$ 行所有元素的求和。</p>
-<p>因为元素只有 0 和 1，所以求和的结果就严格等于这一行里不为 0 的个数（也就是 1 的个数）。用公式表示就是：</p>
-<script type="math/tex; mode=display">\tilde{D}_{ii} = \sum_{j} \tilde{A}_{ij}</script><p>如果处理的是带权图（Weighted Graph），比如在药物推荐中，边可能代表药物之间的相似度，数值是 0.8、0.5 等连续值，而不是简单的 0 和 1。</p>
-<p>在这种情况下，度矩阵对角线上的值 $d_i$ 就不再是“不为 0 的个数”了，而是这一行所有权重数值的绝对累加和。</p>
-<ul>
-<li>无权图（0/1矩阵）： 就是每一行不为 0 的元素的个数。</li>
-<li>带权图（连续值矩阵）： 是每一行所有元素的数值之和。</li>
-</ul>
-</li>
-</ul>
-<hr>
-<p>既然要平均，最直观的想法是做行归一化（Row Normalization），即使用 $\tilde{D}^{-1}\tilde{A}$。$\tilde{D}^{-1}\tilde{A}$ 的意思是：如果节点 $i$ 有 $d_i$ 个邻居，就把所有邻居的特征加起来除以 $d_i$。这就是标准的平均值（Mean Aggregation）。</p>
-<h2 id="那为什么经典GCN不用-tilde-D-1-tilde-A-，而非要两边各乘一个-frac-1-2-次方呢？"><a href="#那为什么经典GCN不用-tilde-D-1-tilde-A-，而非要两边各乘一个-frac-1-2-次方呢？" class="headerlink" title="那为什么经典GCN不用 $\tilde{D}^{-1}\tilde{A}$，而非要两边各乘一个 $-\frac{1}{2}$ 次方呢？"></a><strong>那为什么经典GCN不用 $\tilde{D}^{-1}\tilde{A}$，而非要两边各乘一个 $-\frac{1}{2}$ 次方呢？</strong></h2><p><strong>物理层面：双向惩罚机制</strong></p>
-<p>矩阵 $\tilde{D}^{-\frac{1}{2} } \tilde{A} \tilde{D}^{-\frac{1}{2} }$ 中的每一个元素 $A_{ij}$ 的权重变成了：</p>
-<script type="math/tex; mode=display">\frac{1}{\sqrt{d_i d_j} }</script><p>这意味着，节点 $j$ 传递给节点 $i$ 的信息量，同时受到了接收方度数 $d_i$ 和 发送方度数 $d_j$ 的双重制约：</p>
-<ul>
-<li>除以 $\sqrt{d_i}$：节点 $i$ 邻居太多了，接收到的信息太杂，所以要压低每个邻居传来的权重，防止自身被撑爆（类似于均值操作）。</li>
-<li>除以 $\sqrt{d_j}$：节点 $j$ 邻居太多（比如某种极常见的辅料分子），它连接了无数个节点。它对节点 $i$ 的影响应该被削弱，因为它的信息不够“专属（informative）”。相反，如果节点 $j$ 只和节点 $i$ 连接，那它传过来的信息就极其重要，权重会很高。</li>
-</ul>
-<p>“”数学理论层面：保持对称性与谱图理论</p>
-<p>这是GCN最底层的理论根基。GCN是从谱图卷积（Spectral Graph Convolution）推导过来的，它依赖于图拉普拉斯矩阵（Graph Laplacian）。</p>
-<ul>
-<li>非对称的矩阵 $\tilde{D}^{-1}\tilde{A}$ 失去了对称性质。在数学上，非对称矩阵不保证有正交的特征向量基底，这在谱域分解时会带来极大的麻烦。</li>
-<li>对称归一化矩阵 $\tilde{D}^{-\frac{1}{2} } \tilde{A} \tilde{D}^{-\frac{1}{2} }$ 是严格对称的，它与对称归一化拉普拉斯矩阵 $L_{sym} = I - \tilde{D}^{-\frac{1}{2} } A \tilde{D}^{-\frac{1}{2} }$ 直接对应。这保证了特征分解的优雅性，使得空域上的消息传递（Message Passing）在数学上严格等价于谱域上对图信号进行的一阶切比雪夫多项式滤波。””</li>
-</ul>
-<h2 id="为什么要加自环（Self-loop）？"><a href="#为什么要加自环（Self-loop）？" class="headerlink" title=" 为什么要加自环（Self-loop）？"></a><strong> 为什么要加自环（Self-loop）？</strong></h2><p>公式中用的是 $\tilde{A} = A + I$ 而不是单纯的 $A$。 如果只用 $A$，节点在更新特征时，只会聚合邻居的信息，而<strong>完全丢弃了上一层自己原本的特征</strong>。加上单位矩阵 $I$ 后，节点在聚合时强行把自己也当作自己的一个“邻居”，从而在信息传递中保留了自身的历史特征。</p>
-<h1 id="3-举例说明图归一化的过程"><a href="#3-举例说明图归一化的过程" class="headerlink" title="3.举例说明图归一化的过程"></a>3.举例说明图归一化的过程</h1><p>以包含3个节点的图（你可以把它想象成一个微型的药物-药物相互作用子图）为例：</p>
-<ul>
-<li><strong>节点1（药物A）</strong> 仅与 节点2 相连。</li>
-<li><strong>节点2（药物B）</strong> 处于中心，与 节点1 和 节点3 相连。</li>
-<li><strong>节点3（药物C）</strong> 仅与 节点2 相连。</li>
-</ul>
-<p>图的结构是一条直线：<code>1 -- 2 -- 3</code>。</p>
-<h3 id="第一步：构建原始邻接矩阵-A"><a href="#第一步：构建原始邻接矩阵-A" class="headerlink" title="第一步：构建原始邻接矩阵 $A$"></a>第一步：构建原始邻接矩阵 $A$</h3><p>节点之间有连接为1，无连接为0。</p>
-<script type="math/tex; mode=display">A = \begin{bmatrix} 0 & 1 & 0 \\ 1 & 0 & 1 \\ 0 & 1 & 0 \end{bmatrix}</script><h3 id="第二步：添加自环（Self-loop）得到-tilde-A"><a href="#第二步：添加自环（Self-loop）得到-tilde-A" class="headerlink" title="第二步：添加自环（Self-loop）得到 $\tilde{A}$"></a>第二步：添加自环（Self-loop）得到 $\tilde{A}$</h3><p>为了在信息传递时保留节点自身的特征，我们把对角线全部加上1，即 $\tilde{A} = A + I$。</p>
-<script type="math/tex; mode=display">\tilde{A} = \begin{bmatrix} 1 & 1 & 0 \\ 1 & 1 & 1 \\ 0 & 1 & 1 \end{bmatrix}</script><h3 id="第三步：计算度矩阵-tilde-D"><a href="#第三步：计算度矩阵-tilde-D" class="headerlink" title="第三步：计算度矩阵 $\tilde{D}$"></a>第三步：计算度矩阵 $\tilde{D}$</h3><p>计算 $\tilde{A}$ 每一行的和，放在对角线上。</p>
-<ul>
-<li><p>节点1的度：$1+1+0 = 2$</p>
-</li>
-<li><p>节点2的度：$1+1+1 = 3$</p>
-</li>
-<li><p>节点3的度：$0+1+1 = 2$</p>
-<script type="math/tex; mode=display">\tilde{D} = \begin{bmatrix} 2 & 0 & 0 \\ 0 & 3 & 0 \\ 0 & 0 & 2 \end{bmatrix}</script></li>
-</ul>
-<h3 id="第四步：计算度矩阵的负二分之一次方-tilde-D-frac-1-2"><a href="#第四步：计算度矩阵的负二分之一次方-tilde-D-frac-1-2" class="headerlink" title="第四步：计算度矩阵的负二分之一次方 $\tilde{D}^{-\frac{1}{2} }$"></a>第四步：计算度矩阵的负二分之一次方 $\tilde{D}^{-\frac{1}{2} }$</h3><p>对角线上的元素开平方根后再取倒数。</p>
-<script type="math/tex; mode=display">\tilde{D}^{-\frac{1}{2} } = \begin{bmatrix} \frac{1}{\sqrt{2} } & 0 & 0 \\ 0 & \frac{1}{\sqrt{3} } & 0 \\ 0 & 0 & \frac{1}{\sqrt{2} } \end{bmatrix}</script><h3 id="第五步：执行对称归一化计算-tilde-D-frac-1-2-tilde-A-tilde-D-frac-1-2"><a href="#第五步：执行对称归一化计算-tilde-D-frac-1-2-tilde-A-tilde-D-frac-1-2" class="headerlink" title="第五步：执行对称归一化计算 $\tilde{D}^{-\frac{1}{2} } \tilde{A} \tilde{D}^{-\frac{1}{2} }$"></a>第五步：执行对称归一化计算 $\tilde{D}^{-\frac{1}{2} } \tilde{A} \tilde{D}^{-\frac{1}{2} }$</h3><p>根据矩阵乘法，这个操作等价于对 $\tilde{A}$ 中的每一个元素 $\tilde{A}_{ij}$ 乘以 $\frac{1}{\sqrt{d_i \cdot d_j} }$。我们直接得出最终结果：</p>
-<script type="math/tex; mode=display">\text{归一化后的矩阵} = \begin{bmatrix} \frac{1}{\sqrt{2 \times 2} } & \frac{1}{\sqrt{2 \times 3} } & 0 \\ \frac{1}{\sqrt{3 \times 2} } & \frac{1}{\sqrt{3 \times 3} } & \frac{1}{\sqrt{3 \times 2} } \\ 0 & \frac{1}{\sqrt{2 \times 3} } & \frac{1}{\sqrt{2 \times 2} } \end{bmatrix} = \begin{bmatrix} 0.5 & 0.408 & 0 \\ 0.408 & 0.333 & 0.408 \\ 0 & 0.408 & 0.5 \end{bmatrix}</script><h3 id="归一化结果说明："><a href="#归一化结果说明：" class="headerlink" title="归一化结果说明："></a>归一化结果说明：</h3><ol>
-<li>节点自身的保留比例不同（看对角线）： 节点1和节点3的自身权重保留了 0.5，而处于中心位置的节点2（度数最大）自身权重只保留了 0.333。 这是因为节点2连接了更多的邻居，在聚合信息时，它自己的原始特征被更多外部信息“稀释”了。</li>
-<li>邻居传递信息的权重被双向压制（看非对角线）： 节点2传递给节点1的权重是 0.408（即 $1/\sqrt{6}$），而不是1。 因为对于节点1来说，它的度是2（除以 $\sqrt{2}$，怕被撑爆）；而对于节点2来说，它的度是3（除以 $\sqrt{3}$，意味着它是个交际花，给出的信息不够专一）。双方的度数共同决定了这条边最终的信道带宽。</li>
-</ol>
-<p><strong>对于</strong><script type="math/tex">\frac{\tilde{A}_{ij} }{\sqrt{d_i} \cdot \sqrt{d_j} }</script>为何等价于 $\tilde{D}^{-\frac{1}{2} } \tilde{A} \tilde{D}^{-\frac{1}{2} }$：</p>
-<p>因为d矩阵是对角矩阵，对角矩阵满足“左行右列”规则</p>
-<p>把左乘和右乘合并起来看，最终矩阵中第 $i$ 行、第 $j$ 列的那个元素（即节点 $j$ 传给节点 $i$ 的权重），恰好经历了两次独立的变化：</p>
-<ol>
-<li>因为它在第 $i$ 行，被左乘赋予了 $m_i$（即 $\frac{1}{\sqrt{d_i} }$）。</li>
-<li>因为它在第 $j$ 列，被右乘赋予了 $m_j$（即 $\frac{1}{\sqrt{d_j} }$）。</li>
-</ol>
-<p>最终这个元素的值变成了 $a_{ij} \cdot m_i \cdot m_j$，也就是：</p>
-<script type="math/tex; mode=display">\frac{\tilde{A}_{ij} }{\sqrt{d_i} \cdot \sqrt{d_j} }</script><p>这就是为什么只用一个极其简洁的矩阵公式 $\tilde{D}^{-\frac{1}{2} } \tilde{A} \tilde{D}^{-\frac{1}{2} }$</p>
-<hr>
-<p>代入特征矩阵 $H$ 和权重矩阵 $W$：</p>
-<script type="math/tex; mode=display">H^{(l+1)} = \text{ReLU} \left( \hat{A} H^{(l)} W^{(l)} \right)</script><p><em>(注：为了书写方便，把上一层算好的对称归一化矩阵 $\tilde{D}^{-\frac{1}{2} } \tilde{A} \tilde{D}^{-\frac{1}{2} }$ 简写为 $\hat{A}$)</em></p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">设定初始数据</span><br></pre></td></tr></table></figure></div>
-<p><strong>1) 归一化邻接矩阵 $\hat{A}$ (3×3)：</strong> 这是图的结构信息，直接沿用刚才算出的结果（保留三位小数）：</p>
-<script type="math/tex; mode=display">\hat{A} = \begin{bmatrix} 0.500 & 0.408 & 0 \\ 0.408 & 0.333 & 0.408 \\ 0 & 0.408 & 0.500 \end{bmatrix}</script><p><strong>2) 节点特征矩阵 $H^{(l)}$ (3×2)：</strong> 假设每个节点（如药物）有两个初始特征（例如：特征1=分子量标准化值，特征2=某种原子的数量）。</p>
-<script type="math/tex; mode=display">H^{(l)} = \begin{bmatrix} 1 & 0 \\  \leftarrow \text{节点1特征} \\ 1 & 2 \\  \leftarrow \text{节点2特征} \\ 0 & -1 \\   \leftarrow \text{节点3特征} \end{bmatrix}</script><p><strong>3) 权重矩阵 $W^{(l)}$ (2×1)：</strong> 这是模型需要<strong>学习的参数</strong>。为了演示，我们假设模型要把2维的特征降维映射到1维的隐藏空间，且当前学到的权重全是1。</p>
-<script type="math/tex; mode=display">W^{(l)} = \begin{bmatrix} 1 \\ 1 \end{bmatrix}</script><h3 id="第六步：特征映射变换（-H-l-W-l-）"><a href="#第六步：特征映射变换（-H-l-W-l-）" class="headerlink" title="第六步：特征映射变换（$H^{(l)} W^{(l)}$）"></a>第六步：特征映射变换（$H^{(l)} W^{(l)}$）</h3><p>在GCN的实际计算中，<strong>通常先做特征变换，再做图上的信息传递</strong>（因为把所有节点的特征先降维，可以极大地节省后续矩阵乘法的算力）。</p>
-<p>这个操作相当于各个节点“闭门造车”，用权重矩阵 $W$ 对自己的特征进行线性组合映射，完全不涉及邻居。</p>
-<script type="math/tex; mode=display">X = H^{(l)} W^{(l)} = \begin{bmatrix} 1 & 0 \\ 1 & 2 \\ 0 & -1 \end{bmatrix} \begin{bmatrix} 1 \\ 1 \end{bmatrix} = \begin{bmatrix} 1\times1 + 0\times1 \\ 1\times1 + 2\times1 \\ 0\times1 + (-1)\times1 \end{bmatrix} = \begin{bmatrix} 1 \\ 3 \\ -1 \end{bmatrix}</script><p>物理意义： 现在，所有节点的特征从2维变成了1维表示。节点1变成了1，节点2变成了3，节点3变成了-1。</p>
-<h3 id="第七步：邻居信息聚合与归一化（-hat-A-X-）"><a href="#第七步：邻居信息聚合与归一化（-hat-A-X-）" class="headerlink" title="第七步：邻居信息聚合与归一化（$\hat{A} X$）"></a>第七步：邻居信息聚合与归一化（$\hat{A} X$）</h3><p>这一步是GCN的灵魂所在，节点开始向周围“广播”并“收集”第一步算出来的特征，归一化也是在这一步发挥作用的。</p>
-<script type="math/tex; mode=display">Y = \hat{A} X = \begin{bmatrix} 0.500 & 0.408 & 0 \\ 0.408 & 0.333 & 0.408 \\ 0 & 0.408 & 0.500 \end{bmatrix} \begin{bmatrix} 1 \\ 3 \\ -1 \end{bmatrix}</script><p>我们逐行展开看看每个节点到底是怎么收集信息的：</p>
-<ul>
-<li><strong>节点1的更新：</strong>$Y_1 = (0.500 \times 1) + (0.408 \times 3) + (0 \times -1) = 0.5 + 1.224 = \mathbf{1.724}$<em>(保留了自身一半的特征，并吸纳了节点2传来的特征，归一化权重是0.408)</em></li>
-<li><strong>节点2的更新（中心节点）：</strong>$Y_2 = (0.408 \times 1) + (0.333 \times 3) + (0.408 \times -1) = 0.408 + 0.999 - 0.408 = \mathbf{0.999}$<em>(注意看：它自己的特征原本是3，很高；但因为它的度数大，被归一化系数0.333压制了，加上左右邻居的综合影响，最终降到了0.999左右)</em></li>
-<li><strong>节点3的更新：</strong>$Y_3 = (0 \times 1) + (0.408 \times 3) + (0.500 \times -1) = 0 + 1.224 - 0.5 = \mathbf{0.724}$</li>
-</ul>
-<p>经过图结构聚合后，新的特征矩阵变成了：</p>
-<script type="math/tex; mode=display">Y = \begin{bmatrix} 1.724 \\ 0.999 \\ 0.724 \end{bmatrix}</script><h3 id="第八步：非线性激活（ReLU）"><a href="#第八步：非线性激活（ReLU）" class="headerlink" title="第八步：非线性激活（ReLU）"></a>第八步：非线性激活（ReLU）</h3><p>最后，给聚合后的特征加上非线性激活函数（ReLU会将所有负数变成0，正数保持不变）。</p>
-<script type="math/tex; mode=display">H^{(l+1)} = \text{ReLU}(Y) = \text{ReLU} \left( \begin{bmatrix} 1.724 \\ 0.999 \\ 0.724 \end{bmatrix} \right) = \begin{bmatrix} 1.724 \\ 0.999 \\ 0.724 \end{bmatrix}</script><h3 id="最终结果说明："><a href="#最终结果说明：" class="headerlink" title="最终结果说明："></a>最终结果说明：</h3><p>对比一下传播前后的节点状态：</p>
-<ul>
-<li><strong>传播前（独立映射后）</strong>：节点特征分别是 <code>[1]</code>, <code>[3]</code>, <code>[-1]</code>。特征差异极其悬殊。</li>
-<li><strong>传播后（一层GCN后）</strong>：节点特征变成了 <code>[1.724]</code>, <code>[0.999]</code>, <code>[0.724]</code>。</li>
-</ul>
-<p><strong>归一化的效果：</strong> 如果没有前面的 $\hat{A}$ 归一化，单纯求和的话，节点2的特征会变成 $1 + 3 + (-1) = 3$，甚至在更密集的图中爆表。而加入了 $\tilde{D}^{-\frac{1}{2} }$ 的双向归一化后，尽管节点2周围连了最多的边，它的特征数值尺度依然被完美控制在了与其他节点相近的量级之内，保证了整个神经网络训练过程的绝对稳定。</p>
+			<div class="locked-post-notice" style="margin: 2.5rem auto; padding: 2.5rem 1.5rem; max-width: 560px; text-align: center; border: 1px dashed rgba(163, 31, 52, 0.35); border-radius: 14px; background: rgba(163, 31, 52, 0.04);">
+  <div style="font-size: 2.4rem; margin-bottom: 0.75rem;">🔒</div>
+  <h2 style="margin: 0 0 0.75rem 0; font-size: 1.35rem; font-weight: 600;">此文章尚未上传，敬请期待</h2>
+  <p style="margin: 0 0 1.4rem 0; opacity: 0.78; font-size: 0.95rem;">该笔记正在整理或暂未对当前站点开放，你可以先浏览其他已开放的文章。</p>
+  <a href="/" style="display: inline-block; padding: 0.55rem 1.4rem; border-radius: 8px; background: #A31F34; color: #fff; text-decoration: none; font-size: 0.92rem;">返回首页</a>
+</div>
 
 		</div>
 
@@ -1598,7 +1504,7 @@
         
             <li>
                 <strong>Updated at
-                    :</strong> 2026-11-11 10:23:58
+                    :</strong> 2026-12-14 17:24:39
             </li>
         
         <li>
@@ -1665,178 +1571,6 @@
 
 
 		
-		<div class="comment-container px-2 sm:px-6 md:px-8 pb-8">
-			<div class="comments-container mt-10 w-full ">
-    <div id="comment-anchor" class="w-full h-2.5"></div>
-    <div class="comment-area-title w-full my-1.5 md:my-2.5 text-xl md:text-3xl font-bold">
-        Comments
-    </div>
-    
-
-        
-            
-    <div id="waline"></div>
-    <script type="module" data-swup-reload-script>
-      import { init } from '/js/libs/waline.js';
-
-      (function() {
-        const startPath = location.pathname;
-        const startTime = Date.now();
-        const retryDelay = 200;
-        const retryLimit = 5000;
-        const defaultAvatarUrl = '/images/comment-avatar.svg';
-
-        const applyCommentAvatar = (root) => {
-          if (!root) return;
-          root.querySelectorAll('.wl-user img, .wl-user-avatar img, img.wl-avatar').forEach((img) => {
-            const src = img.getAttribute('src') || '';
-            if (!src || src.includes('gravatar') || src.includes('libravatar') || src.includes('sdn.geekzu.org') || src.includes('cravatar')) {
-              img.setAttribute('src', defaultAvatarUrl);
-            }
-            if (!img.dataset.avatarFallbackBound) {
-              img.dataset.avatarFallbackBound = '1';
-              img.addEventListener('error', () => {
-                if (img.getAttribute('src') !== defaultAvatarUrl) {
-                  img.setAttribute('src', defaultAvatarUrl);
-                }
-              });
-            }
-          });
-        };
-
-        const protectPangu = () => {
-          const pg = window.pangu;
-          if (!pg || pg.__walineProtected) return;
-          pg.__walineProtected = true;
-          const inWaline = (node) => {
-            let cur = node;
-            while (cur) {
-              if (cur.id === 'waline' || (cur.hasAttribute && cur.hasAttribute('data-waline'))) return true;
-              cur = cur.parentNode;
-            }
-            return false;
-          };
-          if (typeof pg.canIgnoreNode === 'function') {
-            const origIgnore = pg.canIgnoreNode.bind(pg);
-            pg.canIgnoreNode = function(node) {
-              return inWaline(node) || origIgnore(node);
-            };
-          }
-          if (typeof pg.spacingNode === 'function') {
-            const origSpacing = pg.spacingNode.bind(pg);
-            pg.spacingNode = function(node) {
-              if (inWaline(node)) return;
-              return origSpacing(node);
-            };
-          }
-        };
-
-        const runWaline = () => {
-          if (location.pathname !== startPath) {
-            return;
-          }
-
-          const container = document.getElementById('waline');
-          if (!container) {
-            if (Date.now() - startTime < retryLimit) {
-              setTimeout(runWaline, retryDelay);
-            }
-            return;
-          }
-
-          if (window.redefineWalineInstance?.destroy) {
-            window.redefineWalineInstance.destroy();
-          }
-
-          container.innerHTML = '';
-          window.redefineWalineInstance = init({
-            el: '#waline',
-            serverURL: 'https://comment-three-taupe.vercel.app',
-            path: location.pathname,
-            dark: 'body[class~="dark-mode"]',
-            reaction: false,
-            requiredMeta: ['nick', 'mail'],
-            emoji: [],
-                      lang: 'zh-CN',
-          login: 'disable',
-          meta: ['nick', 'mail'],
-          });
-
-          if (container.__avatarObserver) {
-            container.__avatarObserver.disconnect();
-          }
-          container.__avatarObserver = new MutationObserver(() => applyCommentAvatar(container));
-          container.__avatarObserver.observe(container, { childList: true, subtree: true });
-          applyCommentAvatar(container);
-        };
-
-        protectPangu();
-        document.addEventListener('DOMContentLoaded', protectPangu);
-        window.addEventListener('load', protectPangu);
-
-        let recoverCount = 0;
-        const scheduleRecover = () => {
-          [400, 1100].forEach((delay) => {
-            setTimeout(() => {
-              if (location.pathname !== startPath || recoverCount >= 2) return;
-              const c = document.getElementById('waline');
-              if (!c) return;
-              const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
-              const cards = c.querySelectorAll('.wl-card-item').length;
-              const stuck = Boolean(c.querySelector('.wl-empty') || c.querySelector('.wl-loading'));
-              if (num > 0 && cards === 0 && stuck) {
-                recoverCount += 1;
-                protectPangu();
-                runWaline();
-              }
-            }, delay);
-          });
-        };
-
-        window.__redefineRunWaline = runWaline;
-
-        // Recover if Waline v3.6.0 hits Vue insertBefore bug on 0 -> 1 first comment or initial load
-        if (!window.__redefineWalineEmptyFix) {
-          window.__redefineWalineEmptyFix = true;
-          document.addEventListener('click', (ev) => {
-            const btn = ev.target?.closest?.('#waline button.wl-btn.primary');
-            if (!btn) return;
-            [500, 1200].forEach((delay) => {
-              setTimeout(() => {
-                const c = document.getElementById('waline');
-                if (!c) return;
-                const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
-                const cards = c.querySelectorAll('.wl-card-item').length;
-                if (num > 0 && cards === 0 && (c.querySelector('.wl-empty') || c.querySelector('.wl-loading'))) {
-                  protectPangu();
-                  window.__redefineRunWaline?.();
-                }
-              }, delay);
-            });
-          });
-        }
-
-        const startAfterReady = () => {
-          protectPangu();
-          runWaline();
-          scheduleRecover();
-        };
-        if (document.readyState === 'loading') {
-          document.addEventListener('DOMContentLoaded', () => setTimeout(startAfterReady, 60), { once: true });
-        } else {
-          setTimeout(startAfterReady, 60);
-        }
-      })();
-    </script>
-
-
-
-        
-    
-</div>
-
-		</div>
-		
 	</div>
 
 	
@@ -1845,7 +1579,7 @@
 	<div class="post-toc">
 		<div class="toc-title">On this page</div>
 		<div class="page-title">图的归一化操作：GCN归一化</div>
-		<ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#%E5%9B%BE%E7%9A%84%E5%BD%92%E4%B8%80%E5%8C%96%E6%93%8D%E4%BD%9C%EF%BC%9AGCN%E5%BD%92%E4%B8%80%E5%8C%96"><span class="nav-text">图的归一化操作：GCN归一化</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#1-%E4%B8%BA%E4%BB%80%E4%B9%88%E8%A6%81%E8%BF%9B%E8%A1%8C%E5%9B%BE%E7%9A%84%E5%BD%92%E4%B8%80%E5%8C%96"><span class="nav-text">1.为什么要进行图的归一化</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#2-%E5%A6%82%E4%BD%95%E8%BF%9B%E8%A1%8C%E5%9B%BE%E7%9A%84%E5%BD%92%E4%B8%80%E5%8C%96"><span class="nav-text">2.如何进行图的归一化</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E9%82%A3%E4%B8%BA%E4%BB%80%E4%B9%88%E7%BB%8F%E5%85%B8GCN%E4%B8%8D%E7%94%A8-tilde-D-1-tilde-A-%EF%BC%8C%E8%80%8C%E9%9D%9E%E8%A6%81%E4%B8%A4%E8%BE%B9%E5%90%84%E4%B9%98%E4%B8%80%E4%B8%AA-frac-1-2-%E6%AC%A1%E6%96%B9%E5%91%A2%EF%BC%9F"><span class="nav-text">那为什么经典GCN不用 $\tilde{D}^{-1}\tilde{A}$，而非要两边各乘一个 $-\frac{1}{2}$ 次方呢？</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E8%A6%81%E5%8A%A0%E8%87%AA%E7%8E%AF%EF%BC%88Self-loop%EF%BC%89%EF%BC%9F"><span class="nav-text"> 为什么要加自环（Self-loop）？</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#3-%E4%B8%BE%E4%BE%8B%E8%AF%B4%E6%98%8E%E5%9B%BE%E5%BD%92%E4%B8%80%E5%8C%96%E7%9A%84%E8%BF%87%E7%A8%8B"><span class="nav-text">3.举例说明图归一化的过程</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%AC%AC%E4%B8%80%E6%AD%A5%EF%BC%9A%E6%9E%84%E5%BB%BA%E5%8E%9F%E5%A7%8B%E9%82%BB%E6%8E%A5%E7%9F%A9%E9%98%B5-A"><span class="nav-text">第一步：构建原始邻接矩阵 $A$</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%AC%AC%E4%BA%8C%E6%AD%A5%EF%BC%9A%E6%B7%BB%E5%8A%A0%E8%87%AA%E7%8E%AF%EF%BC%88Self-loop%EF%BC%89%E5%BE%97%E5%88%B0-tilde-A"><span class="nav-text">第二步：添加自环（Self-loop）得到 $\tilde{A}$</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%AC%AC%E4%B8%89%E6%AD%A5%EF%BC%9A%E8%AE%A1%E7%AE%97%E5%BA%A6%E7%9F%A9%E9%98%B5-tilde-D"><span class="nav-text">第三步：计算度矩阵 $\tilde{D}$</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%AC%AC%E5%9B%9B%E6%AD%A5%EF%BC%9A%E8%AE%A1%E7%AE%97%E5%BA%A6%E7%9F%A9%E9%98%B5%E7%9A%84%E8%B4%9F%E4%BA%8C%E5%88%86%E4%B9%8B%E4%B8%80%E6%AC%A1%E6%96%B9-tilde-D-frac-1-2"><span class="nav-text">第四步：计算度矩阵的负二分之一次方 $\tilde{D}^{-\frac{1}{2} }$</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%AC%AC%E4%BA%94%E6%AD%A5%EF%BC%9A%E6%89%A7%E8%A1%8C%E5%AF%B9%E7%A7%B0%E5%BD%92%E4%B8%80%E5%8C%96%E8%AE%A1%E7%AE%97-tilde-D-frac-1-2-tilde-A-tilde-D-frac-1-2"><span class="nav-text">第五步：执行对称归一化计算 $\tilde{D}^{-\frac{1}{2} } \tilde{A} \tilde{D}^{-\frac{1}{2} }$</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%BD%92%E4%B8%80%E5%8C%96%E7%BB%93%E6%9E%9C%E8%AF%B4%E6%98%8E%EF%BC%9A"><span class="nav-text">归一化结果说明：</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%AC%AC%E5%85%AD%E6%AD%A5%EF%BC%9A%E7%89%B9%E5%BE%81%E6%98%A0%E5%B0%84%E5%8F%98%E6%8D%A2%EF%BC%88-H-l-W-l-%EF%BC%89"><span class="nav-text">第六步：特征映射变换（$H^{(l)} W^{(l)}$）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%AC%AC%E4%B8%83%E6%AD%A5%EF%BC%9A%E9%82%BB%E5%B1%85%E4%BF%A1%E6%81%AF%E8%81%9A%E5%90%88%E4%B8%8E%E5%BD%92%E4%B8%80%E5%8C%96%EF%BC%88-hat-A-X-%EF%BC%89"><span class="nav-text">第七步：邻居信息聚合与归一化（$\hat{A} X$）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%AC%AC%E5%85%AB%E6%AD%A5%EF%BC%9A%E9%9D%9E%E7%BA%BF%E6%80%A7%E6%BF%80%E6%B4%BB%EF%BC%88ReLU%EF%BC%89"><span class="nav-text">第八步：非线性激活（ReLU）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%9C%80%E7%BB%88%E7%BB%93%E6%9E%9C%E8%AF%B4%E6%98%8E%EF%BC%9A"><span class="nav-text">最终结果说明：</span></a></li></ol></li></ol></li></ol>
+		<ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link"><span class="nav-text">此文章尚未上传，敬请期待</span></a></li></ol>
 
 	</div>
 </div>
@@ -1957,10 +1691,6 @@
 		
 
 		<!-- go comment -->
-		
-		<li class="go-comment">
-			<i class="fa-regular fa-comments"></i>
-		</li>
 		
 	</ul>
 </div>

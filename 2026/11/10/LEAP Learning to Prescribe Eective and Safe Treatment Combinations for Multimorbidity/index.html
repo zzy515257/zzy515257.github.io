@@ -94,7 +94,7 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://zzy515257.github.io/images/redefine-og.webp">
 <meta property="article:published_time" content="2026-11-10T12:17:23.000Z">
-<meta property="article:modified_time" content="2026-11-10T12:36:19.949Z">
+<meta property="article:modified_time" content="2026-12-14T09:24:39.384Z">
 <meta property="article:author" content="Zoe Raina">
 <meta property="article:tag" content="论文研读">
 <meta name="twitter:card" content="summary">
@@ -1429,8 +1429,8 @@
     
         <span class="article-date article-meta-item">
             <i class="fa-regular fa-wrench"></i>&nbsp;
-            <span class="desktop">2026-11-10 20:36:19</span>
-            <span class="mobile">2026-11-10 20:36:19</span>
+            <span class="desktop">2026-12-14 17:24:39</span>
+            <span class="mobile">2026-12-14 17:24:39</span>
             <span class="hover-info">Updated</span>
         </span>
     
@@ -1484,150 +1484,13 @@
 
 
 		<div class="article-content markdown-body px-2 sm:px-6 md:px-8 pb-8">
-			<h1 id="LEAP-Learning-to-Prescribe-Eective-and-Safe-Treatment-Combinations-for-Multimorbidity"><a href="#LEAP-Learning-to-Prescribe-Eective-and-Safe-Treatment-Combinations-for-Multimorbidity" class="headerlink" title="LEAP: Learning to Prescribe Eective and Safe Treatment Combinations for Multimorbidity"></a>LEAP: Learning to Prescribe Eective and Safe Treatment Combinations for Multimorbidity</h1><h2 id="1-摘要"><a href="#1-摘要" class="headerlink" title="1.摘要"></a>1.摘要</h2><h3 id="1-论文内容"><a href="#1-论文内容" class="headerlink" title="1.论文内容"></a>1.论文内容</h3><p>提出了LEAP（LEArn to Prescribe）算法，将治疗建议分解为一个连续的决策过程，同时自动确定适当的药物数量。</p>
-<h3 id="2-目前的主要问题"><a href="#2-目前的主要问题" class="headerlink" title="2.目前的主要问题"></a>2.目前的主要问题</h3><p>1.基于电子病历数据（ERH)的治疗推荐采用临床指南或者医生个人推荐进行的硬编码方案，难维护且无法判断复杂病情</p>
-<p>2.传统的治疗推荐无法判断药物之间的冲突</p>
-<h3 id="3-论文创新"><a href="#3-论文创新" class="headerlink" title="3.论文创新"></a>3.论文创新</h3><p>1.将治疗推荐作为顺序决策问题，通过递归编码器建模标签独立性，挺过基于内容的注意力建模标签到实例的关系</p>
-<p>2.通过制定规则嘉庆识别准确率和完整性</p>
-<p>3.整合外部知识避免药物冲突</p>
-<p>4.通过电子病例数据</p>
-<h3 id="4-相关工作"><a href="#4-相关工作" class="headerlink" title="4.相关工作"></a>4.相关工作</h3><h4 id="1-Treatment-Recommendation治疗推荐"><a href="#1-Treatment-Recommendation治疗推荐" class="headerlink" title="1.Treatment Recommendation治疗推荐"></a>1.Treatment Recommendation治疗推荐</h4><p>1.Markov Decision Process (MDP)决策</p>
-<p>局限性：仅限于估计某些特定药物组合对目标疾病状况的有效性</p>
-<p>2.medication-indication database</p>
-<p>局限性：仅指定疾病和药物之间的潜在相关性，不能直接给出个人化的治疗建议。预测了患者是否正在使用药物，但没有推荐有效的药物组合来管理多种疾病。</p>
-<h4 id="2-Multi-Instance-Learning-多样例学习"><a href="#2-Multi-Instance-Learning-多样例学习" class="headerlink" title="2.Multi-Instance Learning 多样例学习"></a>2.Multi-Instance Learning 多样例学习</h4><p>传统的多样例学习将病人的的疾病是做个bag，输出的是推荐的药物</p>
-<p>局限性：推荐的药物不一定能覆盖病人全部的疾病，无法考虑病人疾病的关联性和复杂性，给出的方案不一定是最合适的</p>
-<h4 id="3-Multi-Label-Learning多标签学习"><a href="#3-Multi-Label-Learning多标签学习" class="headerlink" title="3.Multi-Label Learning多标签学习"></a>3.Multi-Label Learning多标签学习</h4><p>Binary Relevance（BR)模型假设标签之间是相互独立的，将推荐问题是为一系列二分类问题。</p>
-<p>Calibrated Labe Ranking提出添加中性标签，所有的真实标签都与中性标签对比，高于中性标签认为该标签与疾病有关</p>
-<p>这两种方法都没有考虑标签之间的联系</p>
-<p>Classier Chains将之前的预测作为额外的输入进入到下一步预测，LEAP也采用了将药物推荐分解为一系列县官的子问题，但是没有将标签视为独立的元素进行二分类</p>
-<p><img  
-                     lazyload
-                     src="/images/loading.svg"
-                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20261013094253488.png"
-                      alt=""
-                ></p>
-<p>图一为BR模型，图二为cc模型</p>
-<h4 id="4-Multi-Instance-Multi-Label-Learning-多样本多标签学习"><a href="#4-Multi-Instance-Multi-Label-Learning-多样本多标签学习" class="headerlink" title="4.Multi-Instance Multi-Label Learning 多样本多标签学习"></a>4.Multi-Instance Multi-Label Learning 多样本多标签学习</h4><p>提出将问题视为上下文分类问题，将其视为单样本单标签子问题，通过样例触发了那些标签来考虑标签的相关性</p>
-<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">MIML 实例标注</span><br><span class="line">MIML（Multi-Instance Multi-Label） 的设定是：</span><br><span class="line"></span><br><span class="line">一个对象（bag）由多个实例组成；</span><br><span class="line"></span><br><span class="line">这个对象同时有多个标签；</span><br><span class="line"></span><br><span class="line">实例本身没有标签，只有 bag 有标签。</span><br><span class="line"></span><br><span class="line">实例标注（instance annotation） 则是更进一步：</span><br><span class="line"></span><br><span class="line">不仅要预测整个 bag 有哪些标签，还要预测 bag 中的每个实例分别对应哪个标签。</span><br><span class="line"></span><br><span class="line">举个例子：</span><br><span class="line"></span><br><span class="line">一张图片是一个 bag；</span><br><span class="line"></span><br><span class="line">图片中的多个区域是实例；</span><br><span class="line"></span><br><span class="line">图片的标签是“天空、树、人”；</span><br><span class="line"></span><br><span class="line">实例标注要指出：哪个区域是天空，哪个区域是树，哪个区域是人。</span><br><span class="line"></span><br><span class="line">在治疗推荐里可以类比为：</span><br><span class="line"></span><br><span class="line">患者是一个 bag；</span><br><span class="line"></span><br><span class="line">患者的一组诊断是实例；</span><br><span class="line"></span><br><span class="line">患者被开的药物是标签；</span><br><span class="line"></span><br><span class="line">实例标注就是要指出：哪个诊断对应哪种药物。</span><br><span class="line">2. Briggs 等人的方法做了什么？</span><br><span class="line">Briggs et al. [6] 提出的 rank-loss support instance machines 大致是：</span><br><span class="line"></span><br><span class="line">用 ranking loss（排序损失） 来训练模型；</span><br><span class="line"></span><br><span class="line">目标不是简单做二分类，而是让正确标签的得分高于错误标签；</span><br><span class="line"></span><br><span class="line">同时尝试在实例级别进行标注，即判断哪些实例触发了哪些标签；</span><br><span class="line"></span><br><span class="line">可以看作是把 SVM 类方法 扩展到 MIML 实例标注场景。</span><br><span class="line"></span><br><span class="line">所以论文引用它，是为了说明：在 MIML 领域，已经有工作尝试解决“实例到标签”的标注问题。</span><br><span class="line"></span><br><span class="line"></span><br></pre></td></tr></table></figure></div>
-<p>局限性：大多数方法假设样本的标签集的标签组权重是平等的，leap通过疾病和药品的复杂的高阶关系区分标签不同贡献</p>
-<h4 id="5-Recurrent-Neural-Networks-and-Attention-Mechanism-递归神经网络与注意机制"><a href="#5-Recurrent-Neural-Networks-and-Attention-Mechanism-递归神经网络与注意机制" class="headerlink" title="5.Recurrent Neural Networks and Attention Mechanism 递归神经网络与注意机制"></a>5.Recurrent Neural Networks and Attention Mechanism 递归神经网络与注意机制</h4><p>利用RNN解码器对多标签学习问题对标签依赖性进行建模。用链式法则对分解输出随机变量得到的无需数据集进行建模，通过RNN对标签的长期关系进行挖掘，但是还没有通过RNN解决MIML学习问题的研究。</p>
-<h3 id="5-诊断推荐的挑战"><a href="#5-诊断推荐的挑战" class="headerlink" title="5.诊断推荐的挑战"></a>5.诊断推荐的挑战</h3><p>Drug to Disease Mapping构建-药物对疾病的有效性，药物和疾病状况之间存在潜在的映射关系</p>
-<p>Adverse Drug Interaction药物之间的不良影响</p>
-<h2 id="2-LEAP模型"><a href="#2-LEAP模型" class="headerlink" title="2.LEAP模型"></a>2.LEAP模型</h2><h3 id="模型框架图"><a href="#模型框架图" class="headerlink" title="模型框架图"></a>模型框架图</h3><p><img  
-                     lazyload
-                     src="/images/loading.svg"
-                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20261110200644794.png"
-                      alt="image-20261110200644794"
-                ></p>
-<h3 id="Problem-Formulation-问题建模"><a href="#Problem-Formulation-问题建模" class="headerlink" title="Problem Formulation 问题建模"></a>Problem Formulation 问题建模</h3><h3 id="基础leap模型"><a href="#基础leap模型" class="headerlink" title="基础leap模型"></a>基础leap模型</h3><div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">“端到端”（end-to-end）在机器学习里，指的是从原始输入直接到最终输出，中间不需要人工设计特征、规则或分阶段独立模块，整个系统作为一个整体联合训练和优化。</span><br><span class="line">1. 传统方法通常不是端到端的</span><br><span class="line">在 LEAP 之前，治疗推荐常见做法是：</span><br><span class="line"></span><br><span class="line">先根据医学知识库，人工构建“疾病—药物”映射表；</span><br><span class="line"></span><br><span class="line">再对每种疾病独立推荐药物；</span><br><span class="line"></span><br><span class="line">最后用规则或后处理，过滤掉有害的药物组合。</span><br><span class="line"></span><br><span class="line">这些步骤是分开的，每一部分可能由不同方法、不同规则完成，误差会累积，而且很难全局优化。</span><br><span class="line"></span><br><span class="line">2. LEAP 的端到端含义</span><br><span class="line">论文中说：</span><br><span class="line"></span><br><span class="line">“jointly consider label dependency and label instance mapping in an end-to-end learning framework”</span><br><span class="line"></span><br><span class="line">意思是：LEAP 把两个核心任务——</span><br><span class="line"></span><br><span class="line">标签-实例映射：哪个病对应哪个药；</span><br><span class="line"></span><br><span class="line">标签依赖：药物之间的相互作用和依赖；</span><br><span class="line"></span><br><span class="line">——放在同一个模型里一起学习，而不是分开建模。</span><br><span class="line"></span><br><span class="line">具体来说：</span><br><span class="line"></span><br><span class="line">输入：患者的诊断集合 </span><br><span class="line">X</span><br><span class="line">X</span><br><span class="line"></span><br><span class="line">输出：药物组合 </span><br><span class="line">Y</span><br><span class="line">Y</span><br><span class="line"></span><br><span class="line">中间过程：嵌入 → 注意力 → RNN 解码 → 输出药物序列</span><br><span class="line"></span><br><span class="line">训练：用交叉熵损失预训练，再用强化学习微调</span><br><span class="line"></span><br><span class="line">整个流程从 </span><br><span class="line">X</span><br><span class="line">X 到 </span><br><span class="line">Y</span><br><span class="line">Y 是一个统一的神经网络，参数一起更新，不需要人工写规则去决定“哪个药治哪个病”，也不需要后处理模块单独过滤相互作用。</span><br></pre></td></tr></table></figure></div>
-<h3 id="2-2-基础LEAP模型"><a href="#2-2-基础LEAP模型" class="headerlink" title="2.2 基础LEAP模型"></a>2.2 基础LEAP模型</h3><p>模型流程可概括为：</p>
-<ol>
-<li>将诊断 $x_i$ 和药物 $y_j$ 嵌入到统一 $d$ 维空间；</li>
-<li>用内容注意力计算当前状态下各诊断对下一个药物的贡献；</li>
-<li>用 RNN/GRU 更新状态；</li>
-<li>用 softmax 预测下一个药物；</li>
-<li>加入 <code>&lt;START&gt;</code> 和 <code>&lt;END&gt;</code>，自动决定药物序列长度。</li>
-</ol>
-<p>嵌入表示：</p>
-<script type="math/tex; mode=display">
-\mathbf{x}_i = \mathbf{W}_X x_i,\quad
-\mathbf{y}_j = \mathbf{W}_y y_j</script><p>状态更新：</p>
-<script type="math/tex; mode=display">
-\mathbf{s}_t = g\left([\Psi_t(X);\mathbf{y}_{t-1}],\mathbf{s}_{t-1}\right)</script><p>注意力权重：</p>
-<script type="math/tex; mode=display">
-\mathbf{M}_{ti}
-=
-\frac{
-\exp\left(\alpha(\mathbf{x}_i,\mathbf{s}_{t-1})\right)
-}{
-\sum_{k=1}^{|X|}
-\exp\left(\alpha(\mathbf{x}_k,\mathbf{s}_{t-1})\right)
-}</script><p>注意力上下文：</p>
-<script type="math/tex; mode=display">
-\Psi_t(X)
-=
-\sum_{i=1}^{|X|}
-\mathbf{M}_{ti}\mathbf{x}_i</script><p>预测：</p>
-<script type="math/tex; mode=display">
-y_t
-=
-\arg\max_{y\in\mathcal{Y} }
-\mathrm{softmax}(\mathbf{s}_t)</script><p>训练使用交叉熵损失，最大化训练集上的条件对数似然：</p>
-<script type="math/tex; mode=display">
-\theta^*
-=
-\arg\max_{\theta}
-\sum_{(X,Y)\in\mathbf{R} }
-\sum_{t=1}^{|Y|}
-\log p\left(y_t\mid X,y_1,\dots,y_{t-1};\theta\right)</script><p>“端到端”在本文中的含义：</p>
-<div class="code-container" data-rel="Text"><figure class="iseeu highlight text"><table><tr><td class="code"><pre><span class="line">输入：诊断集合 X</span><br><span class="line">输出：药物组合 Y</span><br><span class="line">中间：嵌入 -&gt; 注意力 -&gt; RNN 解码 -&gt; 药物序列</span><br><span class="line">训练：交叉熵预训练 + 强化学习微调</span><br><span class="line">整个流程作为一个统一模型联合优化，不需要人工写规则决定“哪个药治哪个病”，也不需要单独的后处理模块过滤冲突药物。</span><br></pre></td></tr></table></figure></div>
-<hr>
-<h3 id="2-3-推理：Beam-Search"><a href="#2-3-推理：Beam-Search" class="headerlink" title="2.3 推理：Beam Search"></a>2.3 推理：Beam Search</h3><p>推理时不能直接全局最大化 $p(Y\mid X)$，因此使用 beam search：</p>
-<ol>
-<li>从 <code>&lt;START&gt;</code> 开始；</li>
-<li>每步保留概率最高的 $K$ 条路径；</li>
-<li>遇到 <code>&lt;END&gt;</code> 的路径移入候选集合 $C$；</li>
-<li>过滤掉概率低于已完成候选路径的活跃路径；</li>
-<li>终止后从候选集合中选最优 $Y^*$。</li>
-</ol>
-<p>推理目标：</p>
-<script type="math/tex; mode=display">
-y_1^*,\dots,y_t^*
-=
-\arg\max_{y_1,\dots,y_t}
-\sum_{k=1}^{t}
-\log p\left(y_k\mid X,y_1,\dots,y_k;\theta\right)</script><p>这样模型可以自动生成变长药物组合。</p>
-<hr>
-<h3 id="2-4-强化学习微调"><a href="#2-4-强化学习微调" class="headerlink" title="2.4 强化学习微调"></a>2.4 强化学习微调</h3><p>基础 LEAP 有两个问题：</p>
-<ol>
-<li>缺乏负样本，难以完全避免不良药物相互作用；</li>
-<li>容易生成不完整的药物序列。</li>
-</ol>
-<p>因此用强化学习微调。将基础 LEAP 视为随机策略 $p(Y\mid X;\theta)$，最大化期望奖励：</p>
-<script type="math/tex; mode=display">
-J(\theta\mid X)
-=
-\mathbb{E}_{Y\sim p(Y\mid X;\theta)}
-\left[
-R(X,Y,\hat{Y})
-\right]</script><p>奖励函数：</p>
-<script type="math/tex; mode=display">
-R(X,Y,\hat{Y})
-=
-\delta(Y,\hat{Y})
-\times
-\mathcal{K}(X,Y)</script><p>其中：</p>
-<script type="math/tex; mode=display">
-\mathcal{K}(X,Y)
-=
-\begin{cases}
-0, & \text{若推荐药物中存在药物-药物或药物-疾病冲突} \\
-1, & \text{否则}
-\end{cases}</script><p>$\delta(Y,\hat{Y})$ 为推荐药物集与医生处方集的 Jaccard 相似度：</p>
-<script type="math/tex; mode=display">
-\mathrm{Jaccard}
-=
-\frac{1}{K}
-\sum_{i=1}^{K}
-\frac{
-\left|Y_i\cap\hat{Y}_i\right|
-}{
-\left|Y_i\cup\hat{Y}_i\right|
-}</script><p>因此，包含不良相互作用的推荐获得零奖励；安全推荐按与真实处方的相似度获得正奖励。使用 policy gradient 更新参数：</p>
-<script type="math/tex; mode=display">
-\nabla_{\theta}J(\theta\mid X)
-=
-\mathbb{E}_{Y\sim p(Y\mid X;\theta)}
-\left[
-R(X,Y,\hat{Y})
-\nabla_{\theta}\log p(Y\mid X;\theta)
-\right]</script><script type="math/tex; mode=display">
-\theta
-\leftarrow
-\theta
-+
-\sigma\nabla_{\theta}J(\theta\mid X)</script>
+			<div class="locked-post-notice" style="margin: 2.5rem auto; padding: 2.5rem 1.5rem; max-width: 560px; text-align: center; border: 1px dashed rgba(163, 31, 52, 0.35); border-radius: 14px; background: rgba(163, 31, 52, 0.04);">
+  <div style="font-size: 2.4rem; margin-bottom: 0.75rem;">🔒</div>
+  <h2 style="margin: 0 0 0.75rem 0; font-size: 1.35rem; font-weight: 600;">此文章尚未上传，敬请期待</h2>
+  <p style="margin: 0 0 1.4rem 0; opacity: 0.78; font-size: 0.95rem;">该笔记正在整理或暂未对当前站点开放，你可以先浏览其他已开放的文章。</p>
+  <a href="/" style="display: inline-block; padding: 0.55rem 1.4rem; border-radius: 8px; background: #A31F34; color: #fff; text-decoration: none; font-size: 0.92rem;">返回首页</a>
+</div>
+
 		</div>
 
 		
@@ -1641,7 +1504,7 @@ R(X,Y,\hat{Y})
         
             <li>
                 <strong>Updated at
-                    :</strong> 2026-11-10 20:36:19
+                    :</strong> 2026-12-14 17:24:39
             </li>
         
         <li>
@@ -1708,178 +1571,6 @@ R(X,Y,\hat{Y})
 
 
 		
-		<div class="comment-container px-2 sm:px-6 md:px-8 pb-8">
-			<div class="comments-container mt-10 w-full ">
-    <div id="comment-anchor" class="w-full h-2.5"></div>
-    <div class="comment-area-title w-full my-1.5 md:my-2.5 text-xl md:text-3xl font-bold">
-        Comments
-    </div>
-    
-
-        
-            
-    <div id="waline"></div>
-    <script type="module" data-swup-reload-script>
-      import { init } from '/js/libs/waline.js';
-
-      (function() {
-        const startPath = location.pathname;
-        const startTime = Date.now();
-        const retryDelay = 200;
-        const retryLimit = 5000;
-        const defaultAvatarUrl = '/images/comment-avatar.svg';
-
-        const applyCommentAvatar = (root) => {
-          if (!root) return;
-          root.querySelectorAll('.wl-user img, .wl-user-avatar img, img.wl-avatar').forEach((img) => {
-            const src = img.getAttribute('src') || '';
-            if (!src || src.includes('gravatar') || src.includes('libravatar') || src.includes('sdn.geekzu.org') || src.includes('cravatar')) {
-              img.setAttribute('src', defaultAvatarUrl);
-            }
-            if (!img.dataset.avatarFallbackBound) {
-              img.dataset.avatarFallbackBound = '1';
-              img.addEventListener('error', () => {
-                if (img.getAttribute('src') !== defaultAvatarUrl) {
-                  img.setAttribute('src', defaultAvatarUrl);
-                }
-              });
-            }
-          });
-        };
-
-        const protectPangu = () => {
-          const pg = window.pangu;
-          if (!pg || pg.__walineProtected) return;
-          pg.__walineProtected = true;
-          const inWaline = (node) => {
-            let cur = node;
-            while (cur) {
-              if (cur.id === 'waline' || (cur.hasAttribute && cur.hasAttribute('data-waline'))) return true;
-              cur = cur.parentNode;
-            }
-            return false;
-          };
-          if (typeof pg.canIgnoreNode === 'function') {
-            const origIgnore = pg.canIgnoreNode.bind(pg);
-            pg.canIgnoreNode = function(node) {
-              return inWaline(node) || origIgnore(node);
-            };
-          }
-          if (typeof pg.spacingNode === 'function') {
-            const origSpacing = pg.spacingNode.bind(pg);
-            pg.spacingNode = function(node) {
-              if (inWaline(node)) return;
-              return origSpacing(node);
-            };
-          }
-        };
-
-        const runWaline = () => {
-          if (location.pathname !== startPath) {
-            return;
-          }
-
-          const container = document.getElementById('waline');
-          if (!container) {
-            if (Date.now() - startTime < retryLimit) {
-              setTimeout(runWaline, retryDelay);
-            }
-            return;
-          }
-
-          if (window.redefineWalineInstance?.destroy) {
-            window.redefineWalineInstance.destroy();
-          }
-
-          container.innerHTML = '';
-          window.redefineWalineInstance = init({
-            el: '#waline',
-            serverURL: 'https://comment-three-taupe.vercel.app',
-            path: location.pathname,
-            dark: 'body[class~="dark-mode"]',
-            reaction: false,
-            requiredMeta: ['nick', 'mail'],
-            emoji: [],
-                      lang: 'zh-CN',
-          login: 'disable',
-          meta: ['nick', 'mail'],
-          });
-
-          if (container.__avatarObserver) {
-            container.__avatarObserver.disconnect();
-          }
-          container.__avatarObserver = new MutationObserver(() => applyCommentAvatar(container));
-          container.__avatarObserver.observe(container, { childList: true, subtree: true });
-          applyCommentAvatar(container);
-        };
-
-        protectPangu();
-        document.addEventListener('DOMContentLoaded', protectPangu);
-        window.addEventListener('load', protectPangu);
-
-        let recoverCount = 0;
-        const scheduleRecover = () => {
-          [400, 1100].forEach((delay) => {
-            setTimeout(() => {
-              if (location.pathname !== startPath || recoverCount >= 2) return;
-              const c = document.getElementById('waline');
-              if (!c) return;
-              const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
-              const cards = c.querySelectorAll('.wl-card-item').length;
-              const stuck = Boolean(c.querySelector('.wl-empty') || c.querySelector('.wl-loading'));
-              if (num > 0 && cards === 0 && stuck) {
-                recoverCount += 1;
-                protectPangu();
-                runWaline();
-              }
-            }, delay);
-          });
-        };
-
-        window.__redefineRunWaline = runWaline;
-
-        // Recover if Waline v3.6.0 hits Vue insertBefore bug on 0 -> 1 first comment or initial load
-        if (!window.__redefineWalineEmptyFix) {
-          window.__redefineWalineEmptyFix = true;
-          document.addEventListener('click', (ev) => {
-            const btn = ev.target?.closest?.('#waline button.wl-btn.primary');
-            if (!btn) return;
-            [500, 1200].forEach((delay) => {
-              setTimeout(() => {
-                const c = document.getElementById('waline');
-                if (!c) return;
-                const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
-                const cards = c.querySelectorAll('.wl-card-item').length;
-                if (num > 0 && cards === 0 && (c.querySelector('.wl-empty') || c.querySelector('.wl-loading'))) {
-                  protectPangu();
-                  window.__redefineRunWaline?.();
-                }
-              }, delay);
-            });
-          });
-        }
-
-        const startAfterReady = () => {
-          protectPangu();
-          runWaline();
-          scheduleRecover();
-        };
-        if (document.readyState === 'loading') {
-          document.addEventListener('DOMContentLoaded', () => setTimeout(startAfterReady, 60), { once: true });
-        } else {
-          setTimeout(startAfterReady, 60);
-        }
-      })();
-    </script>
-
-
-
-        
-    
-</div>
-
-		</div>
-		
 	</div>
 
 	
@@ -1888,7 +1579,7 @@ R(X,Y,\hat{Y})
 	<div class="post-toc">
 		<div class="toc-title">On this page</div>
 		<div class="page-title">LEAP: Learning to Prescribe Eective and Safe Treatment Combinations for Multimorbidity</div>
-		<ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#LEAP-Learning-to-Prescribe-Eective-and-Safe-Treatment-Combinations-for-Multimorbidity"><span class="nav-text">LEAP: Learning to Prescribe Eective and Safe Treatment Combinations for Multimorbidity</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E6%91%98%E8%A6%81"><span class="nav-text">1.摘要</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-%E8%AE%BA%E6%96%87%E5%86%85%E5%AE%B9"><span class="nav-text">1.论文内容</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-%E7%9B%AE%E5%89%8D%E7%9A%84%E4%B8%BB%E8%A6%81%E9%97%AE%E9%A2%98"><span class="nav-text">2.目前的主要问题</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-%E8%AE%BA%E6%96%87%E5%88%9B%E6%96%B0"><span class="nav-text">3.论文创新</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-%E7%9B%B8%E5%85%B3%E5%B7%A5%E4%BD%9C"><span class="nav-text">4.相关工作</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#1-Treatment-Recommendation%E6%B2%BB%E7%96%97%E6%8E%A8%E8%8D%90"><span class="nav-text">1.Treatment Recommendation治疗推荐</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#2-Multi-Instance-Learning-%E5%A4%9A%E6%A0%B7%E4%BE%8B%E5%AD%A6%E4%B9%A0"><span class="nav-text">2.Multi-Instance Learning 多样例学习</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#3-Multi-Label-Learning%E5%A4%9A%E6%A0%87%E7%AD%BE%E5%AD%A6%E4%B9%A0"><span class="nav-text">3.Multi-Label Learning多标签学习</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#4-Multi-Instance-Multi-Label-Learning-%E5%A4%9A%E6%A0%B7%E6%9C%AC%E5%A4%9A%E6%A0%87%E7%AD%BE%E5%AD%A6%E4%B9%A0"><span class="nav-text">4.Multi-Instance Multi-Label Learning 多样本多标签学习</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#5-Recurrent-Neural-Networks-and-Attention-Mechanism-%E9%80%92%E5%BD%92%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C%E4%B8%8E%E6%B3%A8%E6%84%8F%E6%9C%BA%E5%88%B6"><span class="nav-text">5.Recurrent Neural Networks and Attention Mechanism 递归神经网络与注意机制</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-%E8%AF%8A%E6%96%AD%E6%8E%A8%E8%8D%90%E7%9A%84%E6%8C%91%E6%88%98"><span class="nav-text">5.诊断推荐的挑战</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-LEAP%E6%A8%A1%E5%9E%8B"><span class="nav-text">2.LEAP模型</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%A8%A1%E5%9E%8B%E6%A1%86%E6%9E%B6%E5%9B%BE"><span class="nav-text">模型框架图</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Problem-Formulation-%E9%97%AE%E9%A2%98%E5%BB%BA%E6%A8%A1"><span class="nav-text">Problem Formulation 问题建模</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9F%BA%E7%A1%80leap%E6%A8%A1%E5%9E%8B"><span class="nav-text">基础leap模型</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-2-%E5%9F%BA%E7%A1%80LEAP%E6%A8%A1%E5%9E%8B"><span class="nav-text">2.2 基础LEAP模型</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-3-%E6%8E%A8%E7%90%86%EF%BC%9ABeam-Search"><span class="nav-text">2.3 推理：Beam Search</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-4-%E5%BC%BA%E5%8C%96%E5%AD%A6%E4%B9%A0%E5%BE%AE%E8%B0%83"><span class="nav-text">2.4 强化学习微调</span></a></li></ol></li></ol></li></ol>
+		<ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link"><span class="nav-text">此文章尚未上传，敬请期待</span></a></li></ol>
 
 	</div>
 </div>
@@ -2000,10 +1691,6 @@ R(X,Y,\hat{Y})
 		
 
 		<!-- go comment -->
-		
-		<li class="go-comment">
-			<i class="fa-regular fa-comments"></i>
-		</li>
 		
 	</ul>
 </div>
