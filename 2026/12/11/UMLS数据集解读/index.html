@@ -94,7 +94,7 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://zzy515257.github.io/images/redefine-og.webp">
 <meta property="article:published_time" content="2026-12-11T06:38:08.000Z">
-<meta property="article:modified_time" content="2026-12-18T03:13:12.333Z">
+<meta property="article:modified_time" content="2026-12-11T06:38:08.677Z">
 <meta property="article:author" content="Zoe Raina">
 <meta property="article:tag" content="Model Learn">
 <meta name="twitter:card" content="summary">
@@ -1473,8 +1473,8 @@
     
         <span class="article-date article-meta-item">
             <i class="fa-regular fa-wrench"></i>&nbsp;
-            <span class="desktop">2026-12-18 11:13:12</span>
-            <span class="mobile">2026-12-18 11:13:12</span>
+            <span class="desktop">2026-12-11 14:38:08</span>
+            <span class="mobile">2026-12-11 14:38:08</span>
             <span class="hover-info">Updated</span>
         </span>
     
@@ -1528,12 +1528,437 @@
 
 
 		<div class="article-content markdown-body px-2 sm:px-6 md:px-8 pb-8">
-			<div class="locked-post-notice" style="margin: 2.5rem auto; padding: 2.5rem 1.5rem; max-width: 560px; text-align: center; border: 1px dashed rgba(163, 31, 52, 0.35); border-radius: 14px; background: rgba(163, 31, 52, 0.04);">
-  <div style="font-size: 2.4rem; margin-bottom: 0.75rem;">🔒</div>
-  <h2 style="margin: 0 0 0.75rem 0; font-size: 1.35rem; font-weight: 600;">此文章尚未上传，敬请期待</h2>
-  <p style="margin: 0 0 1.4rem 0; opacity: 0.78; font-size: 0.95rem;">该笔记正在整理或暂未对当前站点开放，你可以先浏览其他已开放的文章。</p>
-  <a href="/" style="display: inline-block; padding: 0.55rem 1.4rem; border-radius: 8px; background: #A31F34; color: #fff; text-decoration: none; font-size: 0.92rem;">返回首页</a>
+			<h1 id="UMLS词典解读-EHR到PrimeKG对齐"><a href="#UMLS词典解读-EHR到PrimeKG对齐" class="headerlink" title="UMLS词典解读(EHR到PrimeKG对齐)"></a>UMLS词典解读(EHR到PrimeKG对齐)</h1><p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/blogimage2@main/img/202612111138425.webp"
+                      alt="image-20261211113839989"
+                ></p>
+<p><code>MRCONSO.RRF</code>：负责EHR 编码 → UMLS CUI的实体转换</p>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">疾病/诊断侧（最核心）：电子病历（如 MIMIC-III/IV、eICU）里的诊断记录使用的是 ICD-9-CM 或 ICD-10-CM 编码，而 PrimeKG 的疾病节点以 MONDO ID 为主键。代码通过筛选 MRCONSO.RRF 中 SAB IN (&#x27;ICD9CM&#x27;, &#x27;ICD10CM&#x27;)（有时会补充 MTHICD9）的记录，抽出 CODE → CUI 的对应字典，完成映射链路的前半段 [1.2.1]。之后再拼接截图里的下一项 CUI→MONDO 对照，就能把病历诊断精准锚定到 PrimeKG 的疾病节点。</span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">药物侧（辅助与补全）：虽然有 DrugBank ID→完整 ATC 编码 来打通 PrimeKG 药物节点与处方标签，但 MRCONSO.RRF 内部同样收录了 ATC、RXNORM、DRUGBANK 等词表 [1.2.1, 1.2.3]。当病历里的药物只有商品名、RxNorm 码，或者在主对照表里发生漏配时，可以通过 MRCONSO.RRF 的 CODE ↔ CUI ↔ STR 做二次桥接或标准英文名称匹配。   </span><br></pre></td></tr></table></figure></div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">其他临床实体（可选扩展）：流程涉及手术操作或检验指标，依赖 MRCONSO.RRF 中的 ICD10PCS、CPT、LNC（LOINC）将其转化为标准名称或 CUI [1.2.1]。</span><br></pre></td></tr></table></figure></div>
+<p><code>MRSAB.RRF</code>：负责词表完整性与版本的元数据校验（其实就是当前下载的UMLS_FULL数据包的完整性校验文件）</p>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">UMLS 下载后需要用 MetamorphoSys 工具提取子集，很多开源词表和受限词表（比如 ICD10CM 的限制级别 SRL=4）在安装时如果不勾选就不会出现在本地 MRCONSO.RRF 中 [1.2.1]。读取 MRSAB.RRF 检查 SABIN = &#x27;Y&#x27;（是否在当前子集中）以及对应 RSAB（根词表缩写）是否存在，能第一时间发现词表漏装</span><br></pre></td></tr></table></figure></div>
+<p><code>MRCUI.RRF</code>：负责跨版本废弃/合并 CUI的防断链修复</p>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">UMLS 每年发布两次更新，过程中会不断合并重复概念或删除旧概念 。这就带来一个极其常见的版本错位问题—本地下载的 `MRCONSO.RRF` 可能是最新年份的 UMLS，而外部拿到的 `CUI→MONDO 对照`（通常提取自 MONDO 本体里的 `xref` 交叉引用）中，往往夹杂着几年前旧版 UMLS 的 `CUI`。如果直接拿 `MRCONSO.RRF` 查出来的现行 `CUI` 去和对照表里的旧 `CUI` 做精确匹配，就会出现大量明明是同一种病却匹配不上的断链。</span><br></pre></td></tr></table></figure></div>
+<blockquote>
+<p>（<code>CUI1</code> → <code>CUI2</code> 与 <code>REL</code>）：UMLS 官方保证，历史上任何一个旧版 CUI 要么还活在当前的 <code>MRCONSO.RRF</code> 里，要么一定被记录在 <code>MRCUI.RRF</code> 的 <code>CUI1</code> 列中 [1.1.3]。映射脚本在对接 <code>CUI→MONDO 对照</code> 前，会先用 <code>MRCUI.RRF</code> 把旧 CUI 洗一遍：</p>
+<ul>
+<li><code>REL = &#39;SY&#39;</code>（同义合并）：旧 <code>CUI1</code> 已完整合并到现行 <code>CUI2</code>（<code>CUI2</code> 必然存在于当前 <code>MRCONSO.RRF</code> 中），可直接做无损重定向，这是最安全、收益最高的召回修复 [1.1.3]。</li>
+<li><code>REL IN (&#39;RB&#39;, &#39;RN&#39;, &#39;RO&#39;)</code>（非同义重映射）：旧 <code>CUI1</code> 已被删除，但官方将其“遗赠”给了更宽泛（<code>RB</code>）、更窄（<code>RN</code>）或相关（<code>RO</code>）的现行 <code>CUI2</code>，工程上可根据任务对精度的容忍度选择是否作为兜底映射 [1.1.3]。</li>
+<li><code>REL = &#39;DEL&#39;</code>（彻底删除）：无替代概念，可直接识别为失效节点并剔除，避免脏数据混入 [1.1.3]。</li>
+</ul>
+</blockquote>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/blogimage2@main/img/202612111146325.webp"
+                      alt="ehr_primekg_mapping"
+                ></p>
+<h1 id="MRCONSO-RRF"><a href="#MRCONSO-RRF" class="headerlink" title="MRCONSO.RRF"></a>MRCONSO.RRF</h1><h2 id="1-MRCONSO-RRF数据集功能"><a href="#1-MRCONSO-RRF数据集功能" class="headerlink" title="1.MRCONSO.RRF数据集功能"></a>1.MRCONSO.RRF数据集功能</h2><p>MRCONSO.RRF是维护的 UMLS（一体化医学语言系统）中最核心的总词典与映射，将全球 200 多个主流生物医学词表中的术语、编码和多语言同义词，全部汇聚到统一的概念唯一标识符（CUI）之下。</p>
+<p>医院病历、文献数据库和知识图谱往往采用互不兼容的编码标准（诊断用 ICD-9/ICD-10，临床术语用 SNOMED CT，药物用 RxNorm、ATC 或 NDC，检验指标用 LOINC，文献检索用 MeSH）。通过 <code>MRCONSO.RRF</code>，用 <code>CUI</code> 作为桥梁，实现不同编码体系之间的批量转换</p>
+<p>UMLS 将“概念名称”和“概念关系”拆开存储在不同的 <code>.RRF</code> 文件中，其他核心表几乎只存抽象的 <code>CUI</code> 或 <code>AUI</code> 编号，不存可读文本。想要用好其他表，必须拿 <code>MRCONSO.RRF</code> 做关联（Join）：</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th><strong>UMLS 核心文件</strong></th>
+<th><strong>扮演角色</strong></th>
+<th><strong>与 MRCONSO.RRF 的协作方式</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MRCONSO.RRF</code></td>
+<td>实体词典</td>
+<td>存储 <code>CUI</code> ↔ 人类可读名称、原词表编码（<code>SAB</code> + <code>CODE</code>）的对应关系</td>
+</tr>
+<tr>
+<td><code>MRREL.RRF</code></td>
+<td>知识图谱的边</td>
+<td>存储 <code>CUI1</code> 与 <code>CUI2</code> 之间的语义关系（如“治疗”、“禁忌”、“属于”），需靠 <code>MRCONSO</code> 还原节点名称</td>
+</tr>
+<tr>
+<td><code>MRSTY.RRF</code></td>
+<td>实体类型标签</td>
+<td>存储每个 <code>CUI</code> 的语义类型（如“疾病或综合征”、“药理物质”），常与 <code>MRCONSO</code> 联用做实体过滤</td>
+</tr>
+<tr>
+<td><code>MRDEF.RRF</code></td>
+<td>概念释义库</td>
+<td>存储 <code>CUI</code> 的权威文字定义，用于补</td>
+</tr>
+</tbody>
+</table>
 </div>
+<h2 id="2-MRCONSO-RRF数据构成"><a href="#2-MRCONSO-RRF数据构成" class="headerlink" title="2.MRCONSO.RRF数据构成"></a>2.MRCONSO.RRF数据构成</h2><p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/blogimage2@main/img/202612111107976.png"
+                      alt="image-20261211110703989"
+                ></p>
+<p>以第一行数据为例</p>
+<p>C0000005|ENG|P|L0000005|PF|S0007492|Y|A26634265||M0019694|D012711|MSH|PEP|D012711|(131)I-Macroaggregated Albumin|0|N||</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th><strong>序号</strong></th>
+<th><strong>字段名</strong></th>
+<th><strong>第一行示例值</strong></th>
+<th><strong>含义说明</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>CUI</strong></td>
+<td><code>C0000005</code></td>
+<td><strong>概念唯一标识符</strong>（Concept Unique Identifier）。同一医学概念下所有语言、词表的同义词共享同一个 CUI [1.1.3]。</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>LAT</strong></td>
+<td><code>ENG</code></td>
+<td><strong>语言代码</strong>（Language of Term）。如 <code>ENG</code> 英语、<code>FRE</code> 法语、<code>JPN</code> 日语、<code>RUS</code> 俄语等 [1.1.3]。</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>TS</strong></td>
+<td><code>P</code></td>
+<td><strong>词条状态</strong>（Term Status）。<code>P</code> 表示该概念在该语言下的首选词条（Preferred），<code>S</code> 表示同义词/非首选词条（Synonym）[1.1.2]。</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>LUI</strong></td>
+<td><code>L0000005</code></td>
+<td><strong>词条唯一标识符</strong>（Lexical Unique Identifier）。忽略大小写、单复数和词序差异后归并的词条 ID [1.1.3]。</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>STT</strong></td>
+<td><code>PF</code></td>
+<td><strong>字符串类型</strong>（String Type）。<code>PF</code> 为该 LUI 的首选写法；<code>VC</code> 为大小写变体；<code>VO</code> 为标点/拼写变体；<code>VW</code> 为词序倒置变体 [1.1.2]。</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>SUI</strong></td>
+<td><code>S0007492</code></td>
+<td><strong>字符串唯一标识符</strong>（String Unique Identifier）。严格区分大小写和标点，完全相同的文本才共享同一个 SUI。</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>ISPREF</strong></td>
+<td><code>Y</code></td>
+<td><strong>是否为首选原子</strong>（Atom Status）。<code>Y</code> 表示该行是其对应 <code>SUI</code> 在当前概念中的首选记录，<code>N</code> 表示非首选 [1.1.2]。</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>AUI</strong></td>
+<td><code>A26634265</code></td>
+<td><strong>原子唯一标识符</strong>（Atom Unique Identifier）。全表主键，每一行记录都有独一无二的 AUI [1.1.4]。</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>SAUI</strong></td>
+<td><em>(空)</em></td>
+<td><strong>来源词表的原子 ID</strong>（Source Asserted Atom ID）。可选字段，如 MeSH 中为空，RxNorm 和 SNOMED CT 中通常有值。</td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong>SCUI</strong></td>
+<td><code>M0019694</code></td>
+<td><strong>来源词表的概念 ID</strong>（Source Asserted Concept ID）。可选字段，标明该词条在原词表里的概念编号。</td>
+</tr>
+<tr>
+<td>11</td>
+<td><strong>SDUI</strong></td>
+<td><code>D012711</code></td>
+<td><strong>来源词表的描述符 ID</strong>（Source Asserted Descriptor ID）。可选字段，MeSH 等带主题词描述符体系的词表会填充此列。</td>
+</tr>
+<tr>
+<td>12</td>
+<td><strong>SAB</strong></td>
+<td><code>MSH</code></td>
+<td><strong>来源词表缩写</strong>（Source Abbreviation）。如 <code>MSH</code>（MeSH）、<code>RXNORM</code>、<code>SNOMEDCT_US</code>、<code>LNC</code>（LOINC）、<code>MTH</code>（UMLS 自建）[1.1.3]。</td>
+</tr>
+<tr>
+<td>13</td>
+<td><strong>TTY</strong></td>
+<td><code>PEP</code></td>
+<td><strong>来源词表中的词条类型</strong>（Term Type）。说明该词在原词表中的角色，如 <code>MH</code> 主题词、<code>PEP</code> 首选入口词、<code>ET</code> 入口词、<code>IN</code> 药物成分 [1.1.3, 2.1.1]。</td>
+</tr>
+<tr>
+<td>14</td>
+<td><strong>CODE</strong></td>
+<td><code>D012711</code></td>
+<td><strong>来源词表最常用编码</strong>。原词表中最具代表性的代码，若无编码则填 <code>NOCODE</code> [1.1.3]。</td>
+</tr>
+<tr>
+<td>15</td>
+<td><strong>STR</strong></td>
+<td><code>(131)I-Macroaggregated Albumin</code></td>
+<td><strong>具体字符串名称</strong>（String）。概念的真实文本表述 [1.1.3]。</td>
+</tr>
+<tr>
+<td>16</td>
+<td><strong>SRL</strong></td>
+<td><code>0</code></td>
+<td><strong>来源许可限制级别</strong>（Source Restriction Level）。<code>0</code> 表示无额外使用限制；<code>3</code>、<code>9</code> 等表示需遵守对应词表（如外语 MeSH、SNOMED CT）的授权协议。</td>
+</tr>
+<tr>
+<td>17</td>
+<td><strong>SUPPRESS</strong></td>
+<td><code>N</code></td>
+<td><strong>抑制/屏蔽标记</strong>（Suppressible Flag）。<code>N</code> 正常可用；<code>O</code> 原词表已废弃（Obsolete）；<code>Y</code> 被 UMLS 标记为不推荐展示；<code>E</code> 编辑手动屏蔽 [1.1.3]。</td>
+</tr>
+<tr>
+<td>18</td>
+<td><strong>CVF</strong></td>
+<td><em>(空)</em></td>
+<td><strong>内容视图标记</strong>（Content View Flag）。位掩码字段，用于标识该行是否属于特定预设子集，常为空 [1.1.3]。</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="3-MRSAB-RRF构成"><a href="#3-MRSAB-RRF构成" class="headerlink" title="3.MRSAB.RRF构成"></a>3.MRSAB.RRF构成</h2><p>文件同样以竖线 <code>|</code> 分隔，每行固定包含 25 个字段（末尾多带一个尾随 <code>|</code>，用 <code>split(&#39;|&#39;)</code> 会拆出 26 列），每一行代表某一个来源词表的某一个具体版本（包括当前收录版与历史归档版）</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/blogimage2@main/img/202612111424158.png"
+                      alt="image-20261211142424896"
+                ></p>
+<p>以第一行数据为例</p>
+<p>C1140092|C1140091|AIR93|AIR|AI/RHEUM, 1993|AIR|1993|||1995AA||May Cheh;;Lister Hill National Center for Biomedical Communications, National Library of Medicine;Building 38A, Room 9E902;8600 Rockville Pike;Bethesda;MD;;20894;;;cheh@nlm.nih.gov;|May Cheh;;Lister Hill National Center for Biomedical Communications, National Library of Medicine;Building 38A, Room 9E902;8600 Rockville Pike;Bethesda;MD;;20894;;;cheh@nlm.nih.gov;|0|685|630|FULL-MULTIPLE|DI,FI,HT,SY||ENG|UTF-8|Y|Y|AI/RHEUM|;;;;AI/RHEUM;;;;;National Library of Medicine, Lister Hill Center;1993;;Bethesda, MD;;;;;;|</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th><strong>序号</strong></th>
+<th><strong>字段名</strong></th>
+<th><strong>第一行示例值</strong></th>
+<th><strong>含义说明</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>VCUI</strong></td>
+<td><code>C1140092</code></td>
+<td><strong>带版本的词表概念 ID</strong>（Versioned CUI）。UMLS 为“该词表的这一具体版本”分配的专属概念编号 [2.1.4]。</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>RCUI</strong></td>
+<td><code>C1140091</code></td>
+<td><strong>根词表概念 ID</strong>（Root CUI）。代表该词表本身（不区分年份版本），同一词表的多个版本共享同一个 <code>RCUI</code> [2.1.2]。</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>VSAB</strong> ★</td>
+<td><code>AIR93</code></td>
+<td><strong>带版本的词表缩写</strong>（Versioned SAB）。精确定位到具体发行版，如 <code>AIR93</code>、<code>ICD10_1998</code> [2.1.3]。</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>RSAB</strong> ★</td>
+<td><code>AIR</code></td>
+<td><strong>根词表缩写</strong>（Root SAB）。不含版本号的通用名，<strong>直接对应 <code>MRCONSO.RRF</code> 里的 <code>SAB</code> 列</strong> [2.1.2]。</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>SON</strong></td>
+<td><code>AI/RHEUM, 1993</code></td>
+<td><strong>官方全称</strong>（Source Official Name），通常包含词表名与版本号。</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>SF</strong></td>
+<td><code>AIR</code></td>
+<td><strong>词表家族</strong>（Source Family）。用于把同一体系的衍生/翻译词表归为一类（例如截图里的 <code>ICPCFRE</code>、<code>ICPCGER</code> 的 <code>SF</code> 均为 <code>ICPC</code>）。</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>SVER</strong> ★</td>
+<td><code>1993</code></td>
+<td><strong>词表版本号</strong>（Source Version），原词表发布方给出的年份或版本编号。</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>VSTART</strong></td>
+<td><em>(空)</em></td>
+<td><strong>生效起始日期</strong>（Version Start Date），原词表开始生效的日期，旧词表常为空 [5.1.5, 5.1.6]。</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>VEND</strong></td>
+<td><em>(空)<em>**</em></em></td>
+<td><strong>失效结束日期</strong>（Version End Date），词表停用日期，常为空 [5.1.5]。</td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong>IMETA</strong></td>
+<td><code>1995AA</code></td>
+<td>首次纳入 UMLS 的版本（Meta Insert Version），例如 <code>AIR93</code> 是在 UMLS <code>1995AA</code> 版引入的 [2.2.2, 2.2.3]。</td>
+</tr>
+<tr>
+<td>11</td>
+<td><strong>RMETA</strong></td>
+<td><em>(空)</em></td>
+<td>从 UMLS 移除的版本（Meta Remove Version）。若为空，说明该版本词表仍在当前 UMLS 中保留 [2.2.3]。</td>
+</tr>
+<tr>
+<td>12</td>
+<td><strong>SLC</strong></td>
+<td><code>May Cheh;;Lister Hill...</code></td>
+<td>授权联系人信息（Source License Contact），用分号 <code>;</code> 分隔的固定结构化联系字段 [2.2.3]。</td>
+</tr>
+<tr>
+<td>13</td>
+<td><strong>SCC</strong></td>
+<td><code>May Cheh;;Lister Hill...</code></td>
+<td><strong>内容维护联系人信息</strong>（Source Content Contact），结构同 <code>SLC</code>，负责内容勘误与咨询 [2.2.3]。</td>
+</tr>
+<tr>
+<td>14</td>
+<td><strong>SRL</strong> ★</td>
+<td><code>0</code></td>
+<td><strong>授权限制级别</strong>（Source Restriction Level）。<code>0</code> 为完全开放无限制；数值越高（如 <code>3</code>、<code>4</code>、<code>9</code>）代表商业或跨国使用限制越严 [2.2.3]。</td>
+</tr>
+<tr>
+<td>15</td>
+<td><strong>TFR</strong> ★</td>
+<td><code>685</code></td>
+<td><strong>词条/原子总数</strong>（Term Frequency）。该词表在 <code>MRCONSO.RRF</code> 中贡献的总行数（Atom 数量）[2.2.3]。</td>
+</tr>
+<tr>
+<td>16</td>
+<td><strong>CFR</strong> ★</td>
+<td><code>630</code></td>
+<td><strong>概念总数</strong>（CUI Frequency）。该词表覆盖的去重 <code>CUI</code> 总数（通常 <code>TFR &gt;= CFR</code>）[1.1.2]。</td>
+</tr>
+<tr>
+<td>17</td>
+<td><strong>CXTY</strong></td>
+<td><code>FULL-MULTIPLE</code></td>
+<td><strong>层级上下文类型</strong>（Context Type）。标明该词表是否提供父子树结构（<code>MRHIER.RRF</code>），如 <code>FULL-MULTIPLE</code> 表示完整多父节点层级；为空表示无层级树 [1.1.2]。</td>
+</tr>
+<tr>
+<td>18</td>
+<td><strong>TTYL</strong></td>
+<td><code>DI,FI,HT,SY</code></td>
+<td><strong>词条类型清单</strong>（Term Type List）。列出该词表在 <code>MRCONSO.RRF</code> 的 <code>TTY</code> 列中出现的所有类型代码（如 <code>DI</code> 疾病、<code>PT</code> 首选词、<code>SY</code> 同义词）。</td>
+</tr>
+<tr>
+<td>19</td>
+<td><strong>ATNL</strong></td>
+<td><em>(空)</em></td>
+<td><strong>属性名清单</strong>（Attribute Name List）。列出该词表在 <code>MRSAT.RRF</code> 中包含的所有附加属性名 [1.1.2]。</td>
+</tr>
+<tr>
+<td>20</td>
+<td><strong>LAT</strong></td>
+<td><code>ENG</code></td>
+<td><strong>词表语种</strong>（Language of Source），如 <code>ENG</code> 英语、<code>GER</code> 德语、<code>FRE</code> 法语 [2.2.4]。</td>
+</tr>
+<tr>
+<td>21</td>
+<td><strong>CENC</strong></td>
+<td><code>UTF-8</code></td>
+<td><strong>字符编码</strong>（Character Encoding），现代版本统一为 <code>UTF-8</code> [1.1.2]。</td>
+</tr>
+<tr>
+<td>22</td>
+<td><strong>CURVER</strong> ★</td>
+<td><code>Y</code></td>
+<td><strong>是否为当前生效版本</strong>（Current Version Flag）。<code>Y</code> 表示这是当前 UMLS 发行版正在使用的最新版；<code>N</code> 表示历史旧版本记录 [4.1.6, 4.1.7]。</td>
+</tr>
+<tr>
+<td>23</td>
+<td><strong>SABIN</strong> ★</td>
+<td><code>Y</code></td>
+<td><strong>是否在当前本地子集中</strong>（Source in Subset Flag）。<code>Y</code> 表示已包含在你本地的 <code>MRCONSO.RRF</code> 中；<code>N</code> 表示仅保留元数据、未安装实体数据 [4.1.2, 4.1.8]。</td>
+</tr>
+<tr>
+<td>24</td>
+<td><strong>SSN</strong></td>
+<td><code>AI/RHEUM</code></td>
+<td><strong>词表简称</strong>（Source Short Name），NLM 官方展示用的简短名称 [5.1.8]。</td>
+</tr>
+<tr>
+<td>25</td>
+<td><strong>SCIT</strong></td>
+<td><code>;;;;AI/RHEUM;;;;;National Library...</code></td>
+<td><strong>标准引用信息</strong>（Source Citation），用分号 <code>;</code> 分隔的出版商、版次、年份、地点等参考文献字段。</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id=""><a href="#" class="headerlink" title=" "></a> </h2><h2 id="4-MRCUI-RRF构成"><a href="#4-MRCUI-RRF构成" class="headerlink" title="4.MRCUI.RRF构成"></a>4.MRCUI.RRF构成</h2><p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/blogimage2@main/img/202612111433235.png"
+                      alt="image-20261211143336634"
+                ></p>
+<p>以第一行 <code>C0000002|2000AC|SY|||C0007404|Y|</code> 和第五行 <code>C0000136|1993AA|DEL|||||</code> 为例</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th><strong>序号</strong></th>
+<th><strong>字段名</strong></th>
+<th><strong>样本示例值</strong></th>
+<th><strong>含义说明</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>CUI1</strong></td>
+<td><code>C0000002</code> / <code>C0000136</code></td>
+<td>已退役的旧概念 ID。曾在过去某个 UMLS 版本中有效，但在当前版本的 <code>MRCONSO.RRF</code> 中已不存在。</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>VER</strong></td>
+<td><code>2000AC</code> / <code>1993AA</code></td>
+<td>最后有效版本号。指 <code>CUI1</code> 作为合法概念存在的最后一个 UMLS 发行版（之后的版本中它被合并或删除了）。</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>REL</strong></td>
+<td><code>SY</code> / <code>DEL</code> / <code>RO</code> / <code>RB</code></td>
+<td>映射关系类型。最核心的过滤列，决定 <code>CUI1</code> 是如何退役的，以及重定向到 <code>CUI2</code> 是否等价。</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>RELA</strong></td>
+<td><em>(空)</em></td>
+<td>细化关系属性（Relationship Attribute）。对 <code>REL</code> 的补充语义说明，在 <code>MRCUI.RRF</code> 中绝大多数记录为空。</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>MAPREASON</strong></td>
+<td><em>(空)<em>**</em></em></td>
+<td>映射原因说明。解释为何建立该映射，在实际数据中同样绝大多数记录为空。</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>CUI2</strong></td>
+<td><code>C0007404</code> / <em>(空)</em></td>
+<td>当前有效的新概念 ID。与 <code>CUI1</code> 最接近的现行概念 ID；当 <code>REL=DEL</code>（彻底删除）时此列为空。</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>MAPIN</strong></td>
+<td><code>Y</code> / <em>(空)</em></td>
+<td>目标是否在当前子集中。取值为 <code>Y</code>（<code>CUI2</code> 存在于你本地的 <code>MRCONSO.RRF</code> 子集中）、<code>N</code>（<code>CUI2</code> 被裁剪工具排除了）或空值（如 <code>REL=DEL</code> 时无映射目标）。</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">SY（Synonym / 同义合并，最安全、最常见）</span><br><span class="line"></span><br><span class="line">样本示例：C0000002|2000AC|SY|||C0007404|Y|</span><br><span class="line"></span><br><span class="line">含义：C0000002 在 2000AC 版后被 UMLS 编辑认定与 C0007404 是同一个医学概念，因此被完整合并进 C0007404。在工程上可以无损直接替换。</span><br><span class="line"></span><br><span class="line">RB（Broader / 映射到更宽泛的上位概念）</span><br><span class="line"></span><br><span class="line">样本示例：C0000366|2007AB|RB|||C0017280|Y|</span><br><span class="line"></span><br><span class="line">含义：C0000366 已被删除，但它所对应的含义被“遗赠”给了范围更宽泛的现行概念 C0017280（语义粒度变粗了）。</span><br><span class="line"></span><br><span class="line">RN（Narrower / 映射到更狭窄的下位概念）</span><br><span class="line"></span><br><span class="line">含义：旧概念被删除，但映射到范围更窄的现行概念（你这段切片里刚好没遇到，全表中存在）。</span><br><span class="line"></span><br><span class="line">RO（Other Related / 映射到其他相关概念）</span><br><span class="line"></span><br><span class="line">样本示例：C0000164|2003AB|RO|||C0000163|Y|</span><br><span class="line"></span><br><span class="line">含义：C0000164 已被删除，官方只保留了它与现行概念 C0000163 的一般相关性提示，两者并不等价。</span><br><span class="line"></span><br><span class="line">DEL（Deleted / 彻底删除，无替代概念）</span><br><span class="line"></span><br><span class="line">样本示例：C0000136|1993AA|DEL|||||</span><br><span class="line"></span><br><span class="line">含义：C0000136 在 1993AA 之后被彻底废弃且找不到任何相近的替代概念，因此后面的 CUI2 和 MAPIN 全部为空。</span><br><span class="line"></span><br><span class="line">SUBX（Removed from Subset / 仅因本地子集裁剪而缺失）</span><br><span class="line"></span><br><span class="line">含义：如果你是用 MetamorphoSys 自己裁剪的子集，被你过滤掉的词表所对应的概念会被标为 SUBX；在官方预生成的 Full Subset 中一般不会出现该标记。</span><br></pre></td></tr></table></figure></div>
 
 		</div>
 
@@ -1548,7 +1973,7 @@
         
             <li>
                 <strong>Updated at
-                    :</strong> 2026-12-18 11:13:12
+                    :</strong> 2026-12-11 14:38:08
             </li>
         
         <li>
@@ -1615,6 +2040,178 @@
 
 
 		
+		<div class="comment-container px-2 sm:px-6 md:px-8 pb-8">
+			<div class="comments-container mt-10 w-full ">
+    <div id="comment-anchor" class="w-full h-2.5"></div>
+    <div class="comment-area-title w-full my-1.5 md:my-2.5 text-xl md:text-3xl font-bold">
+        Comments
+    </div>
+    
+
+        
+            
+    <div id="waline"></div>
+    <script type="module" data-swup-reload-script>
+      import { init } from '/js/libs/waline.js';
+
+      (function() {
+        const startPath = location.pathname;
+        const startTime = Date.now();
+        const retryDelay = 200;
+        const retryLimit = 5000;
+        const defaultAvatarUrl = '/images/comment-avatar.svg';
+
+        const applyCommentAvatar = (root) => {
+          if (!root) return;
+          root.querySelectorAll('.wl-user img, .wl-user-avatar img, img.wl-avatar').forEach((img) => {
+            const src = img.getAttribute('src') || '';
+            if (!src || src.includes('gravatar') || src.includes('libravatar') || src.includes('sdn.geekzu.org') || src.includes('cravatar')) {
+              img.setAttribute('src', defaultAvatarUrl);
+            }
+            if (!img.dataset.avatarFallbackBound) {
+              img.dataset.avatarFallbackBound = '1';
+              img.addEventListener('error', () => {
+                if (img.getAttribute('src') !== defaultAvatarUrl) {
+                  img.setAttribute('src', defaultAvatarUrl);
+                }
+              });
+            }
+          });
+        };
+
+        const protectPangu = () => {
+          const pg = window.pangu;
+          if (!pg || pg.__walineProtected) return;
+          pg.__walineProtected = true;
+          const inWaline = (node) => {
+            let cur = node;
+            while (cur) {
+              if (cur.id === 'waline' || (cur.hasAttribute && cur.hasAttribute('data-waline'))) return true;
+              cur = cur.parentNode;
+            }
+            return false;
+          };
+          if (typeof pg.canIgnoreNode === 'function') {
+            const origIgnore = pg.canIgnoreNode.bind(pg);
+            pg.canIgnoreNode = function(node) {
+              return inWaline(node) || origIgnore(node);
+            };
+          }
+          if (typeof pg.spacingNode === 'function') {
+            const origSpacing = pg.spacingNode.bind(pg);
+            pg.spacingNode = function(node) {
+              if (inWaline(node)) return;
+              return origSpacing(node);
+            };
+          }
+        };
+
+        const runWaline = () => {
+          if (location.pathname !== startPath) {
+            return;
+          }
+
+          const container = document.getElementById('waline');
+          if (!container) {
+            if (Date.now() - startTime < retryLimit) {
+              setTimeout(runWaline, retryDelay);
+            }
+            return;
+          }
+
+          if (window.redefineWalineInstance?.destroy) {
+            window.redefineWalineInstance.destroy();
+          }
+
+          container.innerHTML = '';
+          window.redefineWalineInstance = init({
+            el: '#waline',
+            serverURL: 'https://comment-three-taupe.vercel.app',
+            path: location.pathname,
+            dark: 'body[class~="dark-mode"]',
+            reaction: false,
+            requiredMeta: ['nick', 'mail'],
+            emoji: [],
+                      lang: 'zh-CN',
+          login: 'disable',
+          meta: ['nick', 'mail'],
+          });
+
+          if (container.__avatarObserver) {
+            container.__avatarObserver.disconnect();
+          }
+          container.__avatarObserver = new MutationObserver(() => applyCommentAvatar(container));
+          container.__avatarObserver.observe(container, { childList: true, subtree: true });
+          applyCommentAvatar(container);
+        };
+
+        protectPangu();
+        document.addEventListener('DOMContentLoaded', protectPangu);
+        window.addEventListener('load', protectPangu);
+
+        let recoverCount = 0;
+        const scheduleRecover = () => {
+          [400, 1100].forEach((delay) => {
+            setTimeout(() => {
+              if (location.pathname !== startPath || recoverCount >= 2) return;
+              const c = document.getElementById('waline');
+              if (!c) return;
+              const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+              const cards = c.querySelectorAll('.wl-card-item').length;
+              const stuck = Boolean(c.querySelector('.wl-empty') || c.querySelector('.wl-loading'));
+              if (num > 0 && cards === 0 && stuck) {
+                recoverCount += 1;
+                protectPangu();
+                runWaline();
+              }
+            }, delay);
+          });
+        };
+
+        window.__redefineRunWaline = runWaline;
+
+        // Recover if Waline v3.6.0 hits Vue insertBefore bug on 0 -> 1 first comment or initial load
+        if (!window.__redefineWalineEmptyFix) {
+          window.__redefineWalineEmptyFix = true;
+          document.addEventListener('click', (ev) => {
+            const btn = ev.target?.closest?.('#waline button.wl-btn.primary');
+            if (!btn) return;
+            [500, 1200].forEach((delay) => {
+              setTimeout(() => {
+                const c = document.getElementById('waline');
+                if (!c) return;
+                const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+                const cards = c.querySelectorAll('.wl-card-item').length;
+                if (num > 0 && cards === 0 && (c.querySelector('.wl-empty') || c.querySelector('.wl-loading'))) {
+                  protectPangu();
+                  window.__redefineRunWaline?.();
+                }
+              }, delay);
+            });
+          });
+        }
+
+        const startAfterReady = () => {
+          protectPangu();
+          runWaline();
+          scheduleRecover();
+        };
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', () => setTimeout(startAfterReady, 60), { once: true });
+        } else {
+          setTimeout(startAfterReady, 60);
+        }
+      })();
+    </script>
+
+
+
+        
+    
+</div>
+
+		</div>
+		
 	</div>
 
 	
@@ -1623,7 +2220,7 @@
 	<div class="post-toc">
 		<div class="toc-title">On this page</div>
 		<div class="page-title">UMLS词典解读(EHR到PrimeKG对齐)</div>
-		<ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link"><span class="nav-text">此文章尚未上传，敬请期待</span></a></li></ol>
+		<ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#UMLS%E8%AF%8D%E5%85%B8%E8%A7%A3%E8%AF%BB-EHR%E5%88%B0PrimeKG%E5%AF%B9%E9%BD%90"><span class="nav-text">UMLS词典解读(EHR到PrimeKG对齐)</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#MRCONSO-RRF"><span class="nav-text">MRCONSO.RRF</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-MRCONSO-RRF%E6%95%B0%E6%8D%AE%E9%9B%86%E5%8A%9F%E8%83%BD"><span class="nav-text">1.MRCONSO.RRF数据集功能</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-MRCONSO-RRF%E6%95%B0%E6%8D%AE%E6%9E%84%E6%88%90"><span class="nav-text">2.MRCONSO.RRF数据构成</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-MRSAB-RRF%E6%9E%84%E6%88%90"><span class="nav-text">3.MRSAB.RRF构成</span></a></li><li class="nav-item nav-level-2"><a class="nav-link"><span class="nav-text"> </span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-MRCUI-RRF%E6%9E%84%E6%88%90"><span class="nav-text">4.MRCUI.RRF构成</span></a></li></ol></li></ol>
 
 	</div>
 </div>
@@ -1735,6 +2332,10 @@
 		
 
 		<!-- go comment -->
+		
+		<li class="go-comment">
+			<i class="fa-regular fa-comments"></i>
+		</li>
 		
 	</ul>
 </div>

@@ -94,7 +94,7 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://zzy515257.github.io/images/redefine-og.webp">
 <meta property="article:published_time" content="2026-11-17T11:10:23.000Z">
-<meta property="article:modified_time" content="2026-12-18T03:13:12.328Z">
+<meta property="article:modified_time" content="2026-11-17T11:10:23.474Z">
 <meta property="article:author" content="Zoe Raina">
 <meta property="article:tag" content="Model Learn">
 <meta name="twitter:card" content="summary">
@@ -1473,8 +1473,8 @@
     
         <span class="article-date article-meta-item">
             <i class="fa-regular fa-wrench"></i>&nbsp;
-            <span class="desktop">2026-12-18 11:13:12</span>
-            <span class="mobile">2026-12-18 11:13:12</span>
+            <span class="desktop">2026-11-17 19:10:23</span>
+            <span class="mobile">2026-11-17 19:10:23</span>
             <span class="hover-info">Updated</span>
         </span>
     
@@ -1528,12 +1528,65 @@
 
 
 		<div class="article-content markdown-body px-2 sm:px-6 md:px-8 pb-8">
-			<div class="locked-post-notice" style="margin: 2.5rem auto; padding: 2.5rem 1.5rem; max-width: 560px; text-align: center; border: 1px dashed rgba(163, 31, 52, 0.35); border-radius: 14px; background: rgba(163, 31, 52, 0.04);">
-  <div style="font-size: 2.4rem; margin-bottom: 0.75rem;">🔒</div>
-  <h2 style="margin: 0 0 0.75rem 0; font-size: 1.35rem; font-weight: 600;">此文章尚未上传，敬请期待</h2>
-  <p style="margin: 0 0 1.4rem 0; opacity: 0.78; font-size: 0.95rem;">该笔记正在整理或暂未对当前站点开放，你可以先浏览其他已开放的文章。</p>
-  <a href="/" style="display: inline-block; padding: 0.55rem 1.4rem; border-radius: 8px; background: #A31F34; color: #fff; text-decoration: none; font-size: 0.92rem;">返回首页</a>
-</div>
+			<h1 id="DoWhy是如何进行因果推断的"><a href="#DoWhy是如何进行因果推断的" class="headerlink" title="DoWhy是如何进行因果推断的"></a>DoWhy是如何进行因果推断的</h1><p>DoWhy 的核心设计是将 Judea Pearl 的结构因果模型（SCM / 因果图）与 Ruben 的潜在结果框架（Potential Outcomes）结合，通过“建模（Model）$\rightarrow$ 识别（Identify）$\rightarrow$ 估计（Estimate）$\rightarrow$ 反驳（Refute）”四步，将**符号逻辑推导与底层统计回归解耦。</p>
+<p>结合标准数学原理与 <code>CausalMed</code> 中的 <code>compute_causal_value</code> 源码，其底层执行逻辑如下：</p>
+<h2 id="一、-DoWhy-因果推断的四个核心数学阶段"><a href="#一、-DoWhy-因果推断的四个核心数学阶段" class="headerlink" title="一、 DoWhy 因果推断的四个核心数学阶段"></a>一、 DoWhy 因果推断的四个核心数学阶段</h2><h3 id="1-第一步：建模（Model）——-声明因果图拓扑"><a href="#1-第一步：建模（Model）——-声明因果图拓扑" class="headerlink" title="1. 第一步：建模（Model）—— 声明因果图拓扑"></a>1. 第一步：建模（Model）—— 声明因果图拓扑</h3><p>DoWhy 首先将变量关系编码为有向无环图 $G = (V, E)$，明确四类核心角色：</p>
+<ul>
+<li>干预变量（Treatment, $T$）：施加的原因变量（代码中为某项诊断 <code>Diag_d</code> 或手术 <code>Proc_p</code>）。</li>
+<li>结果变量（Outcome, $Y$）：观测的结果变量（代码中为是否开具某药物 <code>Med_m</code>）。</li>
+<li>混杂因子（Common Causes / Confounders, $\mathbf{W}$）：同时指向 $T$ 和 $Y$ 的共同原因（即 $T \leftarrow \mathbf{W} \rightarrow Y$），是造成虚假相关性的根源。</li>
+<li>工具变量或中介变量（Instruments / Mediators）：用于辅助特殊场景下的因果识别。</li>
+</ul>
+<h3 id="2-第二步：识别（Identify）——-纯图论符号推导"><a href="#2-第二步：识别（Identify）——-纯图论符号推导" class="headerlink" title="2. 第二步：识别（Identify）—— 纯图论符号推导"></a>2. 第二步：识别（Identify）—— 纯图论符号推导</h3><p>在调用 <code>model.identify_effect()</code> 时，DoWhy 完全不读取具体的数据数值，仅根据图 $G$ 的拓扑结构，利用 $do$-演算（$do$-calculus）将“干预分布” $P(Y \mid do(T=t))$ 转化为可由观测数据计算的“条件概率分布”。</p>
+<p>代码中使用的是经典的后门准则（Back-door Criterion）：</p>
+<ol>
+<li><p>寻找后门路径：在图 $G$ 中找出所有从 $T$ 出发且以箭头指向 $T$ 端点的路径（即 $T \leftarrow \dots \rightarrow Y$）。</p>
+</li>
+<li><p>锁定调整集 $\mathbf{W}$：找到一组不包含 $T$ 后代节点的变量集合 $\mathbf{W}$，使得控制 $\mathbf{W}$ 后能阻断所有后门路径。</p>
+</li>
+<li><p>生成后门调整公式（Back-door Adjustment Formula）：</p>
+<script type="math/tex; mode=display">P(Y = y \mid do(T = t)) = \sum_{\mathbf{w} } P(Y = y \mid T = t, \mathbf{W} = \mathbf{w}) P(\mathbf{W} = \mathbf{w})</script></li>
+</ol>
+<p>这一步返回的对象 <code>identified_estimand</code> 只是一份“数学配方”（指明需要控制哪些变量 $\mathbf{W}$），尚未开始数值拟合。</p>
+<h3 id="3-第三步：估计（Estimate）——-拟合统计模型与反事实均值差"><a href="#3-第三步：估计（Estimate）——-拟合统计模型与反事实均值差" class="headerlink" title="3. 第三步：估计（Estimate）—— 拟合统计模型与反事实均值差"></a>3. 第三步：估计（Estimate）—— 拟合统计模型与反事实均值差</h3><p>在调用 <code>model.estimate_effect()</code> 时，DoWhy 才真正读取 <code>DataFrame</code> 矩阵，计算<strong>平均因果效应（Average Treatment Effect, ATE）</strong>：</p>
+<script type="math/tex; mode=display">\text{ATE} = \mathbb{E}[Y \mid do(T = 1)] - \mathbb{E}[Y \mid do(T = 0)]$$****
+
+在 `CausalMed` 代码中，作者指定了 `method_name="backdoor.generalized_linear_model"` 且分布族为 `sm.families.Binomial()`（二项分布广义线性模型，即逻辑回归 Logistic Regression）。DoWhy 在底层执行了以下三步矩阵运算：
+
+1. 拟合观测回归模型：调用 `statsmodels.api.GLM`，以 $T$ 和混杂因子 $\mathbf{W}$ 为自变量、$Y$ 为因变量，通过最大似然估计拟合参数 $\beta$：
+
+   $$\hat{P}(Y = 1 \mid T, \mathbf{W}) = \sigma(\beta_0 + \beta_T T + \boldsymbol{\beta}_W^\top \mathbf{W}), \quad \text{其中 } \sigma(z) = \frac{1}{1 + e^{-z} }</script><ol>
+<li><p>构造反事实干预样本（Do-Intervention）：针对训练集中的全部 $N$ 条就诊记录，保持每条记录自身的混杂特征 $\mathbf{w}_i$ 不变，分别生成两个虚拟副本：</p>
+<ul>
+<li>全员患病副本（$do(T=1)$）：将所有样本的 $T$ 列强制设为 $1$，代入拟合好的 GLM 算出预测概率 $\hat{y}_i^{(1)} = \sigma(\beta_0 + \beta_T \cdot 1 + \boldsymbol{\beta}_W^\top \mathbf{w}_i)$。</li>
+<li>全员未患病副本（$do(T=0)$）：将所有样本的 $T$ 列强制设为 $0$，代入 GLM 算出预测概率 $\hat{y}_i^{(0)} = \sigma(\beta_0 + \beta_T \cdot 0 + \boldsymbol{\beta}_W^\top \mathbf{w}_i)$。</li>
+</ul>
+</li>
+<li><p>求取边际效应均值：对全部 $N$ 个样本的反事实差值求算术平均，作为最终的 <code>estimate.value</code> 返回：</p>
+<p><strong><script type="math/tex">\text{estimate.value} = \frac{1}{N} \sum_{i=1}^{N} \left( \hat{y}_i^{(1)} - \hat{y}_i^{(0)} \right)</script></strong></p>
+</li>
+</ol>
+<h3 id="4-第四步：反驳（Refute）——-压力测试"><a href="#4-第四步：反驳（Refute）——-压力测试" class="headerlink" title="4. 第四步：反驳（Refute）—— 压力测试"></a>4. 第四步：反驳（Refute）—— 压力测试</h3><p>用于验证算出的因果效应是否稳健（<code>CausalMed</code> 为节省计算开销省略了此步）。常见手段包括：</p>
+<ul>
+<li>安慰剂检验（Placebo Treatment）：将原因列 $T$ 随机打乱，重新计算 ATE；若因果关系真实，新 ATE 应坍缩至 $0$ 附近。</li>
+<li>添加随机混杂因子（Random Common Cause）：向数据中插入一列白噪声特征作为混杂因子，若模型稳健，新旧 ATE 应保持一致。</li>
+</ul>
+<h2 id="二、-结合-CausalMed-源码的底层真相剖析"><a href="#二、-结合-CausalMed-源码的底层真相剖析" class="headerlink" title="二、 结合 CausalMed 源码的底层真相剖析"></a>二、 结合 <code>CausalMed</code> 源码的底层真相剖析</h2><p>如果仔细审视 <code>compute_causal_value</code> 的前两行代码，会发现一个非常值得注意的工程细节：</p>
+<p>Python</p>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">selected_data = data[[f&#x27;&#123;a_type&#125;_&#123;d&#125;&#x27;, f&#x27;&#123;b_type&#125;_&#123;m&#125;&#x27;]]</span><br><span class="line">model = CausalModel(data=selected_data, treatment=f&#x27;&#123;a_type&#125;_&#123;d&#125;&#x27;, outcome=f&#x27;&#123;b_type&#125;_&#123;m&#125;&#x27;)</span><br></pre></td></tr></table></figure></div>
+<p>在这里，作者传给 <code>CausalModel</code> 的 <code>selected_data</code> 仅仅切出了两列（原因列 $T$ 和结果列 $Y$），既没有传入完整的因果图 <code>graph</code>，也没有通过 <code>common_causes</code> 参数指定混杂因子集合 $\mathbf{W}$。</p>
+<p>这导致 DoWhy 在当前函数内部发生了数学退化：</p>
+<ol>
+<li><strong>空调整集</strong>：因为表中只有 $T$ 和 $Y$ 两列，DoWhy 默认构建最简图 $T \rightarrow Y$，识别出的后门调整集为空集（$\mathbf{W} = \emptyset$）。</li>
+<li><strong>单变量逻辑回归</strong>：缺少协变量 $\mathbf{W}$ 时，GLM 方程退化为 $\text{logit}(P(Y=1 \mid T)) = \beta_0 + \beta_T T$。</li>
+<li><strong>等价于风险差（Risk Difference）</strong>：在无协变量的二元逻辑回归中，反事实预测值直接退化为样本经验条件概率：<ul>
+<li>$\hat{y}^{(1)} = \sigma(\beta_0 + \beta_T) = P(Y = 1 \mid T = 1)$（患病群体中开该药的比例）</li>
+<li>$\hat{y}^{(0)} = \sigma(\beta_0) = P(Y = 1 \mid T = 0)$（未患病群体中开该药的比例）</li>
+</ul>
+</li>
+</ol>
+<p>也就是说，这段代码实际算出的 <code>estimate.value</code> 在数值上等于：</p>
+<script type="math/tex; mode=display">\text{estimate.value} = P(\text{Med}_m = 1 \mid \text{Diag}_d = 1) - P(\text{Med}_m = 1 \mid \text{Diag}_d = 0)</script><p>为什么作者这样设计？ 在 <code>CausalMed</code> 的整体架构中，剔除伪相关性的重任实际上被前置到了基于全局拓扑的因果结构发现阶段（如 GES 算法生成稀疏 DAG）。而在 <code>build_effect</code> 阶段，作者借用了 DoWhy 的 <code>GLM + Binomial</code> 标准接口，将其作为一个统一的边际概率增益计算器：若确诊 <code>Diag_d</code> 后开具 <code>Med_m</code> 的概率显著高于未确诊时，则赋予正因果权重；反之若低于基线概率，则赋予负权重。</p>
 
 		</div>
 
@@ -1548,7 +1601,7 @@
         
             <li>
                 <strong>Updated at
-                    :</strong> 2026-12-18 11:13:12
+                    :</strong> 2026-11-17 19:10:23
             </li>
         
         <li>
@@ -1615,6 +1668,178 @@
 
 
 		
+		<div class="comment-container px-2 sm:px-6 md:px-8 pb-8">
+			<div class="comments-container mt-10 w-full ">
+    <div id="comment-anchor" class="w-full h-2.5"></div>
+    <div class="comment-area-title w-full my-1.5 md:my-2.5 text-xl md:text-3xl font-bold">
+        Comments
+    </div>
+    
+
+        
+            
+    <div id="waline"></div>
+    <script type="module" data-swup-reload-script>
+      import { init } from '/js/libs/waline.js';
+
+      (function() {
+        const startPath = location.pathname;
+        const startTime = Date.now();
+        const retryDelay = 200;
+        const retryLimit = 5000;
+        const defaultAvatarUrl = '/images/comment-avatar.svg';
+
+        const applyCommentAvatar = (root) => {
+          if (!root) return;
+          root.querySelectorAll('.wl-user img, .wl-user-avatar img, img.wl-avatar').forEach((img) => {
+            const src = img.getAttribute('src') || '';
+            if (!src || src.includes('gravatar') || src.includes('libravatar') || src.includes('sdn.geekzu.org') || src.includes('cravatar')) {
+              img.setAttribute('src', defaultAvatarUrl);
+            }
+            if (!img.dataset.avatarFallbackBound) {
+              img.dataset.avatarFallbackBound = '1';
+              img.addEventListener('error', () => {
+                if (img.getAttribute('src') !== defaultAvatarUrl) {
+                  img.setAttribute('src', defaultAvatarUrl);
+                }
+              });
+            }
+          });
+        };
+
+        const protectPangu = () => {
+          const pg = window.pangu;
+          if (!pg || pg.__walineProtected) return;
+          pg.__walineProtected = true;
+          const inWaline = (node) => {
+            let cur = node;
+            while (cur) {
+              if (cur.id === 'waline' || (cur.hasAttribute && cur.hasAttribute('data-waline'))) return true;
+              cur = cur.parentNode;
+            }
+            return false;
+          };
+          if (typeof pg.canIgnoreNode === 'function') {
+            const origIgnore = pg.canIgnoreNode.bind(pg);
+            pg.canIgnoreNode = function(node) {
+              return inWaline(node) || origIgnore(node);
+            };
+          }
+          if (typeof pg.spacingNode === 'function') {
+            const origSpacing = pg.spacingNode.bind(pg);
+            pg.spacingNode = function(node) {
+              if (inWaline(node)) return;
+              return origSpacing(node);
+            };
+          }
+        };
+
+        const runWaline = () => {
+          if (location.pathname !== startPath) {
+            return;
+          }
+
+          const container = document.getElementById('waline');
+          if (!container) {
+            if (Date.now() - startTime < retryLimit) {
+              setTimeout(runWaline, retryDelay);
+            }
+            return;
+          }
+
+          if (window.redefineWalineInstance?.destroy) {
+            window.redefineWalineInstance.destroy();
+          }
+
+          container.innerHTML = '';
+          window.redefineWalineInstance = init({
+            el: '#waline',
+            serverURL: 'https://comment-three-taupe.vercel.app',
+            path: location.pathname,
+            dark: 'body[class~="dark-mode"]',
+            reaction: false,
+            requiredMeta: ['nick', 'mail'],
+            emoji: [],
+                      lang: 'zh-CN',
+          login: 'disable',
+          meta: ['nick', 'mail'],
+          });
+
+          if (container.__avatarObserver) {
+            container.__avatarObserver.disconnect();
+          }
+          container.__avatarObserver = new MutationObserver(() => applyCommentAvatar(container));
+          container.__avatarObserver.observe(container, { childList: true, subtree: true });
+          applyCommentAvatar(container);
+        };
+
+        protectPangu();
+        document.addEventListener('DOMContentLoaded', protectPangu);
+        window.addEventListener('load', protectPangu);
+
+        let recoverCount = 0;
+        const scheduleRecover = () => {
+          [400, 1100].forEach((delay) => {
+            setTimeout(() => {
+              if (location.pathname !== startPath || recoverCount >= 2) return;
+              const c = document.getElementById('waline');
+              if (!c) return;
+              const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+              const cards = c.querySelectorAll('.wl-card-item').length;
+              const stuck = Boolean(c.querySelector('.wl-empty') || c.querySelector('.wl-loading'));
+              if (num > 0 && cards === 0 && stuck) {
+                recoverCount += 1;
+                protectPangu();
+                runWaline();
+              }
+            }, delay);
+          });
+        };
+
+        window.__redefineRunWaline = runWaline;
+
+        // Recover if Waline v3.6.0 hits Vue insertBefore bug on 0 -> 1 first comment or initial load
+        if (!window.__redefineWalineEmptyFix) {
+          window.__redefineWalineEmptyFix = true;
+          document.addEventListener('click', (ev) => {
+            const btn = ev.target?.closest?.('#waline button.wl-btn.primary');
+            if (!btn) return;
+            [500, 1200].forEach((delay) => {
+              setTimeout(() => {
+                const c = document.getElementById('waline');
+                if (!c) return;
+                const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+                const cards = c.querySelectorAll('.wl-card-item').length;
+                if (num > 0 && cards === 0 && (c.querySelector('.wl-empty') || c.querySelector('.wl-loading'))) {
+                  protectPangu();
+                  window.__redefineRunWaline?.();
+                }
+              }, delay);
+            });
+          });
+        }
+
+        const startAfterReady = () => {
+          protectPangu();
+          runWaline();
+          scheduleRecover();
+        };
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', () => setTimeout(startAfterReady, 60), { once: true });
+        } else {
+          setTimeout(startAfterReady, 60);
+        }
+      })();
+    </script>
+
+
+
+        
+    
+</div>
+
+		</div>
+		
 	</div>
 
 	
@@ -1623,7 +1848,7 @@
 	<div class="post-toc">
 		<div class="toc-title">On this page</div>
 		<div class="page-title">DoWhy是如何进行因果推断的</div>
-		<ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link"><span class="nav-text">此文章尚未上传，敬请期待</span></a></li></ol>
+		<ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#DoWhy%E6%98%AF%E5%A6%82%E4%BD%95%E8%BF%9B%E8%A1%8C%E5%9B%A0%E6%9E%9C%E6%8E%A8%E6%96%AD%E7%9A%84"><span class="nav-text">DoWhy是如何进行因果推断的</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%80%E3%80%81-DoWhy-%E5%9B%A0%E6%9E%9C%E6%8E%A8%E6%96%AD%E7%9A%84%E5%9B%9B%E4%B8%AA%E6%A0%B8%E5%BF%83%E6%95%B0%E5%AD%A6%E9%98%B6%E6%AE%B5"><span class="nav-text">一、 DoWhy 因果推断的四个核心数学阶段</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-%E7%AC%AC%E4%B8%80%E6%AD%A5%EF%BC%9A%E5%BB%BA%E6%A8%A1%EF%BC%88Model%EF%BC%89%E2%80%94%E2%80%94-%E5%A3%B0%E6%98%8E%E5%9B%A0%E6%9E%9C%E5%9B%BE%E6%8B%93%E6%89%91"><span class="nav-text">1. 第一步：建模（Model）—— 声明因果图拓扑</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-%E7%AC%AC%E4%BA%8C%E6%AD%A5%EF%BC%9A%E8%AF%86%E5%88%AB%EF%BC%88Identify%EF%BC%89%E2%80%94%E2%80%94-%E7%BA%AF%E5%9B%BE%E8%AE%BA%E7%AC%A6%E5%8F%B7%E6%8E%A8%E5%AF%BC"><span class="nav-text">2. 第二步：识别（Identify）—— 纯图论符号推导</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-%E7%AC%AC%E4%B8%89%E6%AD%A5%EF%BC%9A%E4%BC%B0%E8%AE%A1%EF%BC%88Estimate%EF%BC%89%E2%80%94%E2%80%94-%E6%8B%9F%E5%90%88%E7%BB%9F%E8%AE%A1%E6%A8%A1%E5%9E%8B%E4%B8%8E%E5%8F%8D%E4%BA%8B%E5%AE%9E%E5%9D%87%E5%80%BC%E5%B7%AE"><span class="nav-text">3. 第三步：估计（Estimate）—— 拟合统计模型与反事实均值差</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-%E7%AC%AC%E5%9B%9B%E6%AD%A5%EF%BC%9A%E5%8F%8D%E9%A9%B3%EF%BC%88Refute%EF%BC%89%E2%80%94%E2%80%94-%E5%8E%8B%E5%8A%9B%E6%B5%8B%E8%AF%95"><span class="nav-text">4. 第四步：反驳（Refute）—— 压力测试</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%8C%E3%80%81-%E7%BB%93%E5%90%88-CausalMed-%E6%BA%90%E7%A0%81%E7%9A%84%E5%BA%95%E5%B1%82%E7%9C%9F%E7%9B%B8%E5%89%96%E6%9E%90"><span class="nav-text">二、 结合 CausalMed 源码的底层真相剖析</span></a></li></ol></li></ol>
 
 	</div>
 </div>
@@ -1735,6 +1960,10 @@
 		
 
 		<!-- go comment -->
+		
+		<li class="go-comment">
+			<i class="fa-regular fa-comments"></i>
+		</li>
 		
 	</ul>
 </div>

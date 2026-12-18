@@ -94,7 +94,7 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://zzy515257.github.io/images/redefine-og.webp">
 <meta property="article:published_time" content="2026-11-05T06:39:24.000Z">
-<meta property="article:modified_time" content="2026-12-18T03:13:12.334Z">
+<meta property="article:modified_time" content="2026-11-12T06:01:01.627Z">
 <meta property="article:author" content="Zoe Raina">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://zzy515257.github.io/images/redefine-og.webp">
@@ -1472,8 +1472,8 @@
     
         <span class="article-date article-meta-item">
             <i class="fa-regular fa-wrench"></i>&nbsp;
-            <span class="desktop">2026-12-18 11:13:12</span>
-            <span class="mobile">2026-12-18 11:13:12</span>
+            <span class="desktop">2026-11-12 14:01:01</span>
+            <span class="mobile">2026-11-12 14:01:01</span>
             <span class="hover-info">Updated</span>
         </span>
     
@@ -1516,12 +1516,622 @@
 
 
 		<div class="article-content markdown-body px-2 sm:px-6 md:px-8 pb-8">
-			<div class="locked-post-notice" style="margin: 2.5rem auto; padding: 2.5rem 1.5rem; max-width: 560px; text-align: center; border: 1px dashed rgba(163, 31, 52, 0.35); border-radius: 14px; background: rgba(163, 31, 52, 0.04);">
-  <div style="font-size: 2.4rem; margin-bottom: 0.75rem;">🔒</div>
-  <h2 style="margin: 0 0 0.75rem 0; font-size: 1.35rem; font-weight: 600;">此文章尚未上传，敬请期待</h2>
-  <p style="margin: 0 0 1.4rem 0; opacity: 0.78; font-size: 0.95rem;">该笔记正在整理或暂未对当前站点开放，你可以先浏览其他已开放的文章。</p>
-  <a href="/" style="display: inline-block; padding: 0.55rem 1.4rem; border-radius: 8px; background: #A31F34; color: #fff; text-decoration: none; font-size: 0.92rem;">返回首页</a>
-</div>
+			<h1 id="transformer讲解"><a href="#transformer讲解" class="headerlink" title="transformer讲解"></a>transformer讲解</h1><h2 id="学习内容"><a href="#学习内容" class="headerlink" title="学习内容"></a>学习内容</h2><p>1.前置知识</p>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">线性代数：矩阵乘法、转置、softmax、广播。</span><br><span class="line"></span><br><span class="line">PyTorch：Tensor、nn.Linear、nn.Embedding、CrossEntropyLoss、DataLoader。</span><br><span class="line"></span><br><span class="line">NLP 基础：tokenization、词表、padding、OOV、词性标注。</span><br><span class="line"></span><br><span class="line">数学基础：交叉熵、LayerNorm、注意力公式。</span><br></pre></td></tr></table></figure></div>
+<h2 id="一-多头注意力机制"><a href="#一-多头注意力机制" class="headerlink" title="一.多头注意力机制"></a>一.多头注意力机制</h2><h3 id="1-注意力机制原理"><a href="#1-注意力机制原理" class="headerlink" title="1.注意力机制原理"></a>1.注意力机制原理</h3><p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260918141430260.png"
+                      alt=""
+                ></p>
+<p>注意力机制通过定义注意力函数，利用可学习的线性投影（Wq,Wk,Wv<em>W**q</em>,<em>W**k</em>,<em>W**v</em>）生成查询、键和值，计算 Query 和 Key 的相似度得分并归一化，从而对 Value 进行加权求和。</p>
+<p>在训练过程中，通过反向传播最小化整体损失函数（Loss），模型会自动调整这些投影参数。最终，<strong>与当前查询（Query）语义高度相关的键（Key）</strong>会获得更高的注意力权重，从而让模型动态聚焦于最相关的信息。它关注的是‘相关性’，而不是绝对的‘临近性’。”</p>
+<h3 id="2-例子解释"><a href="#2-例子解释" class="headerlink" title="2.例子解释"></a>2.例子解释</h3><p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260918140903198.png"
+                      alt="image-20260918140903198"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260918140921136.png"
+                      alt="image-20260918140921136"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260918140942692.png"
+                      alt="image-20260918140942692"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260918141000382.png"
+                      alt="image-20260918141000382"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260918141022947.png"
+                      alt="image-20260918141022947"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260918141051987.png"
+                      alt="image-20260918141051987"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260918141117847.png"
+                      alt="image-20260918141117847"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260918154206515.png"
+                      alt="image-20260918154206515"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260918154234290.png"
+                      alt="image-20260918154234290"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260918154716434.png"
+                      alt="image-20260918154716434"
+                ></p>
+<h2 id="二-位置编码"><a href="#二-位置编码" class="headerlink" title="二.位置编码"></a>二.位置编码</h2><p>原因：多注意力机制无法得知序列的位置信息，通过在输入中添加位置编码，注入绝对或相对的位置信息</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260918163805756.png"
+                      alt="image-20260918163802556"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260918162217734.png"
+                      alt="image-20260918162217734"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260918163616917.png"
+                      alt="image-20260918163616917"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260918163706995.png"
+                      alt="image-20260918163706995"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260918164057684.png"
+                      alt="image-20260918164057684"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260918164128291.png"
+                      alt="image-20260918164128291"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260918164204432.png"
+                      alt="image-20260918164204432"
+                ></p>
+<h2 id="三-transformer架构"><a href="#三-transformer架构" class="headerlink" title="三.transformer架构"></a>三.transformer架构</h2><p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260917112449964.png"
+                      alt="image-20260917112449964"
+                ></p>
+<p>transformer没有任何的卷积层或者循环神经网络，完全基于注意力机制，它由编码器和解码器组成，transformer由多个相同的层叠加而成，每个层都有两个子层，一个是多注意力机制汇聚，一个是基于位置的前馈神经网络，解码器还会有编码器——解码器注意力子层</p>
+<h3 id="编码器与解码器的输入与输出"><a href="#编码器与解码器的输入与输出" class="headerlink" title="编码器与解码器的输入与输出"></a>编码器与解码器的输入与输出</h3><p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260918170247663.png"
+                      alt="image-20260918170247663"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260918170216777.png"
+                      alt="image-20260918170216777"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260918170444660.png"
+                      alt="image-20260918170444660"
+                ></p>
+<h3 id="1-工作过程"><a href="#1-工作过程" class="headerlink" title="1.工作过程"></a>1.工作过程</h3><p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260919104832243.png"
+                      alt="image-20260919104832243"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260919105032956.png"
+                      alt="image-20260919105032956"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260919105334561.png"
+                      alt="image-20260919105334561"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260919105352189.png"
+                      alt="image-20260919105352189"
+                ></p>
+<p>为什么编码器要叠多层：单层只能看到浅表关系，多层才能“消化”和“提炼”出深层次的语境与逻辑。</p>
+<h4 id="参数tgt-seq-len"><a href="#参数tgt-seq-len" class="headerlink" title="参数tgt_seq_len"></a>参数tgt_seq_len</h4><p>tgt_seq_len：目标句子长度，训练阶段为目标句子长度，预测阶段动态调整</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260918174018810.png"
+                      alt="image-20260918174018810"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260918174116266.png"
+                      alt="image-20260918174116266"
+                ></p>
+<h3 id="2-编码器的两个子层"><a href="#2-编码器的两个子层" class="headerlink" title="2.编码器的两个子层"></a>2.编码器的两个子层</h3><h4 id="多头注意力机制"><a href="#多头注意力机制" class="headerlink" title="多头注意力机制"></a>多头注意力机制</h4><p>输入参数：（key_size,query_size,value_size,num_hiddens,num_heads,dropout,use_bias)</p>
+<p>输出形状（batch_size,seq_len,num_hiddens)，使用的是缩放点积注意力</p>
+<p>多头注意力机制输出的是什么，有什么含义：</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260919121002261.png"
+                      alt="image-20260919121002261"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="C:\Users\zzy15\AppData\Roaming\Typora\typora-user-images\image-20260919121539890.png"
+                      alt="image-20260919121539890"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260919121725053.png"
+                      alt="image-20260919121725053"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260919121753419.png"
+                      alt="image-20260919121753419"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260919121440053.png"
+                      alt="image-20260919121440053"
+                ></p>
+<p>问题</p>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">是不是有几个头就对应有几个键值对和查询，但是键值对和查询都是由输入乘权重矩阵的来的，是不是就代表有几组权重矩阵，但是权重矩阵又是学习参数，怎么保证权重矩阵实在不同语义对句子进行的理解呢</span><br></pre></td></tr></table></figure></div>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260919122235925.png"
+                      alt="image-20260919122235925"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260919122339686.png"
+                      alt="image-20260919122339686"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260919122417041.png"
+                      alt="image-20260919122417041"
+                ></p>
+<h4 id="残差连接"><a href="#残差连接" class="headerlink" title="残差连接"></a>残差连接</h4><p>残差连接是 Transformer 能够堆叠到几十层（甚至上百层）而不会崩溃的根本原因。</p>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">LayerNorm(x + Sublayer(x))</span><br><span class="line">这就是“Add &amp; Norm”（相加与归一化） 层</span><br></pre></td></tr></table></figure></div>
+<ol>
+<li>编码器（Encoder）中</li>
+</ol>
+<ul>
+<li>自注意力子层（Self-Attention）外包了一层残差连接。</li>
+<li>前馈网络子层（FFN）外包了一层残差连接。</li>
+</ul>
+<ol>
+<li>解码器（Decoder）中</li>
+</ol>
+<ul>
+<li>掩蔽自注意力子层（Masked Self-Attention）外包了一层。</li>
+<li>交叉注意力子层（Cross-Attention）外包了一层。</li>
+<li>前馈网络子层（FFN）外包了一层。</li>
+<li><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920123301431.png"
+                      alt="image-20260920123301431"
+                ></li>
+</ul>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920123458488.png"
+                      alt="image-20260920123458488"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920123937367.png"
+                      alt="image-20260920123937367"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920123953124.png"
+                      alt="image-20260920123953124"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920124013181.png"
+                      alt="image-20260920124013181"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920124046618.png"
+                      alt="image-20260920124046618"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920124359743.png"
+                      alt=""
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920124707354.png"
+                      alt="image-20260920124707354"
+                ></p>
+<p>问题：那梯度至少为1会不会模型已经收敛了，但梯度仍不为0，还在学习，新参数不停在变，导致模型没法收敛</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920131705301.png"
+                      alt="image-20260920131705301"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920132456831.png"
+                      alt="image-20260920132456831"
+                ></p>
+<p>如果输出层求导为零，根据链式求导法则，模型也能收敛</p>
+<h4 id="归一化流程"><a href="#归一化流程" class="headerlink" title="归一化流程"></a>归一化流程</h4><p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920134017481.png"
+                      alt="image-20260920134017481"
+                ></p>
+<h4 id=""><a href="#" class="headerlink" title=""></a><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920134810906.png"
+                      alt="image-20260920134810906"
+                ></h4><p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920134833861.png"
+                      alt="image-20260920134833861"
+                ></p>
+<h3 id="3-解码器中的三个子层"><a href="#3-解码器中的三个子层" class="headerlink" title="3.解码器中的三个子层"></a>3.解码器中的三个子层</h3><h4 id="基于位置的前馈网络"><a href="#基于位置的前馈网络" class="headerlink" title="基于位置的前馈网络"></a>基于位置的前馈网络</h4><p>1.构成：它极其简单，就是一个两层全连接网络（MLP），中间夹着一个激活函数</p>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">self.dense1 = nn.Linear(ffn_num_input, ffn_num_hiddens)</span><br><span class="line">self.relu = nn.ReLU()</span><br><span class="line">self.dense2 = nn.Linear(ffn_num_hiddens, ffn_num_outputs)</span><br><span class="line">输入维度：ffn_num_input（通常等于 Transformer 的隐藏层维度 ，比如 512）。</span><br><span class="line"></span><br><span class="line">隐藏层维度：ffn_num_hiddens（通常是dmodel的 4 倍，比如 2048）。</span><br><span class="line"></span><br><span class="line">输出维度：ffn_num_outputs（通常重新变回dmodel，512，以便与残差连接相加）。</span><br><span class="line"></span><br><span class="line">激活函数：ReLU（原版论文用的是 ReLU，后来也有用 GELU 的，如 BERT 和 GPT）。</span><br></pre></td></tr></table></figure></div>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260919120254851.png"
+                      alt="image-20260919120254851"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260919120643416.png"
+                      alt="image-20260919120643416"
+                ></p>
+<h4 id="解码器自注意力机制—掩蔽多注意力"><a href="#解码器自注意力机制—掩蔽多注意力" class="headerlink" title="解码器自注意力机制—掩蔽多注意力"></a>解码器自注意力机制—掩蔽多注意力</h4><p>特点：查询，键值都来自上一编码器输出，在训练阶段通过掩蔽多头注意力，确保每个位置只能考虑该位置之前的所有位置，保留了自回归属性</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920140741372.png"
+                      alt="image-20260920140741372"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920140928815.png"
+                      alt="image-20260920140928815"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920140945464.png"
+                      alt="image-20260920140945464"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920140959332.png"
+                      alt="image-20260920140959332"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920141526141.png"
+                      alt="image-20260920141526141"
+                ></p>
+<p>掩蔽多注意力是只有第一个解码器层有吗，后续堆叠的解码器层会有吗</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920141855074.png"
+                      alt="image-20260920141855074"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920141912008.png"
+                      alt="image-20260920141912008"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920141931088.png"
+                      alt="image-20260920141931088"
+                ></p>
+<h4 id="编码器-解码器注意力（交叉注意力）"><a href="#编码器-解码器注意力（交叉注意力）" class="headerlink" title="编码器-解码器注意力（交叉注意力）"></a>编码器-解码器注意力（交叉注意力）</h4><p>特点：在编码器-解码器注意力中，查询来自前一个解码器层的输出，而键和值来自整个编码器的输出</p>
+<p><strong>Query（查询）</strong>：代表解码器当前的生成状态（“我现在想生成下一个词，我需要什么信息？”）。</p>
+<p><strong>Key（键）和 Value（值）</strong>：代表编码器对源句子的完整理解（“源句子里有什么信息可以提供给解码器？”）。</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260919103528871.png"
+                      alt="image-20260919103528871"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260919103747558.png"
+                      alt="image-20260919103747558"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260919103802870.png"
+                      alt="image-20260919103802870"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260919104239576.png"
+                      alt="image-20260919104239576"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260919104340186.png"
+                      alt="image-20260919104340186"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260919104403270.png"
+                      alt="image-20260919104403270"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260919104518304.png"
+                      alt="image-20260919104518304"
+                ></p>
+<h2 id="四-Transformer各层输入维度"><a href="#四-Transformer各层输入维度" class="headerlink" title="四.Transformer各层输入维度"></a>四.Transformer各层输入维度</h2><p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920142657423.png"
+                      alt="image-20260920142657423"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920143008234.png"
+                      alt="image-20260920142718782"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920142735723.png"
+                      alt="image-20260920142735723"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920142754193.png"
+                      alt="image-20260920142754193"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920142808054.png"
+                      alt="image-20260920142808054"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920142827426.png"
+                      alt="image-20260920142827426"
+                ></p>
+<h2 id="五-杂记"><a href="#五-杂记" class="headerlink" title="五.杂记"></a>五.杂记</h2><h3 id="1-预测输出只会根据batch内的计算输出"><a href="#1-预测输出只会根据batch内的计算输出" class="headerlink" title="1.预测输出只会根据batch内的计算输出"></a>1.预测输出只会根据batch内的计算输出</h3><p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920144436699.png"
+                      alt="image-20260920144436699"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920144534274.png"
+                      alt="image-20260920144534274"
+                ></p>
+<h3 id="2-关于batch之间是否共享参数的讨论"><a href="#2-关于batch之间是否共享参数的讨论" class="headerlink" title="2.关于batch之间是否共享参数的讨论"></a>2.关于batch之间是否共享参数的讨论</h3><p>那我有1000字，每个batch500字，那么我输入1000字还是500字，对1001个字的预测是一样的对吗</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920144914847.png"
+                      alt="image-20260920144914847"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920144927474.png"
+                      alt="image-20260920144927474"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920144950109.png"
+                      alt="image-20260920144950109"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920145019438.png"
+                      alt="image-20260920145019438"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920145038680.png"
+                      alt="image-20260920145038680"
+                ></p>
+<h3 id="3-多batch训练的意义"><a href="#3-多batch训练的意义" class="headerlink" title="3.多batch训练的意义"></a>3.多batch训练的意义</h3><p>训练的时候为什么要把样本切片，既然batch之间权重不共享，那我训练一个batch不就行了，预测的时候用训练好的参数，那为什么还要训练这么多次</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920145341873.png"
+                      alt="image-20260920145341873"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920145350817.png"
+                      alt="image-20260920145350817"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920145502308.png"
+                      alt="image-20260920145502308"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920145515022.png"
+                      alt="image-20260920145515022"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920145528563.png"
+                      alt="image-20260920145528563"
+                ></p>
+<h3 id="4-多batch训练哪些参数"><a href="#4-多batch训练哪些参数" class="headerlink" title="4.多batch训练哪些参数"></a>4.多batch训练哪些参数</h3><p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920145643151.png"
+                      alt="image-20260920145643151"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920145655773.png"
+                      alt="image-20260920145655773"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920145713520.png"
+                      alt="image-20260920145713520"
+                ></p>
+<h3 id="5-transformer训练过程"><a href="#5-transformer训练过程" class="headerlink" title="5.transformer训练过程"></a>5.transformer训练过程</h3><p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920145941116.png"
+                      alt="image-20260920145941116"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920145952505.png"
+                      alt="image-20260920145952505"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920150004500.png"
+                      alt="image-20260920150004500"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920150012438.png"
+                      alt="image-20260920150012438"
+                ></p>
+<h3 id="6-训练过程中的教师机制"><a href="#6-训练过程中的教师机制" class="headerlink" title="6.训练过程中的教师机制"></a>6.训练过程中的教师机制</h3><p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920150211790.png"
+                      alt="image-20260920150211790"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920150220472.png"
+                      alt="image-20260920150220472"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920150232224.png"
+                      alt="image-20260920150232224"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20260920150239779.png"
+                      alt="image-20260920150239779"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="C:\Users\zzy15\AppData\Roaming\Typora\typora-user-images\image-20260920150248354.png"
+                      alt="image-20260920150248354"
+                ></p>
 
 		</div>
 
@@ -1536,7 +2146,7 @@
         
             <li>
                 <strong>Updated at
-                    :</strong> 2026-12-18 11:13:12
+                    :</strong> 2026-11-12 14:01:01
             </li>
         
         <li>
@@ -1595,6 +2205,178 @@
 
 
 		
+		<div class="comment-container px-2 sm:px-6 md:px-8 pb-8">
+			<div class="comments-container mt-10 w-full ">
+    <div id="comment-anchor" class="w-full h-2.5"></div>
+    <div class="comment-area-title w-full my-1.5 md:my-2.5 text-xl md:text-3xl font-bold">
+        Comments
+    </div>
+    
+
+        
+            
+    <div id="waline"></div>
+    <script type="module" data-swup-reload-script>
+      import { init } from '/js/libs/waline.js';
+
+      (function() {
+        const startPath = location.pathname;
+        const startTime = Date.now();
+        const retryDelay = 200;
+        const retryLimit = 5000;
+        const defaultAvatarUrl = '/images/comment-avatar.svg';
+
+        const applyCommentAvatar = (root) => {
+          if (!root) return;
+          root.querySelectorAll('.wl-user img, .wl-user-avatar img, img.wl-avatar').forEach((img) => {
+            const src = img.getAttribute('src') || '';
+            if (!src || src.includes('gravatar') || src.includes('libravatar') || src.includes('sdn.geekzu.org') || src.includes('cravatar')) {
+              img.setAttribute('src', defaultAvatarUrl);
+            }
+            if (!img.dataset.avatarFallbackBound) {
+              img.dataset.avatarFallbackBound = '1';
+              img.addEventListener('error', () => {
+                if (img.getAttribute('src') !== defaultAvatarUrl) {
+                  img.setAttribute('src', defaultAvatarUrl);
+                }
+              });
+            }
+          });
+        };
+
+        const protectPangu = () => {
+          const pg = window.pangu;
+          if (!pg || pg.__walineProtected) return;
+          pg.__walineProtected = true;
+          const inWaline = (node) => {
+            let cur = node;
+            while (cur) {
+              if (cur.id === 'waline' || (cur.hasAttribute && cur.hasAttribute('data-waline'))) return true;
+              cur = cur.parentNode;
+            }
+            return false;
+          };
+          if (typeof pg.canIgnoreNode === 'function') {
+            const origIgnore = pg.canIgnoreNode.bind(pg);
+            pg.canIgnoreNode = function(node) {
+              return inWaline(node) || origIgnore(node);
+            };
+          }
+          if (typeof pg.spacingNode === 'function') {
+            const origSpacing = pg.spacingNode.bind(pg);
+            pg.spacingNode = function(node) {
+              if (inWaline(node)) return;
+              return origSpacing(node);
+            };
+          }
+        };
+
+        const runWaline = () => {
+          if (location.pathname !== startPath) {
+            return;
+          }
+
+          const container = document.getElementById('waline');
+          if (!container) {
+            if (Date.now() - startTime < retryLimit) {
+              setTimeout(runWaline, retryDelay);
+            }
+            return;
+          }
+
+          if (window.redefineWalineInstance?.destroy) {
+            window.redefineWalineInstance.destroy();
+          }
+
+          container.innerHTML = '';
+          window.redefineWalineInstance = init({
+            el: '#waline',
+            serverURL: 'https://comment-three-taupe.vercel.app',
+            path: location.pathname,
+            dark: 'body[class~="dark-mode"]',
+            reaction: false,
+            requiredMeta: ['nick', 'mail'],
+            emoji: [],
+                      lang: 'zh-CN',
+          login: 'disable',
+          meta: ['nick', 'mail'],
+          });
+
+          if (container.__avatarObserver) {
+            container.__avatarObserver.disconnect();
+          }
+          container.__avatarObserver = new MutationObserver(() => applyCommentAvatar(container));
+          container.__avatarObserver.observe(container, { childList: true, subtree: true });
+          applyCommentAvatar(container);
+        };
+
+        protectPangu();
+        document.addEventListener('DOMContentLoaded', protectPangu);
+        window.addEventListener('load', protectPangu);
+
+        let recoverCount = 0;
+        const scheduleRecover = () => {
+          [400, 1100].forEach((delay) => {
+            setTimeout(() => {
+              if (location.pathname !== startPath || recoverCount >= 2) return;
+              const c = document.getElementById('waline');
+              if (!c) return;
+              const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+              const cards = c.querySelectorAll('.wl-card-item').length;
+              const stuck = Boolean(c.querySelector('.wl-empty') || c.querySelector('.wl-loading'));
+              if (num > 0 && cards === 0 && stuck) {
+                recoverCount += 1;
+                protectPangu();
+                runWaline();
+              }
+            }, delay);
+          });
+        };
+
+        window.__redefineRunWaline = runWaline;
+
+        // Recover if Waline v3.6.0 hits Vue insertBefore bug on 0 -> 1 first comment or initial load
+        if (!window.__redefineWalineEmptyFix) {
+          window.__redefineWalineEmptyFix = true;
+          document.addEventListener('click', (ev) => {
+            const btn = ev.target?.closest?.('#waline button.wl-btn.primary');
+            if (!btn) return;
+            [500, 1200].forEach((delay) => {
+              setTimeout(() => {
+                const c = document.getElementById('waline');
+                if (!c) return;
+                const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+                const cards = c.querySelectorAll('.wl-card-item').length;
+                if (num > 0 && cards === 0 && (c.querySelector('.wl-empty') || c.querySelector('.wl-loading'))) {
+                  protectPangu();
+                  window.__redefineRunWaline?.();
+                }
+              }, delay);
+            });
+          });
+        }
+
+        const startAfterReady = () => {
+          protectPangu();
+          runWaline();
+          scheduleRecover();
+        };
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', () => setTimeout(startAfterReady, 60), { once: true });
+        } else {
+          setTimeout(startAfterReady, 60);
+        }
+      })();
+    </script>
+
+
+
+        
+    
+</div>
+
+		</div>
+		
 	</div>
 
 	
@@ -1603,7 +2385,7 @@
 	<div class="post-toc">
 		<div class="toc-title">On this page</div>
 		<div class="page-title">transformer讲解</div>
-		<ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link"><span class="nav-text">此文章尚未上传，敬请期待</span></a></li></ol>
+		<ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#transformer%E8%AE%B2%E8%A7%A3"><span class="nav-text">transformer讲解</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%AD%A6%E4%B9%A0%E5%86%85%E5%AE%B9"><span class="nav-text">学习内容</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%80-%E5%A4%9A%E5%A4%B4%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9C%BA%E5%88%B6"><span class="nav-text">一.多头注意力机制</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9C%BA%E5%88%B6%E5%8E%9F%E7%90%86"><span class="nav-text">1.注意力机制原理</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-%E4%BE%8B%E5%AD%90%E8%A7%A3%E9%87%8A"><span class="nav-text">2.例子解释</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%8C-%E4%BD%8D%E7%BD%AE%E7%BC%96%E7%A0%81"><span class="nav-text">二.位置编码</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%89-transformer%E6%9E%B6%E6%9E%84"><span class="nav-text">三.transformer架构</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%BC%96%E7%A0%81%E5%99%A8%E4%B8%8E%E8%A7%A3%E7%A0%81%E5%99%A8%E7%9A%84%E8%BE%93%E5%85%A5%E4%B8%8E%E8%BE%93%E5%87%BA"><span class="nav-text">编码器与解码器的输入与输出</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-%E5%B7%A5%E4%BD%9C%E8%BF%87%E7%A8%8B"><span class="nav-text">1.工作过程</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%8F%82%E6%95%B0tgt-seq-len"><span class="nav-text">参数tgt_seq_len</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-%E7%BC%96%E7%A0%81%E5%99%A8%E7%9A%84%E4%B8%A4%E4%B8%AA%E5%AD%90%E5%B1%82"><span class="nav-text">2.编码器的两个子层</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%A4%9A%E5%A4%B4%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9C%BA%E5%88%B6"><span class="nav-text">多头注意力机制</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E6%AE%8B%E5%B7%AE%E8%BF%9E%E6%8E%A5"><span class="nav-text">残差连接</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%BD%92%E4%B8%80%E5%8C%96%E6%B5%81%E7%A8%8B"><span class="nav-text">归一化流程</span></a></li><li class="nav-item nav-level-4"><a class="nav-link"><span class="nav-text"></span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-%E8%A7%A3%E7%A0%81%E5%99%A8%E4%B8%AD%E7%9A%84%E4%B8%89%E4%B8%AA%E5%AD%90%E5%B1%82"><span class="nav-text">3.解码器中的三个子层</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%9F%BA%E4%BA%8E%E4%BD%8D%E7%BD%AE%E7%9A%84%E5%89%8D%E9%A6%88%E7%BD%91%E7%BB%9C"><span class="nav-text">基于位置的前馈网络</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E8%A7%A3%E7%A0%81%E5%99%A8%E8%87%AA%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9C%BA%E5%88%B6%E2%80%94%E6%8E%A9%E8%94%BD%E5%A4%9A%E6%B3%A8%E6%84%8F%E5%8A%9B"><span class="nav-text">解码器自注意力机制—掩蔽多注意力</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E7%BC%96%E7%A0%81%E5%99%A8-%E8%A7%A3%E7%A0%81%E5%99%A8%E6%B3%A8%E6%84%8F%E5%8A%9B%EF%BC%88%E4%BA%A4%E5%8F%89%E6%B3%A8%E6%84%8F%E5%8A%9B%EF%BC%89"><span class="nav-text">编码器-解码器注意力（交叉注意力）</span></a></li></ol></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%9B%9B-Transformer%E5%90%84%E5%B1%82%E8%BE%93%E5%85%A5%E7%BB%B4%E5%BA%A6"><span class="nav-text">四.Transformer各层输入维度</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%94-%E6%9D%82%E8%AE%B0"><span class="nav-text">五.杂记</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-%E9%A2%84%E6%B5%8B%E8%BE%93%E5%87%BA%E5%8F%AA%E4%BC%9A%E6%A0%B9%E6%8D%AEbatch%E5%86%85%E7%9A%84%E8%AE%A1%E7%AE%97%E8%BE%93%E5%87%BA"><span class="nav-text">1.预测输出只会根据batch内的计算输出</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-%E5%85%B3%E4%BA%8Ebatch%E4%B9%8B%E9%97%B4%E6%98%AF%E5%90%A6%E5%85%B1%E4%BA%AB%E5%8F%82%E6%95%B0%E7%9A%84%E8%AE%A8%E8%AE%BA"><span class="nav-text">2.关于batch之间是否共享参数的讨论</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-%E5%A4%9Abatch%E8%AE%AD%E7%BB%83%E7%9A%84%E6%84%8F%E4%B9%89"><span class="nav-text">3.多batch训练的意义</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-%E5%A4%9Abatch%E8%AE%AD%E7%BB%83%E5%93%AA%E4%BA%9B%E5%8F%82%E6%95%B0"><span class="nav-text">4.多batch训练哪些参数</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-transformer%E8%AE%AD%E7%BB%83%E8%BF%87%E7%A8%8B"><span class="nav-text">5.transformer训练过程</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#6-%E8%AE%AD%E7%BB%83%E8%BF%87%E7%A8%8B%E4%B8%AD%E7%9A%84%E6%95%99%E5%B8%88%E6%9C%BA%E5%88%B6"><span class="nav-text">6.训练过程中的教师机制</span></a></li></ol></li></ol></li></ol>
 
 	</div>
 </div>
@@ -1715,6 +2497,10 @@
 		
 
 		<!-- go comment -->
+		
+		<li class="go-comment">
+			<i class="fa-regular fa-comments"></i>
+		</li>
 		
 	</ul>
 </div>

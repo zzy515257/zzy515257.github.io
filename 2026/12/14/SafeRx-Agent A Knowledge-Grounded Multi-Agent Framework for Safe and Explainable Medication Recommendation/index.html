@@ -94,7 +94,7 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://zzy515257.github.io/images/redefine-og.webp">
 <meta property="article:published_time" content="2026-12-14T09:16:46.000Z">
-<meta property="article:modified_time" content="2026-12-18T03:13:12.332Z">
+<meta property="article:modified_time" content="2026-12-14T09:17:02.629Z">
 <meta property="article:author" content="Zoe Raina">
 <meta property="article:tag" content="论文研读">
 <meta name="twitter:card" content="summary">
@@ -1473,8 +1473,8 @@
     
         <span class="article-date article-meta-item">
             <i class="fa-regular fa-wrench"></i>&nbsp;
-            <span class="desktop">2026-12-18 11:13:12</span>
-            <span class="mobile">2026-12-18 11:13:12</span>
+            <span class="desktop">2026-12-14 17:17:02</span>
+            <span class="mobile">2026-12-14 17:17:02</span>
             <span class="hover-info">Updated</span>
         </span>
     
@@ -1528,12 +1528,651 @@
 
 
 		<div class="article-content markdown-body px-2 sm:px-6 md:px-8 pb-8">
-			<div class="locked-post-notice" style="margin: 2.5rem auto; padding: 2.5rem 1.5rem; max-width: 560px; text-align: center; border: 1px dashed rgba(163, 31, 52, 0.35); border-radius: 14px; background: rgba(163, 31, 52, 0.04);">
-  <div style="font-size: 2.4rem; margin-bottom: 0.75rem;">🔒</div>
-  <h2 style="margin: 0 0 0.75rem 0; font-size: 1.35rem; font-weight: 600;">此文章尚未上传，敬请期待</h2>
-  <p style="margin: 0 0 1.4rem 0; opacity: 0.78; font-size: 0.95rem;">该笔记正在整理或暂未对当前站点开放，你可以先浏览其他已开放的文章。</p>
-  <a href="/" style="display: inline-block; padding: 0.55rem 1.4rem; border-radius: 8px; background: #A31F34; color: #fff; text-decoration: none; font-size: 0.92rem;">返回首页</a>
+			<h1 id="SafeRx-Agent-A-Knowledge-Grounded-Multi-Agent-Framework-for-Safe-and-Explainable-Medication-Recommendation"><a href="#SafeRx-Agent-A-Knowledge-Grounded-Multi-Agent-Framework-for-Safe-and-Explainable-Medication-Recommendation" class="headerlink" title="SafeRx-Agent: A Knowledge-Grounded Multi-Agent Framework for Safe and Explainable Medication Recommendation"></a>SafeRx-Agent: A Knowledge-Grounded Multi-Agent Framework for Safe and Explainable Medication Recommendation</h1><h1 id="一-摘要"><a href="#一-摘要" class="headerlink" title="一.摘要"></a>一.摘要</h1><p><strong>当前药物推荐面临的两个主要的挑战：</strong></p>
+<p>1.在模型层面，传统的药物推荐只能在有限的背景知识下，预测结构化药物编码，虽然LLM agent能够使用丰富的临床背景知识，但是他缺少安全验证和可追溯性</p>
+<p>2.在·任务层面，存在的基线经常使用粗略地药物分类，忽略了子结构的安全差异导致风险超过预期。</p>
+<p><strong>模型创新点</strong></p>
+<p>论文是首个基于ATC 4细颗粒度的药物推荐模型，模型提出了Safe Prescription Agent，它是一个有背景知识的使用患者上下文，外部临床知识和安全性验证可以做到可追溯性的多agent框架。</p>
+<h1 id="二-介绍-amp-相关工作"><a href="#二-介绍-amp-相关工作" class="headerlink" title="二.介绍&amp;相关工作"></a>二.介绍&amp;相关工作</h1><h2 id="介绍"><a href="#介绍" class="headerlink" title="介绍"></a>介绍</h2><p>药物分类遵循解剖治疗化学（Anatomical Therapeutic Chemical, ATC）分类系统，ATC将药物分为5个层级。大多数基准测试预测，在ATC分类法的第三层级（记作ATC-L3），该层级整合了在临床用途和安全特征上可能存在差异的药物亚组。这会扭曲安全评估：某种药物相互作用可能仅适用于某个具体的亚组，而不适用于同一 ATC-L3 分类下的另一个亚组，从而导致 ATC-L3 分类的风险评估结果高于了实际风险。因此，要准确衡量药物的安全性，就必须能够更细致地预测药物的分类代码。</p>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">在构建二值 DDI 矩阵时（如从 TWOSIDES 等细粒度数据库向上聚合），学术界通用的标准规则是存在性并集聚合（OR 逻辑）：只要映射到同一对粗粒度编码下的任意一对源药物存在已知相互作用记录，矩阵中该粗粒度药物对的值就会被置为 1。   </span><br></pre></td></tr></table></figure></div>
+<blockquote>
+<p>解热镇痛药（<code>N02B</code>）和抗血栓药（<code>B01A</code>）为例。在 ATC 分类体系中，一个粗粒度的 L3 父类下面包含多个药理性质迥异的 L4 化学亚组：   </p>
+<ul>
+<li>父类 <code>B01A</code>（抗血栓药，ATC-L3） 包含：<ul>
+<li><code>B01AA</code>：维生素 K 拮抗剂（如华法林）</li>
+<li><code>B01AB</code>：肝素类</li>
+<li><code>B01AC</code>：血小板聚集抑制剂</li>
+</ul>
+</li>
+<li>父类 <code>N02B</code>（其他解热镇痛药，ATC-L3） 包含：<ul>
+<li><code>N02BA</code>：水杨酸类（如阿司匹林）</li>
+<li><code>N02BE</code>：苯胺类（如对乙酰氨基酚/扑热息痛）</li>
+</ul>
+</li>
+</ul>
+<p>在真实药理学中，这两种组合的安全性完全不同：</p>
+<ol>
+<li><code>B01AB</code>（肝素） + <code>N02BA</code>（阿司匹林）：两者都影响凝血/血小板功能，合用会显著增加出血风险，属于明确的 DDI（风险 = 1）（论文附录 Figure 10 中就展示了这对被标记的 DDI）。   </li>
+<li><code>B01AB</code>（肝素） + <code>N02BE</code>（对乙酰氨基酚）：对乙酰氨基酚不抑制血小板聚集，临床上常作为抗凝患者安全的退热镇痛替代药，不存在该出血 DDI（风险 = 0）。</li>
+</ol>
+<p>现在假设医生给一名正在用肝素的患者合理开出了对乙酰氨基酚，处方为 <code>&#123;B01AB, N02BE&#125;</code>，看看两种粒度下评估器会算出什么结果：</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th><strong>评估环节</strong></th>
+<th>细粒度 ATC-L4 评估</th>
+<th>粗粒度 ATC-L3 评估</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>实际处方映射</td>
+<td><code>&#123;B01AB, N02BE&#125;</code></td>
+<td>折叠为父类 <code>&#123;B01A, N02B&#125;</code></td>
+</tr>
+<tr>
+<td>查询 DDI 矩阵</td>
+<td>查 <code>M_L4[B01AB, N02BE]</code></td>
+<td>查 <code>M_L3[B01A, N02B]</code></td>
+</tr>
+<tr>
+<td>矩阵中记录的值</td>
+<td>0（该具体亚组对无相互作用）</td>
+<td>1（因为子集里存在 <code>B01AB + N02BA</code> 这对有风险的组合）</td>
+</tr>
+<tr>
+<td>评估判定结果</td>
+<td>安全（准确）</td>
+<td>触发 DDI 警报（误判，高估风险）</td>
+</tr>
+</tbody>
+</table>
 </div>
+</blockquote>
+<p>文章提出了Safe Prescription Agent，模型将患者上下文，ICD,ATC分类和药物指示证据作为背景交给具有专家意识的药物agent，由他生成具有ATC4细颗粒的的药物候选集合。然后通过一个安全性意识和批评检查循环，对比候选集和DDI以及禁忌症知识，修正不安全的预测并生成可追溯的的报告。</p>
+<p><strong>论文主要贡献：</strong></p>
+<p>1.论文首次将用于药物推荐预测的集合映射到ATC-L4层级，超越了之前的基线的ATC-L3层级。</p>
+<p>2.模型提出而药物推荐的多agent框架，该框架组合了专家意识生成，证据基础，安全意识检查和可追溯的报告为一个工作流程</p>
+<p>3.模型引用了基于知识的安全性验证，用来检测药物相互作用而是冲突的风险，修正不安全的候选药品，并生成可追溯的报告</p>
+<h2 id="相关的工作"><a href="#相关的工作" class="headerlink" title="相关的工作"></a><strong>相关的工作</strong></h2><p>监督的药物推荐（Supervised Medication Recommendation）：将药物推荐视为在结构化编码EHR上的多标签预测（例如Game Net）。</p>
+<p>大语言模型药物推荐（LLMs for Medication Recommendation.）：直接给通用大模型或者医疗大模型提示，充分利用了比结构化数据语义更丰富的上下文，但是它缺少安全性验证。（例如LAMO,FLAME)他们通过损失函数和奖励或者蒸馏来增强安全性，但是他们需要基于特殊任务的训练，并仍与固定的网络骨干相关联。</p>
+<p>多agent 框架做临床决定;多智能体大型语言模型系统通过将临床推理分解到协调的角色中，以实现医疗问答以及罕见病的诊断与治疗.但是现存的多智能体生成框架普遍无法基于资源的多种安全风险验证，包括药物相互作用和诊断条件相关的禁忌症来支持细颗粒度的药物预测。</p>
+<h1 id="三-问题描述与知识资源"><a href="#三-问题描述与知识资源" class="headerlink" title="三.问题描述与知识资源"></a>三.问题描述与知识资源</h1><h2 id="3-1问题公式化"><a href="#3-1问题公式化" class="headerlink" title="3.1问题公式化"></a>3.1问题公式化</h2><p>患者记录为按时间排序的ICU诊断记录(v1, . . . , vT )，对于每一个诊断记录$v_t$= ($D_t,P_t,M_t$) 包括诊断,手术和药物。诊断由ICD-CM编码表示，手术采用ICD-PCS编码，药物通过ATC-L4编码。</p>
+<script type="math/tex; mode=display">
+X_T = \left( \{ (\mathcal{D}_t, \mathcal{P}_t, \mathcal{M}_t) \}_{t<T}, \mathcal{D}_T, \mathcal{P}_T \right).</script><p>当前诊断的真实处方表示为$M_T \subseteq V_{\text{med} }$,将预测的处方表示为$\hat{M}_T \subseteq \mathcal{V}_{\text{med} }$,将ATC-L4药物词表表示为$V_{med}$</p>
+<h2 id="3-2临床知识来源"><a href="#3-2临床知识来源" class="headerlink" title="3.2临床知识来源"></a>3.2临床知识来源</h2><p>模型通过外部知识实现三个功能</p>
+<p>标准化:通过诊断和药物将EHR的概念和ATC-L4药物词汇对齐</p>
+<p>背景知识：适应症证据将病人临床症状与药物联系起来</p>
+<p>安全性检查：通过药物相互作用和限制资源来识别联合处方和疾病相关的风险</p>
+<h2 id="模型使用的临床知识来源"><a href="#模型使用的临床知识来源" class="headerlink" title="模型使用的临床知识来源"></a>模型使用的临床知识来源</h2><p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/blogimage2@main/img/202612110936212.webp"
+                      alt="image-20261211093631638"
+                ></p>
+<h1 id="四-SafeRx-Agent"><a href="#四-SafeRx-Agent" class="headerlink" title="四.SafeRx-Agent"></a>四.SafeRx-Agent</h1><h2 id="SafeRx-Agent-推断"><a href="#SafeRx-Agent-推断" class="headerlink" title="SafeRx-Agent 推断"></a>SafeRx-Agent 推断</h2><p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/blogimage2@main/img/202612110939720.webp"
+                      alt="image-20261211093950352"
+                ></p>
+<p><strong>多agent生成</strong></p>
+<p>对于多 Agent 生成，首先将当前患者记录 $X_T$ 和预先建好的专家面板 $\mathcal{E}$ 作为输入，通过路由为该患者激活相关的专科专家子集 $A$；接着让每位被激活的专家 $E_i$ 各自从本专科视角对该患者的病历 $X_T$ 进行总结，得到专科摘要 $s_i$ 与既往用药归因 $\rho_i$；随后每位专家联合 $(s_i, \rho_i)$、原始病历 $X_T$ 和外部适应症知识 $R$ 各自生成候选药物 $\mathcal{M}_i$，再由全局审查器（<code>CRITIQUE</code>）整合所有专家提案并剔除弱证据药物，得到统一候选处方 $\tilde{\mathcal{M} }$；最后通过外部 DDI 和禁忌症矩阵扫描风险警报，并结合患者语境逐条裁决是否剔除涉险药物，最终输出安全且可追溯的预测药物集合 $\hat{\mathcal{M} }_T$。</p>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">这七种专家完全不是独立训练的权重矩阵，而是纯粹由提示词（Markdown 规则模板）驱动的模块化角色配置。整个系统自始至终只调用同一个参数完全冻结的基座大语言模型（如 GPT-5.2、Claude Sonnet-4.6、Qwen3-32B 或 Gemma3-27B-IT），不涉及任何监督微调（SFT）、LoRA 适配器或独立神经网络参数。</span><br></pre></td></tr></table></figure></div>
+<p><strong>安全验证</strong></p>
+<p>首先将审查后的候选处方 $\tilde{\mathcal{M} }$、患者病历 $X_T$、DDI 矩阵 $\mathbf{M}_{\text{DDI} }$ 与药—病禁忌症矩阵 $\mathbf{M}_{\text{Contra} }$ 输入确定性扫描器 <code>FINDFLAGS</code>，检索出所有潜在的相互作用和禁忌症警报集合 $\mathcal{F}$（并附带全局 DDI 度数与既往用药标记）；随后由 LLM 安全裁决器 <code>VERIFY</code> 结合患者语境 $X_T$ 与适应症知识 $R$，对每条警报进行临床必要性权衡（如既往已耐受则保留、无充分理由的高风险则移除），将判定移除的药物从候选集中剔除（只删不增），最终输出安全可追溯的推荐处方 $\hat{\mathcal{M} }_T$。</p>
+<h2 id="4-1-Agent总览"><a href="#4-1-Agent总览" class="headerlink" title="4.1 Agent总览"></a>4.1 Agent总览</h2><p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/blogimage2@main/img/202612110938200.webp"
+                      alt="image-20261211093829612"
+                ></p>
+<p>1.患者病历通过加权的 ICD 章节与关键词打分机制，被路由至一个稀疏的专科专家子集，以及一位常驻的通用支持治疗专家。</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/blogimage2@main/img/202612112137284.webp"
+                      alt="image-20261211213716586"
+                ></p>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">A patient record is routed via weighted ICD-chapter and keyword scoring to a sparse subset of specialty experts plus an always-on supportive-care expert. Each activated expert summarizes the patient record from its specialty scope and generates ATC-L4 medication candidates grounded in MEDI and the ATC taxonomy. A global Critique then judges and reconciles the expert proposals under the full patient context to produce a candidate set. A two-phase Safety Verifier retrieves DDI and contraindication evidence (MDDI, MContra) and adjudicates each flag in context, yielding a traceable ATC-L4 prescription with per-medication rationales.</span><br></pre></td></tr></table></figure></div>
+<p>系统预先建好了 8 位专家（7 位由聚类得出的专科专家 + 1 位通用支持专家），在线推理时不会把所有 8 位专家全部进行推理，而是通过ICD 章节重叠度（权重 0.7）+ 关键词匹配分（权重 0.1）计算相关度，只挑出最匹配当前病情的少数几位专科医生。</p>
+<blockquote>
+<p>论文里的 sparse subset 字面意思是“稀疏子集”（即每次只从全部专家池中挑出极少数专家参与会诊），它本身描述的是集合选择行为，而非直接指代某张预存的矩阵；但当你把所有患者的路由激活状态写成数学上的“患者 $\times$ 专家”激活矩阵（或把单个患者的路由写成门控向量）时，它确实就是一个标准的稀疏矩阵——这和大模型里的 Sparse MoE（稀疏混合专家）门控机制在数学上是完全同源的。</p>
+<p>在 SafeRx-Agent 中，完整的专家面板共有 $\vert{}\mathcal{E}\vert{} = 8$ 位专家，记为：</p>
+<script type="math/tex; mode=display">\mathcal{E} = \{\text{ONC}, \text{ENDO}, \text{CVD}, \text{RESP}, \text{GI}, \text{MSK}, \text{OB}, \text{SUP}\}</script><p>其中前 7 位是聚类得到的专科专家，最后 1 位 $\text{SUP}$ 是常驻通用支持专家。   </p>
+<p>对第 $n$ 名患者，路由器 <code>ROUTE</code> 输出一个被激活的专家子集 $A^{(n)} \subseteq \mathcal{E}$。如果我们用一个二值指示向量（门控向量）$\mathbf{g}^{(n)} \in {0, 1}^{8}$ 来表示这次路由结果：   </p>
+<script type="math/tex; mode=display">g^{(n)}_j = \begin{cases} 1, & \text{若专家 } E_j \in A^{(n)} \text{（被激活）} \\ 0, & \text{若专家 } E_j \notin A^{(n)} \text{（未激活，跳过计算）} \end{cases}</script><p>将测试集全部 $N$ 名患者的门控向量按行堆叠，就得到了一个 $N \times 8$ 的路由激活矩阵 $\mathbf{G} \in {0, 1}^{N \times 8}$。</p>
+</blockquote>
+<p>每位被激活的专家均从自身专科视角对患者病历进行摘要，并基于 MEDI 适应症库与 ATC 分类体系，生成细粒度的 ATC-L4 候选药物。</p>
+<blockquote>
+<p>首先每位专家先做摘要（<code>SUMMARIZE</code>），提炼出本专科关心的病情摘要 $s_i$ 和既往用药归因 $\rho_i$（分清哪些旧药该续用、哪些是历史临时用药），再进入生成环节（<code>GENERATE</code>）。</p>
+</blockquote>
+<p>随后，一个全局审查器在完整的患者上下文下，对各专家的提案进行评判与调和，最终产出一个统一的候选药集合。</p>
+<blockquote>
+<p>因为每位专科专家只看到了“局部病情”，各自开的药放在一起容易出现重复（比如两个科室都开了同类抗血栓药）或者局部看着合理但全局不成立（比如患者低血压，心血管专家却试探性地开了降压药 ACEI）。审查器负责<strong>去重合并 + 保守剪枝</strong>，精准剔除缺乏全病历支撑的孤立提案，且不允许额外新增药物，整理出一份干净的统一候选集 $\tilde{\mathcal{M} }$。</p>
+</blockquote>
+<p>然后检索候选药物相互作用（DDI）和禁忌症证据（$\mathbf{M}_{\text{DDI} }, \mathbf{M}_{\text{Contra} }$），并在具体病情语境下对每条风险警报进行裁决，最终输出一份可追溯的、附带逐药推荐理由的 ATC-L4 处方。</p>
+<h2 id="4-2Expert-Panel-（专家小组）"><a href="#4-2Expert-Panel-（专家小组）" class="headerlink" title="4.2Expert Panel （专家小组）"></a>4.2Expert Panel （专家小组）</h2><blockquote>
+<p>这里的每一位“专家 $E_i$”并不是单独微调出来的神经网络权重，而是运行在同一个基座 LLM 之上、由“科室职责范围 + 摘要剧本 + 开药检查表”封装而成的模块化角色配置（skill）</p>
+</blockquote>
+<p>在推断之前,模型构建了一个可重复使用的专家小组$\varepsilon${E1, . . . , EK} ∪ {Euniv} .这个小组包括k个具体的专家和一个永远在线的通用专家Euniv.模型通过患者嵌入层聚类分出k个簇,并将每个簇映射到ICD-10的具体章节</p>
+<p><strong>EHR 文本序列化：</strong></p>
+<p>将每位患者的结构化病历按统一模板拼接为自然语言，包含患者基本画像（年龄、性别、保险、入院类型等）、历史就诊的诊断/操作/用药以及目标就诊的诊断/操作，且每个临床概念均保留 <code>文本描述 (原始编码)</code> 配对，同时保留语义和编码锚点。</p>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">EHR-to-text serialization template</span><br><span class="line"></span><br><span class="line">Patient profile. The patient’s age is [AGE] and gender is [GENDER]. The patient’s insurance type is [INSURANCE], language is [LANGUAGE],admission type is [ADMISSION TYPE], marital status is [MARITAL STATUS], and race is [RACE]. The patient has [T] ICU visits.</span><br><span class="line"></span><br><span class="line">Historical visit. In visit [t], the patient had diagnoses: [DIAGNOSIS DESCRIPTION] ([ICD CODE]), . . . ; procedures: [PROCEDURE DESCRIPTION]([PROCEDURE CODE]), . . . . The patient was prescribed drugs: [DRUG NAME] ([ATC-L4 CODE]), . . . .</span><br><span class="line"></span><br><span class="line">Target visit. In this visit, the patient has diagnoses: [DIAGNOSIS DESCRIPTION] ([ICD CODE]), . . . ; procedures: [PROCEDURE DESCRIPTION]</span><br><span class="line">([PROCEDURE CODE]), . . . . Then, the patient should be prescribed:</span><br></pre></td></tr></table></figure></div>
+<p><strong>患者表示与 K-means 聚类扫描</strong>：基于患者病历/诊断信息构造患者级路由表示向量，在聚类数量 $K \in {2, 3, \dots, 10}$ 范围内执行 K-means 聚类，经过验证，当k=7时识别准确率最高。质心—领域载荷热力图（Figure 5a）：7 个类簇的质心质量几乎各自集中在单一临床领域上，非对角线干扰很低，从而支撑“一个类簇映射一位专科专家”的一对一分配方案。</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/blogimage2@main/img/202612131924922.webp"
+                      alt="image-20261213192453488"
+                ></p>
+<h2 id="4-3多agent生成"><a href="#4-3多agent生成" class="headerlink" title="4.3多agent生成"></a>4.3多agent生成</h2><p>multi-agent生成主要分为四步：路线，总结，生成，评价</p>
+<h3 id="4-3-1路线：稀疏专家激活"><a href="#4-3-1路线：稀疏专家激活" class="headerlink" title="4.3.1路线：稀疏专家激活"></a>4.3.1路线：稀疏专家激活</h3><p>为所有的患者激活全部的专家小组会导致算力的浪费，还会使得无关的视角稀释有效信号。所以route只通过，将患者最近的和历史的CIDcode与每一个专家范围进行匹配，激活几个相关的专家，和常驻专家（常驻专家每个患者诊断选择），路由是稀释的，调用数量根据案例的复杂性变化。</p>
+<script type="math/tex; mode=display">
+A \leftarrow \text{ROUTE}(X_T, \mathcal{E}), A \subseteq \mathcal{E}.</script><p> <strong>ICD Code提取：</strong></p>
+<blockquote>
+<p><strong>优先级 1（结构化记录展平）</strong>：优先读取患者 JSON 中 <code>patient_record[&quot;records&quot;][&quot;diagnosis&quot;]</code> 字段；它原本是一个按就诊时间排列的二维列表（例如 <code>[[&quot;I25.1&quot;, &quot;E11.9&quot;], [&quot;I25.1&quot;, &quot;I48.91&quot;, &quot;I50.33&quot;]]</code>），代码用一个 <code>for</code> 循环把所有历史就诊与当前就诊的诊断码全部展平拼进同一个列表。</p>
+<p><strong>优先级 2（直接字段或文本正则兜底）</strong>：若存在 <code>diagnosis_codes</code> 列表则一并追加；若结构化字段为空，则用正则 <script type="math/tex">([A-Z][A-Z0-9]{2,8})</script> 直接从序列化病历文本的括号里抠出编码（如从 <code>CAD (I251)</code> 中抽出 <code>I251</code>）。</p>
+<p><strong>标准化格式清洗</strong>：对每个编码执行 <code>.strip().upper().replace(&quot;.&quot;, &quot;&quot;)</code>，去掉首尾空格和小数点，统一成无点号的大写 ICD-10-CM 码（如 <code>I48.91</code> $\rightarrow$ <code>I4891</code>）。</p>
+<p><strong>一个非常关键的细节（刻意不去重）</strong>：代码对提取出的列表没有做去重。这意味着如果一名慢性心衰患者在 3 次历史和当前住院中都带有心血管诊断码，该编码会在列表里出现 3 次，后续计分时就会自然获得更高的权重，体现“慢性核心病史”的主导性。   </p>
+</blockquote>
+<p><strong>专家范围（Scope）计算方法</strong></p>
+<blockquote>
+<p><strong>离线聚类定个数与大类（论文附录 B.1）</strong>：先用患者的诊断路由特征在 $K \in {2, \dots, 10}$ 上跑 K-means 聚类，在 <strong>$K=7$</strong> 时取得最高轮廓系数（0.45），且簇中心热力图呈现清晰的“一簇对应一个临床领域”结构。   </p>
+<p><strong>人工检查并映射到 ICD-10 章节（Table 7）</strong>：逐个检查这 7 个簇内占主导的诊断章节、疾病描述和代表病例，给每个簇起一个临床可读的专科名字，并把对应的 ICD-10 罗马数字章节划给它。   </p>
+<p><strong>代码固化为“双维度 Scope”（<code>taxonomy.json</code>）</strong>：在真正跑代码时，每个专家的 Scope 实际上包含结构化章节列表 <code>chapter_ids</code> 和 文本关键词列表 <code>keypoints</code> 两部分，具体如下：</p>
+</blockquote>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th><strong>专家 ID (id)</strong></th>
+<th><strong>专科名称</strong></th>
+<th><strong>管辖 ICD-10 章节 (chapter_ids)</strong></th>
+<th><strong>辅助关键词示例 (keypoints)</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>oncology_hematology</code></td>
+<td>肿瘤/血液</td>
+<td><code>II</code>, <code>III</code></td>
+<td><code>malignant</code>, <code>neoplasm</code>, <code>leukemia</code>, <code>anemia</code>, <code>coagulopathy</code></td>
+</tr>
+<tr>
+<td><code>endocrine_metabolic</code></td>
+<td>内分泌/代谢</td>
+<td><code>IV</code></td>
+<td><code>diabetes</code>, <code>hyperglycemia</code>, <code>obesity</code>, <code>thyroid</code>, <code>ketoacidosis</code></td>
+</tr>
+<tr>
+<td><code>cardiovascular</code></td>
+<td>心血管</td>
+<td><code>IX</code></td>
+<td><code>coronary</code>, <code>myocardial</code>, <code>heart failure</code>, <code>atrial fibrillation</code>, <code>valve</code></td>
+</tr>
+<tr>
+<td><code>respiratory</code></td>
+<td>呼吸</td>
+<td><code>X</code></td>
+<td><code>respiratory failure</code>, <code>hypoxia</code>, <code>pneumonia</code>, <code>copd</code>, <code>ventilat</code></td>
+</tr>
+<tr>
+<td><code>gastro_hepatology</code></td>
+<td>消化/肝病</td>
+<td><code>XI</code></td>
+<td><code>cirrhosis</code>, <code>portal hypertension</code>, <code>pancreat</code>, <code>bowel</code>, <code>hepatic</code></td>
+</tr>
+<tr>
+<td><code>musculoskeletal_trauma</code></td>
+<td>肌骨/创伤</td>
+<td><code>XII</code>, <code>XIII</code>, <code>XIX</code>, <code>XX</code></td>
+<td><code>fracture</code>, <code>injury</code>, <code>trauma</code>, <code>spine</code>, <code>wound</code>, <code>poisoning</code></td>
+</tr>
+<tr>
+<td><code>obstetrics_perinatal</code></td>
+<td>产科/围产期</td>
+<td><code>XV</code>, <code>XVI</code>, <code>XVII</code></td>
+<td><code>pregnancy</code>, <code>delivery</code>, <code>labor</code>, <code>postpartum</code>, <code>cesarean</code>, <code>fetal</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>此外，第 8 位常驻通用支持专家（<code>universal_supportive</code>，即 $E_{\text{univ} }$）不在 <code>taxonomy.json</code> 里，它没有章节 Scope，不参与打分，而是在路由结束后由 <code>run_pipeline.py</code> 强制追加进激活列表。</p>
+<p><strong>专家匹配方法</strong></p>
+<blockquote>
+<h3 id="第-1-步：将每个-ICD-10-编码映射为-ICD-章节（map-icd10-chapter）"><a href="#第-1-步：将每个-ICD-10-编码映射为-ICD-章节（map-icd10-chapter）" class="headerlink" title="第 1 步：将每个 ICD-10 编码映射为 ICD 章节（map_icd10_chapter）"></a>第 1 步：将每个 ICD-10 编码映射为 ICD 章节（<code>map_icd10_chapter</code>）</h3><p>ICD-10-CM 编码的首字母（以及 <code>D</code>、<code>H</code> 开头的两位数字）与大章节一一对应，代码直接按规则查表转换：</p>
+<ul>
+<li><code>I</code> 开头 $\rightarrow$ 第 <code>IX</code> 章（循环系统）；<code>E</code> 开头 $\rightarrow$ 第 <code>IV</code> 章（内分泌代谢）；<code>J</code> 开头 $\rightarrow$ 第 <code>X</code> 章（呼吸系统）；<code>K</code> 开头 $\rightarrow$ 第 <code>XI</code> 章（消化系统）。</li>
+<li><code>C</code> 开头或 <code>D00–D49</code> $\rightarrow$ 第 <code>II</code> 章（肿瘤）；<code>D50–D99</code> $\rightarrow$ 第 <code>III</code> 章（血液免疫）。</li>
+<li><code>L</code> $\rightarrow$ <code>XII</code>，<code>M</code> $\rightarrow$ <code>XIII</code>，<code>S/T</code> $\rightarrow$ <code>XIX</code>，<code>V/W/X/Y</code> $\rightarrow$ <code>XX</code>；<code>O/P/Q</code> $\rightarrow$ <code>XV/XVI/XVII</code>。</li>
+</ul>
+<h3 id="第-2-步：构造两个-7-维原始打分向量并做-L1-归一化"><a href="#第-2-步：构造两个-7-维原始打分向量并做-L1-归一化" class="headerlink" title="第 2 步：构造两个 7 维原始打分向量并做 L1 归一化"></a>第 2 步：构造两个 7 维原始打分向量并做 L1 归一化</h3><p>按 <code>taxonomy.json</code> 中 7 位专科专家的顺序，同时计算两路匹配信号：</p>
+<ul>
+<li>章节重叠向量 $\mathbf{c} \in \mathbb{R}^7$（<code>_build_code_score_vector</code>）：统计每个章节出现次数后，对第 $j$ 位专家，将其 <code>chapter_ids</code> 内所有章节的命中次数求和得到 $c_j$；若向量不全为 0，则除以总和做 L1 归一化得到分布 $\tilde{\mathbf{c} } = \mathbf{c} / \sum_{j=1}^7 c_j$。</li>
+<li>关键词匹配向量 $\mathbf{k} \in \mathbb{R}^7$（<code>_build_keyword_score_vector</code>）：从病历文本中抽取出诊断描述短语并转小写，统计第 $j$ 位专家的 <code>keypoints</code> 有多少个作为子串出现得到 $k_j$；若向量不全为 0，同样 L1 归一化得到 $\tilde{\mathbf{k} } = \mathbf{k} / \sum_{j=1}^7 k_j$。</li>
+</ul>
+<h3 id="第-3-步：加权融合得出最终专家得分（-combine-scores）"><a href="#第-3-步：加权融合得出最终专家得分（-combine-scores）" class="headerlink" title="第 3 步：加权融合得出最终专家得分（_combine_scores）"></a>第 3 步：加权融合得出最终专家得分（<code>_combine_scores</code>）</h3><p>使用 <code>routing_config.json</code> 中的权重 $w_c = 0.7$（ICD 章节权重）和 $w_k = 0.1$（关键词权重）进行加权求和，并按生效权重之和归一化：   </p>
+<script type="math/tex; mode=display">\mathbf{s} = \frac{w_c}{w_c + w_k}\tilde{\mathbf{c} } + \frac{w_k}{w_c + w_k}\tilde{\mathbf{k} } = 0.875\,\tilde{\mathbf{c} } + 0.125\,\tilde{\mathbf{k} }</script><p>如果某一信号全为 0，则只使用另一有效信号；如果两个信号都未命中任何专家，则退化为均匀分布 $\mathbf{s} = [\frac{1}{7}, \dots, \frac{1}{7}]$。   </p>
+<h3 id="第-4-步：阈值截断与-Top-3-稀疏激活（select-skills）"><a href="#第-4-步：阈值截断与-Top-3-稀疏激活（select-skills）" class="headerlink" title="第 4 步：阈值截断与 Top-3 稀疏激活（select_skills）"></a>第 4 步：阈值截断与 Top-3 稀疏激活（<code>select_skills</code>）</h3><p>把 7 位专家按综合得分 $\mathbf{s}$ 从高到低排序，记最高分为 $s_{(1)}$（主专科），次高分为 $s_{(2)}$，分差 $\Delta = s_{(1)} - s_{(2)}$，若 $\Delta &lt; 0.08$ 则判定为混合病例（<code>is_mixed = True</code>）。随后只考察排名前 <strong>3</strong> 的专家（<code>activate_top_n = 3, max_active_skills = 3</code>）：</p>
+<ul>
+<li>第 1 名（主专科）：无条件激活。</li>
+<li>第 2、3 名（副专科）：当且仅当同时满足两个条件时激活：<ol>
+<li>自身得分达标：$s_{(r)} \ge 0.12$（<code>min_skill_score</code>）；</li>
+<li>且至少满足以下三项之一：① 属于混合病例（<code>is_mixed == True</code>）；② 自身得分够高 $s_{(r)} \ge 0.15$（<code>secondary_score_floor</code>）；③ 紧跟主专科 $s_{(1)} - s_{(r)} \le 0.12$（<code>selection_margin</code>）。</li>
+</ol>
+</li>
+<li>最后在 <code>SafeRxAgent.run()</code> 中强制把常驻的 <code>universal_supportive</code>（$E_{\text{univ} }$）追加到列表末尾，因此每个患者最终激活 2～4 位专家。</li>
+</ul>
+</blockquote>
+<p><strong>结合例子说明：</strong></p>
+<blockquote>
+<p>假设有一名住院患者（共 2 次就诊），其诊断记录如下：</p>
+<ul>
+<li><strong>历史就诊 1</strong>：<code>[&quot;I25.1&quot;, &quot;E11.9&quot;]</code>（冠心病、2 型糖尿病）</li>
+<li><strong>当前就诊 2</strong>：<code>[&quot;I25.1&quot;, &quot;I48.91&quot;, &quot;I50.33&quot;, &quot;J18.9&quot;, &quot;N18.6&quot;]</code>（冠心病、房颤、急性心衰、肺炎、终末期肾病）</li>
+<li><strong>诊断文本</strong>：<code>&quot;coronary artery disease, type 2 diabetes mellitus, atrial fibrillation, acute systolic heart failure, pneumonia, end stage renal disease&quot;</code></li>
+</ul>
+<p>按源码顺序逐步计算：</p>
+<ol>
+<li><p><strong>提取并清洗 ICD 码</strong>（历史+当前展平、去点、不去重）：</p>
+<p>得到 7 个码：<code>[&quot;I251&quot;, &quot;E119&quot;, &quot;I251&quot;, &quot;I4891&quot;, &quot;I5033&quot;, &quot;J189&quot;, &quot;N186&quot;]</code>。</p>
+</li>
+<li><p><strong>映射到 ICD-10 章节并计数</strong>：</p>
+<ul>
+<li><code>I251</code>, <code>I251</code>, <code>I4891</code>, <code>I5033</code> $\rightarrow$ <code>IX</code>（共 <strong>4</strong> 次）</li>
+<li><code>E119</code> $\rightarrow$ <code>IV</code>（共 <strong>1</strong> 次）</li>
+<li><code>J189</code> $\rightarrow$ <code>X</code>（共 <strong>1</strong> 次）</li>
+<li><code>N186</code> $\rightarrow$ <code>XIV</code>（共 <strong>1</strong> 次，但不属于 7 个专家中的任何一个，后续求和不计入）</li>
+</ul>
+</li>
+<li><p><strong>构造 7 维向量</strong>（顺序为 <code>[ONC, ENDO, CVD, RESP, GI, MSK, OB]</code>）：</p>
+<ul>
+<li>章节原始向量 $\mathbf{c} = [0, 1, 4, 1, 0, 0, 0]$，总和为 6 $\implies$ 归一化 $\tilde{\mathbf{c} } = [0,\; 0.1667,\; 0.6667,\; 0.1667,\; 0,\; 0,\; 0]$。</li>
+<li>关键词命中：<code>ENDO</code> 命中 <code>&quot;diabetes&quot;</code>（1 次），<code>CVD</code> 命中 <code>&quot;coronary&quot;</code>, <code>&quot;atrial fibrillation&quot;</code>, <code>&quot;heart failure&quot;</code>（3 次），<code>RESP</code> 命中 <code>&quot;pneumonia&quot;</code>（1 次）。原始向量 $\mathbf{k} = [0, 1, 3, 1, 0, 0, 0]$，总和为 5 $\implies$ 归一化 $\tilde{\mathbf{k} } = [0,\; 0.20,\; 0.60,\; 0.20,\; 0,\; 0,\; 0]$。</li>
+</ul>
+</li>
+<li><p><strong>加权融合（$0.875\,\tilde{\mathbf{c} } + 0.125\,\tilde{\mathbf{k} }$）</strong>：</p>
+<ul>
+<li><code>CVD</code>：$0.875 \times \frac{4}{6} + 0.125 \times 0.6 = 0.5833 + 0.0750 = \mathbf{0.6583}$</li>
+<li><code>ENDO</code>：$0.875 \times \frac{1}{6} + 0.125 \times 0.2 = 0.1458 + 0.0250 = \mathbf{0.1708}$</li>
+<li><code>RESP</code>：$0.875 \times \frac{1}{6} + 0.125 \times 0.2 = 0.1458 + 0.0250 = \mathbf{0.1708}$</li>
+<li>其余 4 个专科均为 <code>0.0000</code>。</li>
+</ul>
+</li>
+<li><p><strong>稀疏激活判定</strong>：</p>
+<ul>
+<li>排序前 3 为 <code>CVD (0.6583)</code>、<code>ENDO (0.1708)</code>、<code>RESP (0.1708)</code>。</li>
+<li><code>CVD</code> 是第 1 名 $\rightarrow$ 激活。</li>
+<li><code>ENDO</code> 和 <code>RESP</code> 虽然与主专科分差高达 $0.4875$（不满足 <code>is_mixed</code> 也不满足 <code>selection_margin &lt;= 0.12</code>），但两者的得分 $0.1708$ 均超过了 <code>min_skill_score (0.12)</code> 且达到了 <code>secondary_score_floor (0.15)</code> $\rightarrow$ 均被激活。</li>
+<li>追加常驻支持专家 <code>SUP</code> $\rightarrow$ 最终激活子集 $A = {\text{CVD}, \text{ENDO}, \text{RESP}, \text{SUP}}$。</li>
+</ul>
+</li>
+</ol>
+</blockquote>
+<h3 id="4-3-2总结：专家对患者总结"><a href="#4-3-2总结：专家对患者总结" class="headerlink" title="4.3.2总结：专家对患者总结"></a>4.3.2总结：专家对患者总结</h3><p>输入的行记录（X$_T$）冗长且杂乱，每个专科关心的证据，都零散地混杂在大量不属于其管辖范围的条目之中，因此总结摘取并结构化与专业相关的部分，将$X_t$转化为各个专家开处方所需要的紧凑的病情描述.对于每个专家$E_i$，总结都将多次诊断记录转化为专家所需要的文本。摘要分为两部分：结构化摘要$s_i$和访问关系$P_i$</p>
+<p><strong>结构化关系$s_i$:</strong>一个药物相关证据的结构化总结包括:当前的问题,急性器官功能障碍,手术,护理记录,药物相关风险以及之前的处方</p>
+<p><strong>访问关系$P_i$:</strong>对既往就诊的结构化解释，将诊断、手术和处方药物联系起来，帮助区分持续用药与暂时性治疗。</p>
+<blockquote>
+<h3 id="一、模型如何进行结构总结（-s-i-）与访问关系总结（-rho-i-）"><a href="#一、模型如何进行结构总结（-s-i-）与访问关系总结（-rho-i-）" class="headerlink" title="一、模型如何进行结构总结（$s_i$）与访问关系总结（$\rho_i$）"></a><strong>一、模型如何进行结构总结（$s_i$）与访问关系总结（$\rho_i$）</strong></h3><h4 id="1-输入构建（-summarize）"><a href="#1-输入构建（-summarize）" class="headerlink" title="1. 输入构建（_summarize）"></a><strong>1. 输入构建（<code>_summarize</code>）</strong></h4><div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">SUMMARIZE 公共骨架</span><br><span class="line">You are the activated `&#123;skill_name&#125;` specialty module in a routed inpatient medication prediction system.</span><br><span class="line"></span><br><span class="line">Your job at this stage is to SUMMARIZE the patient record from the perspective of your specialty, so that your own medication generator can later predict ATC L4 medication classes for the CURRENT admission.</span><br><span class="line"></span><br><span class="line">## Specialty playbook</span><br><span class="line">&#123;summarize_template&#125;</span><br><span class="line"></span><br><span class="line">## Rules</span><br><span class="line">- Ground every statement in the patient record. Do not invent clinical details.</span><br><span class="line">- Do NOT predict medications at this stage. Only analyze what is documented.</span><br><span class="line">- Highlight risks and care-context factors that matter for your specialty.</span><br><span class="line">- For EACH prior visit, explain which diagnoses/procedures most likely led to which prior medications, and whether that indication is still active in the current admission (continuing) or was transient.</span><br><span class="line">- If there is no prior visit or no prior medication, say so explicitly in visit_rationales.</span><br><span class="line"></span><br><span class="line">## Patient Record</span><br><span class="line">&#123;patient_text&#125;</span><br><span class="line">&#123;diag_block&#125;</span><br><span class="line">&#123;prior_diag_block&#125;</span><br><span class="line">&#123;prior_meds_block&#125;</span><br><span class="line"></span><br><span class="line">Return strict JSON only:</span><br><span class="line">&#123; &quot;expertise&quot;, &quot;active_problems&quot;, &quot;acute_organ_dysfunction&quot;, &quot;procedures&quot;,</span><br><span class="line">  &quot;care_context&quot;, &quot;medication_relevant_risks&quot;, &quot;prior_prescriptions&quot;, &quot;visit_rationales&quot; &#125;</span><br></pre></td></tr></table></figure></div>
+<p>在 _summarize 中，系统为每个激活的专科（如 <code>cardiovascular</code>、<code>endocrine_metabolic</code>、<code>universal_supportive</code>）组装专属提示词：</p>
+<ol>
+<li>专科视角模板（<code>skill.summarize_template</code>）：读取对应技能目录下的 <code>summarize_template.md</code>（如 cardiovascular/summarize_template.md），规定该专科优先提取哪些临床特征，防止不同专科重复抽取无关信息。</li>
+<li>原始病历文本（<code>patient_text</code>）：去掉末尾预测提示语后的住院 EHR 文本。</li>
+<li>本次就诊诊断码（<code>diag_block</code>）：从 <code>records[&quot;diagnosis&quot;][-1]</code> 提取当前住院的 ICD-10 诊断码（最多前 30 个）。</li>
+<li>前次就诊诊断码（<code>prior_diag_block</code>）：若存在多次就诊记录（<code>len(diagnosis) &gt;= 2</code>），从 <code>records[&quot;diagnosis&quot;][0]</code> 提取前次住院的 ICD-10 诊断码。</li>
+<li>前次就诊用药及 ATC 层级路径（<code>prior_meds_block</code>）：通过 <code>_get_prior_med_codes</code> 从 <code>records[&quot;medication&quot;][0]</code> 提取前次住院的 ATC-L4（5 位）药物编码，并利用 <code>vocab.hierarchy_path(code)</code> 展开为完整药理层级（如 <code>C: Cardiovascular System → C07: Beta Blocking Agents → ... → C07AB: Beta blocking agents, selective</code>），帮助模型准确理解既往用药类别。</li>
+</ol>
+<h4 id="2-双重总结的-Schema-设计（同一次-JSON-输出包含两部分）"><a href="#2-双重总结的-Schema-设计（同一次-JSON-输出包含两部分）" class="headerlink" title="2. 双重总结的 Schema 设计（同一次 JSON 输出包含两部分）"></a><strong>2. 双重总结的 Schema 设计（同一次 JSON 输出包含两部分）</strong></h4><p>模型在 <code>temperature=0.0</code> 下被要求严格只总结事实、严禁在此阶段预测新药，输出一个包含 8 个字段的 JSON：</p>
+<ol>
+<li>结构总结 $s_i$（Typed Specialty Summary）：将非结构化病历抽取为固定临床维度的结构化视图（除 <code>visit_rationales</code> 外的全部字段）：<ul>
+<li><code>expertise</code>：当前专科名称</li>
+<li><code>active_problems</code>：与该专科相关的活动性诊断/问题（区分急性与慢性）</li>
+<li><code>acute_organ_dysfunction</code>：急性器官功能障碍（如 AKI、呼衰；无则为空列表）</li>
+<li><code>procedures</code>：本次住院与用药决策相关的操作或器械</li>
+<li><code>care_context</code>：照护场景与危重程度（如 MICU、术后病房、普通病房）</li>
+<li><code>medication_relevant_risks</code>：用药相关风险（如出血、肝肾功能不全、药物相互作用或过敏风险）</li>
+<li><code>prior_prescriptions</code>：逐条评估前次用药在本次是否仍有指征（格式：<code>ATC_L4_CODE: 名称 — still indicated? (yes/no/unclear)</code>）</li>
+</ul>
+</li>
+<li>访问关系总结 $\rho_i$（Visit Rationales）：即 <code>visit_rationales</code> 数组，专门刻画跨就诊（纵向病史）的“诊断/操作 → 既往用药 → 当前延续性”因果关系：<ul>
+<li><code>visit</code>：既往就诊索引或标签</li>
+<li><code>diagnoses_procedures</code>：该次既往就诊的关键诊断或操作</li>
+<li><code>medications</code>：该次既往就诊开具的 <code>ATC_L4_CODE</code> 列表</li>
+<li><code>rationale</code>：解释这些诊断/操作为何导致开具了对应既往药物</li>
+<li><code>status</code>：判断该适应症在当前住院中的状态，限定为 <code>&quot;continuing&quot;</code>（持续存在，倾向续用）、<code>&quot;transient&quot;</code>（一过性/已结束，可能停用）或 <code>&quot;unclear&quot;</code>（不明确）。若无既往就诊或既往用药，规则要求在 <code>visit_rationales</code> 中显式说明。</li>
+</ul>
+</li>
+</ol>
+</blockquote>
+<p>以<strong><code>case_10001</code></strong>为例</p>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">&#123;&quot;subject_id&quot;: 10001, &quot;input&quot;: &quot;Patient admitted with acute NSTEMI and heart failure exacerbation. diagnosis: Non-ST elevation myocardial infarction (I214), Essential hypertension (I10), Type 2 diabetes mellitus without complications (E119), Chronic kidney disease stage 3 (N183); procedures: Percutaneous transluminal coronary angioplasty; the patient was prescribed drugs: C07AB, C10AA. Then, the patient should be prescribed:&quot;, &quot;records&quot;: &#123;&quot;diagnosis&quot;: [[&quot;I10&quot;, &quot;E119&quot;], [&quot;I214&quot;, &quot;I10&quot;, &quot;E119&quot;, &quot;N183&quot;]], &quot;procedure&quot;: [[], [&quot;02703ZZ&quot;]], &quot;medication&quot;: [[&quot;C07AB&quot;, &quot;C10AA&quot;], [&quot;B01AB&quot;, &quot;B01AC&quot;, &quot;C07AB&quot;, &quot;C10AA&quot;, &quot;A10BA&quot;]]&#125;, &quot;target&quot;: [&quot;B01AB&quot;, &quot;B01AC&quot;, &quot;C07AB&quot;, &quot;C10AA&quot;, &quot;A10BA&quot;]&#125;</span><br></pre></td></tr></table></figure></div>
+<ol>
+<li>原始输入数据（节选关键字段）</li>
+</ol>
+<ul>
+<li>病历文本：急性非 ST 段抬高型心肌梗死（<code>I214</code>）、原发性高血压（<code>I10</code>）、2 型糖尿病无并发症（<code>E119</code>）、慢性肾病 3 期（<code>N183</code>），本次行经皮冠状动脉腔内成形术（PTCA）。</li>
+<li>既往就诊诊断（<code>diagnosis[0]</code>）：<code>[&quot;I10&quot;, &quot;E119&quot;]</code></li>
+<li>本次就诊诊断（<code>diagnosis[1]</code>）：<code>[&quot;I214&quot;, &quot;I10&quot;, &quot;E119&quot;, &quot;N183&quot;]</code></li>
+<li>既往就诊用药（<code>medication[0]</code>）：<code>[&quot;C07AB&quot;, &quot;C10AA&quot;]</code></li>
+</ul>
+<ol>
+<li>实际渲染后的 Summarize 提示词（节选自真实 trace case_10001.json 的 <code>Summarizer:cardiovascular</code> 节点）</li>
+</ol>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">You are the activated `Cardiovascular` specialty module in a routed inpatient medication prediction system.</span><br><span class="line"></span><br><span class="line">Your job at this stage is to SUMMARIZE the patient record from the perspective of your specialty, so that your own medication generator can later predict ATC L4 medication classes for the CURRENT admission.</span><br><span class="line"></span><br><span class="line">## Specialty playbook</span><br><span class="line">Prioritize:</span><br><span class="line">- rhythm problems, ischemic symptoms, decompensated heart failure, edema, chest pain, cardiomyopathy</span><br><span class="line">- blood pressure context, perfusion issues, diuresis needs, anticoagulation history</span><br><span class="line">- cardiac procedures or devices such as stents, CABG, valves, pacers, vascular interventions</span><br><span class="line"></span><br><span class="line">When present, capture:</span><br><span class="line">- evidence for rate control, antithrombotic continuation, diuresis, vasodilator use</span><br><span class="line">- cardiorenal interaction and respiratory consequences of fluid overload</span><br><span class="line"></span><br><span class="line">## Rules</span><br><span class="line">- Ground every statement in the patient record. Do not invent clinical details.</span><br><span class="line">- Do NOT predict medications at this stage. Only analyze what is documented.</span><br><span class="line">- Highlight risks and care-context factors that matter for your specialty.</span><br><span class="line">- For EACH prior visit, explain which diagnoses/procedures most likely led to which prior medications, and whether that indication is still active in the current admission (continuing) or was transient.</span><br><span class="line">- If there is no prior visit or no prior medication, say so explicitly in visit_rationales.</span><br><span class="line"></span><br><span class="line">## Patient Record</span><br><span class="line">Patient admitted with acute NSTEMI and heart failure exacerbation. diagnosis: Non-ST elevation myocardial infarction (I214), Essential hypertension (I10), Type 2 diabetes mellitus without complications (E119), Chronic kidney disease stage 3 (N183); procedures: Percutaneous transluminal coronary angioplasty; the patient was prescribed drugs: C07AB, C10AA.</span><br><span class="line"></span><br><span class="line">Current-visit ICD-10 diagnosis codes: I214, I10, E119, N183</span><br><span class="line"></span><br><span class="line">Prior-visit ICD-10 diagnosis codes: I10, E119</span><br><span class="line"></span><br><span class="line">Prior-visit medication codes (from the previous admission):</span><br><span class="line">  - C: Cardiovascular System → C07: Beta Blocking Agents → C07A: Beta Blocking Agents → C07AB: Beta blocking agents, selective</span><br><span class="line">  - C: Cardiovascular System → C10: Lipid Modifying Agents → C10A: Lipid Modifying Agents, Plain → C10AA: HMG CoA reductase inhibitors</span><br><span class="line"></span><br><span class="line">Return strict JSON only:</span><br><span class="line">&#123; ... &#125;</span><br></pre></td></tr></table></figure></div>
+<ol>
+<li>Summarizer 阶段返回的完整 JSON 输出示范</li>
+</ol>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">&#123;</span><br><span class="line">  &quot;expertise&quot;: &quot;Cardiovascular&quot;,</span><br><span class="line">  &quot;active_problems&quot;: [</span><br><span class="line">    &quot;Acute non-ST elevation myocardial infarction (I214) — acute coronary event&quot;,</span><br><span class="line">    &quot;Heart failure exacerbation — acute decompensation documented in admission text&quot;,</span><br><span class="line">    &quot;Essential hypertension (I10) — chronic cardiovascular comorbidity&quot;,</span><br><span class="line">    &quot;Chronic kidney disease stage 3 (N183) — chronic cardiorenal comorbidity&quot;,</span><br><span class="line">    &quot;Type 2 diabetes mellitus without complications (E119) — chronic metabolic ASCVD risk factor&quot;</span><br><span class="line">  ],</span><br><span class="line">  &quot;acute_organ_dysfunction&quot;: [</span><br><span class="line">    &quot;Acute myocardial injury / NSTEMI with heart failure exacerbation&quot;</span><br><span class="line">  ],</span><br><span class="line">  &quot;procedures&quot;: [</span><br><span class="line">    &quot;Percutaneous transluminal coronary angioplasty (PTCA)&quot;</span><br><span class="line">  ],</span><br><span class="line">  &quot;care_context&quot;: &quot;Acute inpatient admission for NSTEMI and heart failure exacerbation undergoing coronary intervention (PTCA); exact ICU vs. ward level not specified in record&quot;,</span><br><span class="line">  &quot;medication_relevant_risks&quot;: [</span><br><span class="line">    &quot;Cardiorenal risk: CKD stage 3 (N183) affects renal dosing and RAAS/diuretic/anticoagulant selection&quot;,</span><br><span class="line">    &quot;Thrombotic and bleeding balance in acute NSTEMI post-PTCA&quot;,</span><br><span class="line">    &quot;Hemodynamic / volume overload risk from heart failure exacerbation&quot;</span><br><span class="line">  ],</span><br><span class="line">  &quot;prior_prescriptions&quot;: [</span><br><span class="line">    &quot;C07AB: Beta blocking agents, selective — still indicated? (yes: ongoing hypertension plus new acute NSTEMI / heart failure context, pending hemodynamic tolerance)&quot;,</span><br><span class="line">    &quot;C10AA: HMG CoA reductase inhibitors — still indicated? (yes: chronic T2DM/HTN risk now compounded by acute NSTEMI and PTCA)&quot;</span><br><span class="line">  ],</span><br><span class="line">  &quot;visit_rationales&quot;: [</span><br><span class="line">    &#123;</span><br><span class="line">      &quot;visit&quot;: &quot;prior_visit_1&quot;,</span><br><span class="line">      &quot;diagnoses_procedures&quot;: [</span><br><span class="line">        &quot;Essential hypertension (I10)&quot;,</span><br><span class="line">        &quot;Type 2 diabetes mellitus without complications (E119)&quot;</span><br><span class="line">      ],</span><br><span class="line">      &quot;medications&quot;: [</span><br><span class="line">        &quot;C07AB&quot;,</span><br><span class="line">        &quot;C10AA&quot;</span><br><span class="line">      ],</span><br><span class="line">      &quot;rationale&quot;: &quot;C07AB (selective beta-blocker) was likely used for blood pressure/cardiovascular management in essential hypertension, and C10AA (statin) for cardiovascular risk reduction in hypertension with type 2 diabetes.&quot;,</span><br><span class="line">      &quot;status&quot;: &quot;continuing&quot;</span><br><span class="line">    &#125;</span><br><span class="line">  ]</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure></div>
+<ol>
+<li>经 <code>_split_summary()</code> 拆分后传给 <code>DrugGenerator:cardiovascular</code> 的实际结构</li>
+</ol>
+<p>在进入生成阶段时，代码会将上述 JSON 自动拆成两块注入提示词：</p>
+<ul>
+<li>结构总结（<code>Typed specialty summary</code>, $s_i$）：包含 <code>expertise</code>、<code>active_problems</code>、<code>acute_organ_dysfunction</code>、<code>procedures</code>、<code>care_context</code>、<code>medication_relevant_risks</code>、<code>prior_prescriptions</code> 共 7 个字段，供生成器判断当前住院新需求（如由 <code>NSTEMI + PTCA</code> 触发 <code>B01AB</code>/<code>B01AC</code>/<code>N02BA</code>，由 <code>heart failure exacerbation</code> 提示利尿/心衰管理，同时受 <code>CKD stage 3</code> 风险约束）。</li>
+<li>访问关系总结（<code>Visit rationales</code>, $\rho_i$）：仅保留 <code>visit_rationales</code> 数组。生成器看到 <code>prior_visit_1</code> 的 <code>I10 / E119 -&gt; [C07AB, C10AA]</code> 被判定为 <code>&quot;status&quot;: &quot;continuing&quot;</code>，便会依据提示词中的第 2 条证据优先级（<em>Prior-visit medications — continue unless the clinical situation warrants discontinuation</em>）将 <code>C07AB</code> 与 <code>C10AA</code> 延续纳入最终处方列表，并附带可审计的临床理由。</li>
+</ul>
+<h3 id="4-3-3生成：每个专家的药物推荐"><a href="#4-3-3生成：每个专家的药物推荐" class="headerlink" title="4.3.3生成：每个专家的药物推荐"></a>4.3.3生成：每个专家的药物推荐</h3><p>凭借对患者病情的聚焦视角，每位专家此时便可从“理解”转向“行动”，基于自身的专科范围提出药物建议。对于每个激活的专家$E_i$生成,通过结构化的总结$S_i$和诊断关系$P_i$和MEDI资源R中的诊断和候选药物之间的关联生成推荐药物.他还会参考患者原始记录$X_t$作为参考防止$s_i和p_i$缺失</p>
+<script type="math/tex; mode=display">
+M_i \leftarrow \text{GENERATE}(E_i, s_i, \rho_i, X_T, R)</script><p>同时生成也是通过提示词进行生成的</p>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">generate生成模板</span><br><span class="line">You are the medication generator for the `&#123;skill_name&#125;` expertise skill.</span><br><span class="line"></span><br><span class="line">This is a medication-list prediction task for the current admission. Work from your typed specialty summary, visit rationales, raw patient record, and routing context.</span><br><span class="line">Do not output guideline-only wish lists. Predict what is plausibly on the medication list.</span><br><span class="line"></span><br><span class="line">Task:</span><br><span class="line">- Predict which ATC L4 medication classes are likely PRESENT during the current admission.</span><br><span class="line">- Output ONLY ATC L4 class codes in 5-character format, for example `C10AA`.</span><br><span class="line">- Never output ingredient-level or product-level ATC codes longer than 5 characters.</span><br><span class="line">- If you think of a more specific code such as `J01CA04`, convert it to its parent ATC L4 class `J01CA`.</span><br><span class="line">- Map from clinical scene -&gt; plausible medication class, then choose the fitting ATC L4 code.</span><br><span class="line">- Do not leave the list empty when the summary clearly supports likely inpatient medication classes.</span><br><span class="line"></span><br><span class="line">Evidence priority (strongest to weakest):</span><br><span class="line">1) Explicit medication evidence in the summary or record.</span><br><span class="line">2) Prior-visit medications (if provided below) — continue unless the clinical situation warrants discontinuation.</span><br><span class="line">3) Procedure/device/care-context evidence.</span><br><span class="line">4) Current diagnoses/problems and acute organ dysfunction.</span><br><span class="line">5) Knowledge-base drug candidates (if provided below) — include when supported by the summary.</span><br><span class="line">6) Supportive inpatient medication priors only when they fit the documented scene.</span><br><span class="line"></span><br><span class="line">Routing context: &#123;routing_json&#125;</span><br><span class="line">Skill checklist: &#123;drug_pred_checklist&#125;</span><br><span class="line">Rationale template: &#123;report_template&#125;</span><br><span class="line">&#123;prior_meds_section&#125;</span><br><span class="line">&#123;medi2_section&#125;</span><br><span class="line">Typed specialty summary: &#123;expert_summary&#125;</span><br><span class="line">Visit rationales: &#123;visit_rationales&#125;</span><br><span class="line">Raw Patient Record: &#123;patient_text&#125;</span><br><span class="line"></span><br><span class="line">Return strict JSON only: &#123; &quot;should_prescribe&quot;: [...], &quot;assumptions&quot;: [...], &quot;alternatives&quot;: [...] &#125;</span><br></pre></td></tr></table></figure></div>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th><strong>公式符号</strong></th>
+<th><strong>论文中的定义</strong></th>
+<th><strong>源码中的真实对应物与数据格式</strong></th>
+<th><strong>核心作用</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>$E_i$</strong></td>
+<td>第 $i$ 位被激活的专科专家</td>
+<td><code>ExpertiseSkill</code> 对象，主要注入 <code>skill.drug_pred_checklist</code>（逐药触发/禁开红线清单）和 <code>skill.report_template</code>（理由写法模板）</td>
+<td>划定专科边界与临床规则：约束专家只开本领域药，并强制区分一线/二线及 <code>Block</code> 禁开条件</td>
+</tr>
+<tr>
+<td>$s_i$</td>
+<td>专科类型化摘要（Typed Summary）</td>
+<td><code>_split_summary()</code> 从上一步 JSON 中剔除 <code>visit_rationales</code> 后保留的字典，含 <code>active_problems</code>、<code>acute_organ_dysfunction</code>、<code>procedures</code>、<code>care_context</code>、<code>medication_relevant_risks</code>、<code>prior_prescriptions</code></td>
+<td>提供“聚焦视角”（focused view）：把杂乱原始病历提纯为本专科直接可用的结构化病情快照</td>
+</tr>
+<tr>
+<td>$\rho_i$</td>
+<td>既往就诊归因（Visit Rationales）</td>
+<td><code>_split_summary()</code> 提取出的 <code>visit_rationales</code> 列表，每条记录既往诊断/操作 $\to$ 旧药的因果联系，并打上 <code>continuing</code> / <code>transient</code> / <code>unclear</code> 状态标签</td>
+<td>辅助续方决策：帮模型分清哪些旧药对应持续慢病需要继续吃，哪些是既往急性临时用药应停掉</td>
+</tr>
+<tr>
+<td>$R$</td>
+<td>外部 MEDI 适应症知识库</td>
+<td><code>medi2.selective_lookup(icd_codes, high_precision_only=True, max_total=15, convergence_bonus=True)</code> 检索出的 Top-15 排序候选药</td>
+<td>外部医学证据召回：补足 LLM 参数记忆的盲区，捞回容易漏掉的细粒度 ATC-L4 药物</td>
+</tr>
+<tr>
+<td>$X_T$</td>
+<td>原始完整患者记录</td>
+<td><code>state.patient_text</code>（完整序列化 EHR 文本）+ <code>_build_prior_meds_block()</code> 格式化的既往用药完整 ATC 层级路径</td>
+<td>“残差连接”兜底：防止上游 <code>SUMMARIZE</code> 压缩过度导致细节丢失，供生成时回查原始记录</td>
+</tr>
+<tr>
+<td>$\mathcal{M}_i$</td>
+<td>该专家提出的候选药物集（输出）</td>
+<td>JSON 中的 <code>should_prescribe</code> 列表（每项含 5 位 <code>code</code>、<code>confidence</code>、<code>reason_from_input</code>），附带 <code>assumptions</code> 和 <code>alternatives</code> 字段</td>
+<td>提交给下游 <code>merge_outputs.py</code> 取并集，并由全局 <code>CRITIQUE</code> 审查剪枝</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">MEDI（MEDication Indication，药物适应症库）本质上是一张“疾病诊断  药物”多对多关系表，专门回答一个核心临床问题：“某个诊断（ICD 编码）可以用哪些药物来治疗，以及这条适应症证据有多可靠？”论文使用的 MEDI（具体对应 MEDI-2）整合了 RxNorm、MedlinePlus、SIDER 4.1、Mayo Clinic、WebMD 和 Wikipedia 六大生物医学与临床文本来源，通过本体对齐与自然语言处理抽取构建而成，包含 3,031 种药物 和 186,064 条适应症关系，同时覆盖 ICD-9-CM 和 ICD-10-CM 诊断编码。</span><br></pre></td></tr></table></figure></div>
+<p>主要参数有</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th><strong>列名（Header）</strong></th>
+<th><strong>存储内容</strong></th>
+<th><strong>格式示例</strong></th>
+<th><strong>在系统中的作用</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>CODE</code></strong></td>
+<td>ICD-10-CM 诊断编码（<strong>保留小数点</strong>）</td>
+<td><code>I21.4</code>、<code>N18.6</code>、<code>N30.01</code></td>
+<td>作为倒排索引的查找键（Key）</td>
+</tr>
+<tr>
+<td><strong><code>ATC</code></strong></td>
+<td>映射后的 5 位 ATC-L4 化学亚组编码</td>
+<td><code>B01AB</code>、<code>C07AB</code>、<code>C10AA</code></td>
+<td>核心推荐候选值；加载时强制校验 <code>len(atc) == 5</code></td>
+</tr>
+<tr>
+<td><strong><code>ATC_NAME</code></strong></td>
+<td>ATC-L4 药类英文标准名称</td>
+<td><code>Heparin group</code></td>
+<td>展示在提示词中，辅助 LLM 理解编码语义</td>
+</tr>
+<tr>
+<td><strong><code>DRUG_DESCRIPTION</code></strong></td>
+<td>MEDI2 原始具体药物名称（成分/药名）</td>
+<td><code>heparin</code>、<code>enoxaparin</code></td>
+<td>记录该 L4 亚组是由哪个具体药映射而来的</td>
+</tr>
+<tr>
+<td><strong><code>INDICATION_DESCRIPTION</code></strong></td>
+<td>该诊断对应的英文适应症文本描述</td>
+<td><code>Non-ST elevation (NSTEMI) myocardial infarction</code></td>
+<td>截取前 80 字符作为 <code>Evidence:</code> 注入 Prompt</td>
+</tr>
+<tr>
+<td><strong><code>HIGH_PRECISION_SUBSET</code></strong></td>
+<td>是否属于高精度子集（HPS）的布尔标记</td>
+<td><code>TRUE</code> / <code>FALSE</code></td>
+<td>质量开关；系统全流程仅采用 <code>TRUE</code> 的高可信条目</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h4 id="MEDI是怎么使用的"><a href="#MEDI是怎么使用的" class="headerlink" title="MEDI是怎么使用的"></a>MEDI是怎么使用的</h4><p>一.把 31 MB CSV 变成内存倒排表</p>
+<p>程序启动时，<code>load_medi2(&quot;data/MEDI2_with_ATC_ICD10.csv&quot;)</code> 会逐行读取预处理好的 MEDI2 表格，只保留 ATC 长度严格等于 5 位（即 ATC-L4） 的合法条目，构建一个以 ICD-10 编码为 Key 的 Python 字典</p>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">Key：带小数点的 ICD-10 诊断编码（如 &quot;I21.4&quot;、&quot;N18.6&quot;）。</span><br><span class="line"></span><br><span class="line">Value：该诊断对应的候选药物列表，每条记录保留 5 个字段——atc（5位 L4 码）、atc_name（药类名称）、drug（示例药名）、indication（适应症文本描述）和 high_precision（布尔值，判断 HIGH_PRECISION_SUBSET == &quot;TRUE&quot;）。</span><br><span class="line"></span><br><span class="line">高精度过滤：整个系统在所有检索调用中都默认开启 high_precision_only=True，只采用 MEDI2 的高精度子集（HPS），避免把噪声极大的弱关联塞进模型上下文。</span><br></pre></td></tr></table></figure></div>
+<p>加入内存的字典形态</p>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">&#123;</span><br><span class="line">  &quot;I21.4&quot;: [</span><br><span class="line">    &#123;</span><br><span class="line">      &quot;atc&quot;: &quot;B01AB&quot;,</span><br><span class="line">      &quot;atc_name&quot;: &quot;Heparin group&quot;,</span><br><span class="line">      &quot;drug&quot;: &quot;heparin&quot;,</span><br><span class="line">      &quot;indication&quot;: &quot;Non-ST elevation (NSTEMI) myocardial infarction&quot;,</span><br><span class="line">      &quot;high_precision&quot;: True</span><br><span class="line">    &#125;,</span><br><span class="line">    &#123;</span><br><span class="line">      &quot;atc&quot;: &quot;C07AB&quot;,</span><br><span class="line">      &quot;atc_name&quot;: &quot;Beta blocking agents, selective&quot;,</span><br><span class="line">      &quot;drug&quot;: &quot;metoprolol&quot;,</span><br><span class="line">      &quot;indication&quot;: &quot;Non-ST elevation (NSTEMI) myocardial infarction&quot;,</span><br><span class="line">      &quot;high_precision&quot;: True</span><br><span class="line">    &#125;,</span><br><span class="line">    ...</span><br><span class="line">  ],</span><br><span class="line">  &quot;N18.6&quot;: [</span><br><span class="line">    &#123;</span><br><span class="line">      &quot;atc&quot;: &quot;B03XA&quot;,</span><br><span class="line">      &quot;atc_name&quot;: &quot;Other antianemic preparations&quot;,</span><br><span class="line">      &quot;drug&quot;: &quot;epoetin alfa&quot;,</span><br><span class="line">      &quot;indication&quot;: &quot;End stage renal disease&quot;,</span><br><span class="line">      &quot;high_precision&quot;: True</span><br><span class="line">    &#125;,</span><br><span class="line">    ...</span><br><span class="line">  ]</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure></div>
+<p><strong>二.检索与打分机制</strong></p>
+<ol>
+<li>四级编码回退匹配（<code>_candidate_keys</code>）</li>
+</ol>
+<p>患者 EHR 记录里的 ICD-10 码通常不带小数点（如 <code>I214</code>、<code>N3001</code>），而 MEDI2 表格里存储的是带小数点的码（如 <code>I21.4</code>、<code>N30.01</code>）。为了防止查不到，代码会为每个输入诊断按“从最精确到最宽泛”依次生成最多 4 个候选 Key，一旦命中高精度条目就立刻 <code>break</code> 停止回退：</p>
+<blockquote>
+<p>全码插点（<code>clean[:3] + &quot;.&quot; + clean[3:]</code>）：如 <code>N186</code> $\to$ <code>N18.6</code>（设计精确分 = 3）</p>
+<p>插点留两位小数（<code>clean[:3] + &quot;.&quot; + clean[3:5]</code>）：如 <code>N30010</code> $\to$ <code>N30.01</code>（设计精确分 = 3）</p>
+<p>原始无点码（<code>clean</code>）：如 <code>N186</code>（设计精确分 = 2）</p>
+<p>前 3 位大类回退（<code>clean[:3]</code>）：如 <code>N186</code> $\to$ <code>N18</code>（设计精确分 = 1）   </p>
+</blockquote>
+<ol>
+<li>多诊断收敛加分公式（<code>selective_lookup</code>）</li>
+</ol>
+<p>一名重症患者往往有十几条当前诊断，可能查出上百个候选药。代码用以下打分公式给每个候选 ATC-L4 药物排序，并只保留 Top-15：</p>
+<script type="math/tex; mode=display">
+\text{Score}(a) = \text{Specificity}_{\max}(a) + 2 \times \max\big(m(a) - 1,\; 0\big)</script><p>其中：</p>
+<ul>
+<li>$\text{Specificity}_{\max}(a)$ 是药物 $a$ 在所有命中诊断中拿到的最高匹配精确分（1～3 分）；</li>
+<li>$m(a)$ 是该患者当前就诊中指向同一药物 $a$ 的不同 ICD-10 诊断个数（去重后）；每多 1 个独立诊断共同指向该药物，就额外获得 <code>+2</code> 分收敛奖励（Convergence Bonus）；</li>
+<li>最后按 <code>(-score, atc)</code> 降序排列，截断返回前 15 个药物。</li>
+</ul>
+<p>返回的15个药物的字典</p>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">[</span><br><span class="line">  &#123;</span><br><span class="line">    &quot;icd_code&quot;: &quot;I214&quot;,</span><br><span class="line">    &quot;matched_key&quot;: &quot;I21.4&quot;,</span><br><span class="line">    &quot;atc&quot;: &quot;C07AB&quot;,</span><br><span class="line">    &quot;atc_name&quot;: &quot;Beta blocking agents, selective&quot;,</span><br><span class="line">    &quot;drug&quot;: &quot;metoprolol&quot;,</span><br><span class="line">    &quot;indication&quot;: &quot;Non-ST elevation (NSTEMI) myocardial infarction&quot;,</span><br><span class="line">    &quot;score&quot;: 5,</span><br><span class="line">    &quot;supporting_icd_codes&quot;: [&quot;I214&quot;, &quot;I5033&quot;]</span><br><span class="line">  &#125;,</span><br><span class="line">  &#123;</span><br><span class="line">    &quot;icd_code&quot;: &quot;I214&quot;,</span><br><span class="line">    &quot;matched_key&quot;: &quot;I21.4&quot;,</span><br><span class="line">    &quot;atc&quot;: &quot;B01AB&quot;,</span><br><span class="line">    &quot;atc_name&quot;: &quot;Heparin group&quot;,</span><br><span class="line">    &quot;drug&quot;: &quot;heparin&quot;,</span><br><span class="line">    &quot;indication&quot;: &quot;Non-ST elevation (NSTEMI) myocardial infarction&quot;,</span><br><span class="line">    &quot;score&quot;: 3,</span><br><span class="line">    &quot;supporting_icd_codes&quot;: [&quot;I214&quot;]</span><br><span class="line">  &#125;</span><br><span class="line">]</span><br></pre></td></tr></table></figure></div>
+<blockquote>
+<p>具体数值算例</p>
+<p>假设某患者当前就诊有 3 个诊断：<code>[&quot;I214&quot;, &quot;I5033&quot;, &quot;E119&quot;]</code>（非 ST 段抬高心梗、急性收缩性心衰、2 型糖尿病）：</p>
+<ul>
+<li>查 <code>I214</code>：生成 Key <code>I21.4</code> 命中高精度条目 $\to$ 捞出 <code>B01AB</code>（肝素，精确分 3）、<code>C07AB</code>（选择性 $\beta$ 阻滞剂，精确分 3）、<code>C10AA</code>（他汀，精确分 3）。</li>
+<li>查 <code>I5033</code>：生成 Key <code>I50.33</code> 未命中，尝试 <code>I50.3</code> 未命中，回退到前 3 位大类 <code>I50</code> 命中 $\to$ 捞出 <code>C03CA</code>（袢利尿剂，回退精确分 1）、<code>C07AB</code>（选择性 $\beta$ 阻滞剂，回退精确分 1）。</li>
+<li>查 <code>E119</code>：生成 Key <code>E11.9</code> 命中 $\to$ 捞出 <code>A10BA</code>（二甲双胍，精确分 3）、<code>C10AA</code>（他汀，精确分 3）。</li>
+<li>汇总打分排序：<ul>
+<li><code>C07AB</code>：被 <code>I214</code>（3分）和 <code>I5033</code>（1分）两个诊断支持 $\implies \text{Score} = \max(3, 1) + 2 \times (2 - 1) = \mathbf{5}$ 分，并附带 <code>supporting_icd_codes = [&quot;I214&quot;, &quot;I5033&quot;]</code>；</li>
+<li><code>C10AA</code>：被 <code>I214</code>（3分）和 <code>E119</code>（3分）两个诊断支持 $\implies \text{Score} = 3 + 2 \times (2 - 1) = \mathbf{5}$ 分；</li>
+<li><code>B01AB</code>、<code>A10BA</code>：单诊断精确命中 $\implies \text{Score} = \mathbf{3}$ 分；</li>
+<li><code>C03CA</code>：单诊断大类回退命中 $\implies \text{Score} = \mathbf{1}$ 分。</li>
+</ul>
+</li>
+</ul>
+<p>这样既把多病共指的核心用药（<code>C07AB</code>、<code>C10AA</code>）顶到了最前面，又避免把长尾低置信度药物塞爆 Prompt。   </p>
+</blockquote>
+<h3 id="4-3-4评价：全局评价和调节"><a href="#4-3-4评价：全局评价和调节" class="headerlink" title="4.3.4评价：全局评价和调节"></a>4.3.4评价：全局评价和调节</h3><p>单个专家只能将关注放在部分处方上，这些专家的处方可能重叠，省略跨专科背景，或包含局部合理但是对于完整的患者记录支撑性较弱的处方.评价环节会使用不同专家专属的总结$S_i$，诊断关系$P_i$,适应症证据R和完整的患者记录$X_T$检查这些所有的专家的提案,然后将各个专家的候选处方融合,删除重复的候选处方,去除缺少患者病历充分支撑的处方</p>
+<script type="math/tex; mode=display">
+\tilde{M} \leftarrow \text{CRITIQUE}(\{\mathcal{M}_i, s_i, \rho_i\}_{i \in A}, X_T, R).</script><div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">评价提示词模板</span><br><span class="line">You are the attending physician critique for a routed team of specialist medication experts. Each activated expert has summarized the patient and proposed ATC L4 medication classes for this inpatient admission. Your job is to produce the FINAL medication list by merging the proposals and removing codes that are not well-supported.</span><br><span class="line"></span><br><span class="line">## Expert summaries and proposals (含每位专家的 summary、visit_rationales、critic_focus、proposed codes)</span><br><span class="line">&#123;expert_proposals&#125;</span><br><span class="line">&#123;prior_block&#125;</span><br><span class="line">&#123;medi2_block&#125;</span><br><span class="line">## Raw Patient Record</span><br><span class="line">&#123;patient_text&#125;</span><br><span class="line">## Union of all proposed codes</span><br><span class="line">&#123;union_codes&#125;</span><br><span class="line"></span><br><span class="line">## Instructions</span><br><span class="line">1. KEEP a code if: concrete patient-specific reason from ≥1 expert OR ongoing prior-visit med OR plausible supportive/prophylactic inpatient med.</span><br><span class="line">2. REMOVE a code only if it is unsupported by the record AND has no plausible inpatient reason.</span><br><span class="line">3. Do NOT remove a code just because it is outside one specialist&#x27;s scope. Apply each specialty&#x27;s critique focus to the codes that specialty proposed.</span><br><span class="line">4. Remove duplicates only when two codes clearly share the same therapeutic intent without added benefit.</span><br><span class="line">5. When in doubt, keep the code.</span><br><span class="line">6. Do not add codes outside the union.</span><br></pre></td></tr></table></figure></div>
+<blockquote>
+<p><strong>第一步：确定性并集去重与共识加权（<code>src/saferx/orchestrator/merge_outputs.py</code>）</strong></p>
+<p>“合并重复候选（<code>merges duplicate candidates</code>）”在代码里根本不消耗 LLM 算力，而是由 <code>merge_skill_outputs()</code> 以 <code>code</code> 为键建立哈希表完成精确去重：把所有专家的 <code>should_prescribe</code> 合并为统一并集 <code>union_codes</code>，记录每个药被哪些专家支持（<code>supporting_skills</code>）并拼接各自理由；同时执行一条共识加权公式——每多 1 位专家共同提名，该药置信度在最高分基础上叠加 <code>+0.05</code>（上限 <code>1.0</code>），即 $\min\big(1.0,\; \max_i \text{conf}_i + 0.05 \times (\text{支持专家数} - 1)\big)$。</p>
+<p><strong>第二步：主治医师全局审查与保守剪枝（<code>src/saferx/orchestrator/run_pipeline.py</code> 的 <code>_critique</code>）</strong></p>
+<p>将去重后的候选并集连同以下全部上下文一次性拼入 Prompt，以确定性温度 <code>temperature=0.0</code> 调用 1 次 LLM：</p>
+<ul>
+<li>每位激活专家的专科摘要 $s_i$、既往就诊归因 $\rho_i$、提案列表（含置信度与理由）以及论文正文未细讲的各专科专属审查清单 <code>critic_focus.md</code>；</li>
+<li>患者既往用药清单 <code>prior_meds</code>、MEDI2 适应症证据 $R$（Top-15）以及原始完整病历 $X_T$。</li>
+</ul>
+<p><strong>三条代码级硬约束（防幻觉与防误删）</strong></p>
+<ul>
+<li>保守保留原则：Prompt 明确规定“只要有一位专家给出具体患者级证据、属于持续中的既往用药或符合场景的住院支持药就保留，存疑时优先保留（When in doubt, keep the code）”。</li>
+<li>严格只删不增：解析模型输出的 <code>retained_codes</code> 时，代码强制校验 <code>if code and code in union_set</code>，彻底杜绝主治医师在并集之外凭空编造新药。</li>
+<li>异常安全兜底：万一 LLM 输出格式损坏或 <code>kept_set</code> 为空，程序不会把处方清空，而是自动回退保留完整的合并并集。 </li>
+</ul>
+</blockquote>
+<h2 id="4-4安全性验证"><a href="#4-4安全性验证" class="headerlink" title="4.4安全性验证"></a>4.4安全性验证</h2><p>SafeRx-Agent会对每个生成的候选药物进行核实，因为临床上合理的药物仍可能带来联合处方或疾病相关的安全风险。安全性验证将候选药物集$\tilde{M}$作为输入,不生成新的药物推荐.它使用DDI($M_{DDI}$)和禁忌矩阵($M_{Contra}$)</p>
+<blockquote>
+<p>资源与矩阵加载（<code>load_resources</code>）：将离线构建的二值/加权 DDI 矩阵、二值/加权禁忌症矩阵、ATC-L4 词表与 MEDI2 适应症库载入内存，并预计算每种药物的全局 DDI 度数。</p>
+<p>第一阶段 <code>FINDFLAGS</code>（<code>get_ddi_pairs</code> + <code>get_contra_pairs</code>）：纯符号矩阵检索，找出所有触发风险的药—药对和药—病对；若无任何警报则直接短路跳过 LLM。</p>
+<p>第二阶段 <code>VERIFY</code>（<code>build_user_prompt</code> + <code>parse_llm_response</code>）：将病历、候选药、所有警报证据以及涉险药的适应症证据拼入单次 Prompt，由扮演“临床药师”的 LLM 裁决保留（<code>Ret</code>）或移除（<code>Rem</code>），并通过代码硬护栏确保“只删警报药、绝不新增或替换”。</p>
+<p>审计报告与指标结算（<code>update_report</code> + <code>aggregate</code>）：将裁决理由写入可追溯报告，并计算过滤前后的 GT 归一化 <code>DDI-B/W</code> 与 <code>Contra-B/W</code> 指标。  </p>
+</blockquote>
+<p>首先进行资源加载</p>
+<blockquote>
+<p>DDI 矩阵（<code>ddi_b</code>, <code>ddi_w</code>）：从 <code>data/ddi_all_binary_A_final.pkl</code> 和 <code>data/ddi_all_weighted_A_final.pkl</code> 读取的对称二维 NumPy 数组（维度约 $300 \times 300$，行列索引由 <code>data/med_vocab_300.json</code> 的 <code>drug_to_index</code> 映射）。</p>
+<p>全局 DDI 度数（<code>deg</code>）：代码中用一行字典推导式预计算了每个药物的全局相互作用度数：</p>
+<div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="code"><pre><span class="line">deg = &#123;d: <span class="built_in">int</span>(ddi_b[i].<span class="built_in">sum</span>()) <span class="keyword">for</span> d, i <span class="keyword">in</span> d2i.items()&#125;</span><br></pre></td></tr></table></figure></div>
+<p>这个 <code>deg[d]</code> 衡量的是药物 <code>d</code> 在整个 TWOSIDES 知识库中一共与多少种其他药物存在已知相互作用——度数越高，说明该药越容易引发广泛配伍冲突（是典型的“高危惹祸药”），这正是论文中所说的 <code>DDI degree</code> 证据。</p>
+<p>禁忌症矩阵（<code>contra_b</code>, <code>contra_w</code>）：从 <code>data/contraind_all_binary_atc_icd.csv</code> 和 <code>contraind_all_weighted_atc_icd.csv</code> 读取的 <code>pandas.DataFrame</code>，行索引为 5 位 ATC-L4 药物编码，列索引为当前就诊的 ICD-10 诊断编码。</p>
+<p>患者当前诊断与既往用药：从 <code>patient_jsonl</code> 中提取当前（最后一次）就诊的诊断列表 <code>dx[-1]</code> 存入 <code>by_sid</code>；从 <code>eval_overlay_*.json</code> 中读取 <code>evaluated_pred_codes</code>（即候选集 $\tilde{\mathcal{M} }$）和 <code>prior_meds</code>（既往就诊用过的 ATC-L4 编码集合，即 <code>prior-prescription status</code>）。 </p>
+</blockquote>
+<h3 id="FINDFLAG-FINDFLAG-基于矩阵的证据收集"><a href="#FINDFLAG-FINDFLAG-基于矩阵的证据收集" class="headerlink" title="FINDFLAG(FINDFLAG):基于矩阵的证据收集"></a>FINDFLAG(FINDFLAG):基于矩阵的证据收集</h3><p>将候选药物集合 $\tilde{\mathcal{M} }$ 与药物相互作用矩阵 $\mathbf{M}_{\text{DDI} }$ 及禁忌症矩阵 $\mathbf{M}_{\text{Contra} }$ 进行比对扫描，以收集风险标记集合 $\mathcal{F}$。每条风险标记表示为三元组 $f = (m_f, rel_f, evid_f)$，其中 $m_f$ 为被标记的涉险药物，$rel_f \in {\text{DDI}, \text{CONTRA}}$ 为触发的安全风险关系类型（药物相互作用或禁忌症），而 $evid_f$ 则包含病例级上下文证据，例如全局 DDI 度数（DDI degree）以及既往处方状态（prior-prescription status）。 </p>
+<blockquote>
+<p>对应伪代码第 6 行 $\mathcal{F} \leftarrow \text{FINDFLAGS}(\tilde{\mathcal{M} }, X_T, \mathbf{M}_{\text{DDI} }, \mathbf{M}_{\text{Contra} })$，源码将其拆为两个纯查表函数（耗时 $&lt;0.01$ 秒，0 次 LLM 调用）：</p>
+<ul>
+<li><p>药—药相互作用扫描（<code>get_ddi_pairs</code>）：</p>
+<p>先过滤出存在于词表 <code>d2i</code> 中的候选药 <code>preds_in</code>，然后用双重循环枚举所有无序两两组合 $(a, b)$（<code>i &lt; j</code>），查询二值矩阵 <code>ddi_b[d2i[a], d2i[b]] &gt; 0</code>。一旦命中，便打包成四元组 <code>(a, b, deg[a], deg[b])</code>，同时携带两味药各自的全局 DDI 度数。</p>
+</li>
+<li><p>药—病禁忌症扫描（<code>get_contra_pairs</code>）：</p>
+<p>筛选出存在于禁忌症矩阵列索引中的当前诊断 <code>dxs</code>，对每个候选药取前 5 位 ATC-L4 码 <code>c4</code>，遍历所有当前诊断检查 <code>contra_b.loc[c4, dx] &gt; 0</code>。命中则记录二元组 <code>(c4, dx)</code>。</p>
+</li>
+<li><p>汇总涉险药物集合与零警报短路(即没有触发冲突药物警报,将后面处理程序(短路)屏蔽)：</p>
+<p><code>flagged_codes(ddi_pairs, contra_pairs)</code> 将所有出现在 <code>ddi_pairs</code>（包含 $a$ 和 $b$ 双方）或 <code>contra_pairs</code> 中的药物收集为集合 <code>flagged</code>。紧接着代码执行一道关键短路判断：</p>
+</li>
+</ul>
+  <div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">if</span> <span class="keyword">not</span> ddi_pairs <span class="keyword">and</span> <span class="keyword">not</span> contra_pairs:</span><br><span class="line">    filtered = <span class="built_in">list</span>(preds)</span><br><span class="line">    llm_raw = <span class="string">&quot;&quot;</span></span><br></pre></td></tr></table></figure></div>
+<p>  即只要候选处方没有触发任何矩阵警报，完全不调用 LLM，直接全量保留原处方。   </p>
+<p><strong>当发生药物冲突时:</strong></p>
+<p>当 <code>ddi_pairs</code> 或 <code>contra_pairs</code> 任意一个非空（即触发了矩阵警报）时，系统不会简单粗暴地“凡报警必删药”，而是进入 <code>scripts/llm_safety_filter.py</code> 的 <code>else</code> 分支，完整走完“补查适应症 $\to$ 拼装 6 段式审计上下文 $\to$ 单次确定性 LLM 药师裁决 $\to$ 代码级硬护栏解析 $\to$ 写入可追溯报告”</p>
+<h3 id="第-1-步：锁定涉险药物并反查-MEDI-适应症证据"><a href="#第-1-步：锁定涉险药物并反查-MEDI-适应症证据" class="headerlink" title="第 1 步：锁定涉险药物并反查 MEDI 适应症证据"></a>第 1 步：锁定涉险药物并反查 MEDI 适应症证据</h3><p>代码先用 <code>flagged_codes(ddi_pairs, contra_pairs)</code> 提取出所有涉险药物集合 <code>flagged</code>（注意：只要触发 DDI，配对中的 $A$ 和 $B$ 双方都会进入 <code>flagged</code>；触发禁忌症的药物也会进入 <code>flagged</code>）。紧接着，调用 <code>get_indication_evidence(medi2, dx, flagged)</code>，拿患者当前就诊的 ICD-10 诊断去查 MEDI2 高精度库，只过滤出针对 <code>flagged</code> 药物的适应症证据。这样做的目的很直接：让下游药师在决定“该不该删这个高危药”之前，先看清它到底是不是用来治当前主病的刚需药。   </p>
+<h3 id="第-2-步：动态拼装-6-段式“临床药师审方单”（build-user-prompt）"><a href="#第-2-步：动态拼装-6-段式“临床药师审方单”（build-user-prompt）" class="headerlink" title="第 2 步：动态拼装 6 段式“临床药师审方单”（build_user_prompt）"></a>第 2 步：动态拼装 6 段式“临床药师审方单”（<code>build_user_prompt</code>）</h3><p>代码把与该病例安全裁决相关的全部信息打包进同一个 User Prompt（而非按警报逐条多次调用），结构固定为 6 个区块：</p>
+<ul>
+<li><code>## Patient record</code>：去除预测后缀后的完整患者病历文本 $X_T$。</li>
+<li><code>## Predicted drugs</code>：当前全部候选药列表，每项写明 <code>编码: 药类名称</code>，若该药存在于 <code>prior_meds</code>（既往用药）中，行尾会自动贴上 <code>[PRIOR-MED]</code> 标签。</li>
+<li><code>## Prior medications</code>：单独列出患者上次住院的所有用药，方便模型核对延续性。</li>
+<li><code>## Drug-Drug Interaction (DDI) pairs detected</code>：列出每一对命中的 DDI，并把预计算好的全局 DDI 度数（<code>degree</code>，该药在整个 TWOSIDES 矩阵中和多少种药有冲突）以及 <code>[PRIOR]</code> 标签一并标注出来，例如 <code>B01AB (Heparin group, degree=42) [PRIOR] ↔ N02BA (Salicylic acid and derivatives, degree=38)</code>。</li>
+<li><code>## Contraindication pairs detected</code>：列出每一对药—病禁忌，例如 <code>A02BB (Prostaglandins) ↔ diagnosis O80</code>。</li>
+<li><code>## Indication evidence for flagged drugs (MEDI)</code>：列出第 1 步反查出的适应症支撑；如果查不到，会明确打印 <code>(no indication evidence found for the flagged drugs)</code>，给药师释放“该药缺乏当前明确适应症”的负向信号。   </li>
+</ul>
+<h3 id="第-3-步：单次确定性-LLM-裁决（7-条临床规则权衡）"><a href="#第-3-步：单次确定性-LLM-裁决（7-条临床规则权衡）" class="headerlink" title="第 3 步：单次确定性 LLM 裁决（7 条临床规则权衡）"></a>第 3 步：单次确定性 LLM 裁决（7 条临床规则权衡）</h3><p>系统以 <code>temperature = 0.0</code>（确保决策确定性）发起一次 LLM 调用，将角色设定为“临床药师安全审查员（clinical pharmacist safety reviewer）”，并在 <code>SYSTEM_PROMPT</code> 中硬性注入了 7 条裁决准则：</p>
+<ol>
+<li>既往用药优先保留：带有 <code>[PRIOR-MED]</code> 标签的药（患者入院前就在吃，说明大概率耐受），除非相互作用极度严重，否则倾向保留（<code>RETAIN</code>）。</li>
+<li>DDI 冲突“择劣删一”：遇到一对药物发生 DDI 时，不要把两味药全删掉，而是优先删除全局 DDI 度数更高（更易惹祸）且临床必要性更低的那一个。</li>
+<li>诊断禁忌“默认删除”：药物与患者当前活动性诊断存在禁忌症时，默认移除（<code>REMOVE</code>），除非它属于既往长期用药且临床获益明确大于风险。</li>
+<li>结合语境综合拍板：如果病历语境或 MEDI 适应症证据明确支持使用（例如既往已耐受的组合、或有确凿适应症），则保留；如果风险缺乏患者级理由支撑，则移除。</li>
+<li>严守边界：只有 <code>flagged</code> 里的涉险药可以被删除，严禁新增药物，也严禁建议替代药。</li>
+<li>保守慎删：只删除有明确安全信号的药，绝不单纯因为某个药有较低的 DDI 度数就将其删除。</li>
+<li>严格 JSON 输出：要求只返回包含 <code>kept_drugs</code>（保留列表）和 <code>removed_drugs</code>（移除对象列表，每项含 <code>code</code> 与 <code>reason</code>）的纯 JSON。</li>
+</ol>
+<p>此外，外层还包了 <code>try ... except</code> 异常捕获：如果网络超时或 API 报错，程序不会中断，而是安全回退为原样保留 <code>preds</code> 并记录错误日志。   </p>
+<h3 id="第-4-步：代码级硬护栏解析与集合减法（parse-llm-response）"><a href="#第-4-步：代码级硬护栏解析与集合减法（parse-llm-response）" class="headerlink" title="第 4 步：代码级硬护栏解析与集合减法（parse_llm_response）"></a>第 4 步：代码级硬护栏解析与集合减法（<code>parse_llm_response</code>）</h3><p>大模型返回文本后，代码绝不直接拿 LLM 返回的 <code>kept_drugs</code> 当最终结果，而是经过四层确定性校验与过滤：</p>
+<ol>
+<li><p>清洗输出：先用正则剥离推理模型（如 Qwen3）可能夹带的 <code>&lt;think&gt;...&lt;/think&gt;</code> 思考过程和 Markdown 代码块围栏，再解析 JSON；如果 JSON 损坏无法解析，直接回退保留完整原始处方 <code>list(original_preds)</code>。</p>
+</li>
+<li><p>提取拟删集合 <code>removed</code>：优先读取 <code>removed_drugs</code> 列表并统一转成大写前 5 位 ATC-L4 码；如果模型没按要求给 <code>removed_drugs</code> 而只给了 <code>kept_drugs</code>，则自动做差集反推 <code>removed = &#123;p for p in flagged if _norm(p) not in kept_set&#125;</code>。</p>
+</li>
+<li><p>“只删涉险药、绝不加药”：</p>
+<div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="code"><pre><span class="line"><span class="keyword">return</span> [p <span class="keyword">for</span> p <span class="keyword">in</span> original_preds <span class="keyword">if</span> <span class="keyword">not</span> (p <span class="keyword">in</span> flagged <span class="keyword">and</span> _norm(p) <span class="keyword">in</span> removed)]</span><br></pre></td></tr></table></figure></div>
+<p>这一行列表推导式同时起到了三道硬护栏作用：</p>
+<ul>
+<li>未报警药物绝对免疫：即使 LLM 产生幻觉把一个没报警的安全药塞进 <code>removed_drugs</code>，因为 <code>p in flagged</code> 为 <code>False</code>，它依然会被完整保留。</li>
+<li>杜绝私自加药/换药：循环只遍历 <code>original_preds</code>，哪怕 LLM 在 <code>kept_drugs</code> 里偷偷加了新药或替代药，也会被完全无视。</li>
+<li>保持原有顺序：过滤后剩余药物的排列顺序与上游一致。   </li>
+</ul>
+</li>
+</ol>
+<h3 id="第-5-步：生成逐药审计轨迹并更新最终报告（verify-decisions-amp-update-report）"><a href="#第-5-步：生成逐药审计轨迹并更新最终报告（verify-decisions-amp-update-report）" class="headerlink" title="第 5 步：生成逐药审计轨迹并更新最终报告（verify_decisions &amp; update_report）"></a>第 5 步：生成逐药审计轨迹并更新最终报告（<code>verify_decisions</code> &amp; <code>update_report</code>）</h3><p>完成删药后，代码会把这次安全审查的过程固化进输出文件，实现论文强调的“可审计、可追溯”：</p>
+<ul>
+<li>调用 <code>verify_decisions()</code> 遍历每一个 <code>p in flagged</code>，对照过滤后的结果分别标记 <code>&#39;action&#39;: &#39;Ret&#39;</code>（保留）或 <code>&#39;action&#39;: &#39;Rem&#39;</code>（移除），并附上药师给出的 <code>reason</code>。</li>
+<li>调用 <code>update_report()</code> 更新 <code>report</code> 字典：从 <code>report[&#39;medications&#39;]</code> 中剔除被删药物，把被删药物连同 <code>&#39;stage&#39;: &#39;verify&#39;</code> 和理由追加到 <code>report[&#39;removed&#39;]</code>（与前面 <code>&#39;stage&#39;: &#39;critique&#39;</code> 的删药记录并列留档），同时把完整的 <code>Ret/Rem</code> 裁决明细写入 <code>report[&#39;safety_verification&#39;]</code>。</li>
+<li>最终写入 <code>logs/&lt;run&gt;_verified/eval_overlay_XXXX.json</code>，供后续统计脚本计算过滤前后的准确率与安全指标变化。   </li>
+</ul>
+</blockquote>
+<p>假设某例产科合并心梗风险患者的 <code>CRITIQUE</code> 候选处方 <code>preds</code> 为 4 种药，既往用药 <code>prior_meds = &#123;&quot;B01AB&quot;, &quot;C07AB&quot;&#125;</code>，当前诊断包含 <code>I214</code>（NSTEMI 心梗）和 <code>O80</code>（正常分娩）：</p>
+<ul>
+<li><code>preds = [&quot;B01AB&quot;, &quot;N02BA&quot;, &quot;A02BB&quot;, &quot;C07AB&quot;]</code>（肝素、阿司匹林、前列腺素类胃药、选择性 $\beta$ 阻滞剂）</li>
+</ul>
+<p>看看触发警报后的每一步数据流是如何流转的：</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th><strong>执行环节</strong></th>
+<th><strong>产生的具体数据 / 判定结果</strong></th>
+<th><strong>触发的规则或代码逻辑</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. <code>FINDFLAGS</code> 查表</td>
+<td><code>ddi_pairs</code>: <code>[(&quot;B01AB&quot;, &quot;N02BA&quot;, 42, 38)]</code> <code>contra_pairs</code>: <code>[(&quot;A02BB&quot;, &quot;O80&quot;)]</code> <code>flagged = &#123;&quot;B01AB&quot;, &quot;N02BA&quot;, &quot;A02BB&quot;&#125;</code></td>
+<td><code>C07AB</code> 未触发任何矩阵警报，不在 <code>flagged</code> 中</td>
+</tr>
+<tr>
+<td>2. 查 MEDI 适应症</td>
+<td><code>B01AB</code> $\to$ 命中 <code>I214</code>（心梗抗凝适应症） <code>N02BA</code> $\to$ 命中 <code>I214</code>（心梗抗血小板适应症） <code>A02BB</code> $\to$ 无当前诊断适应症命中</td>
+<td>仅针对 <code>flagged</code> 里的 3 种药反查 MEDI2 高精度库</td>
+</tr>
+<tr>
+<td>3. LLM 临床药师裁决</td>
+<td>对 DDI 对 (<code>B01AB</code> vs <code>N02BA</code>)：两者均有心梗强适应症，且 <code>B01AB</code> 带 <code>[PRIOR-MED]</code> 标记；假设药师权衡出血风险后决定保留 <code>B01AB</code>（<code>Ret</code>）、移除 <code>N02BA</code>（<code>Rem</code>，或若判断双抗获益极大则两者皆 <code>Ret</code>） 对禁忌对 (<code>A02BB</code> ↔ <code>O80</code>)：<code>A02BB</code> 非既往用药且无适应症支撑 $\to$ 明确移除（<code>Rem</code>）</td>
+<td>分别应用规则 1、2、3、4 综合权衡 <code>[PRIOR-MED]</code>、DDI 度数与 MEDI 适应症</td>
+</tr>
+<tr>
+<td>4. 代码硬护栏拦截</td>
+<td>假如 LLM 在返回 JSON 时把未报警的 <code>C07AB</code> 写进了 <code>removed_drugs</code>，且在 <code>kept_drugs</code> 里私自加了替代药 <code>A02BC</code>： 经过 <code>[p for p in original_preds if not (p in flagged and _norm(p) in removed)]</code> 后： • <code>C07AB</code> 因 <code>not in flagged</code> $\to$ 强行保留 • <code>A02BC</code> 因不在 <code>original_preds</code> $\to$ 直接丢弃 • 最终处方：<code>[&quot;B01AB&quot;, &quot;C07AB&quot;]</code></td>
+<td>严格保证只删涉险药、不误杀安全药、不凭空加药</td>
+</tr>
+<tr>
+<td>5. 写入审计报告</td>
+<td><code>safety_verification</code>: 记录 <code>B01AB (Ret)</code>, <code>N02BA (Rem)</code>, <code>A02BB (Rem)</code> 及具体原因；<code>report[&quot;removed&quot;]</code> 追加这两条 <code>stage: &quot;verify&quot;</code> 记录</td>
+<td>形成完整的端到端可审计日志</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="验证-VERIFY-case-specific-adjudication-基于具体案例的裁决"><a href="#验证-VERIFY-case-specific-adjudication-基于具体案例的裁决" class="headerlink" title="验证(VERIFY: case-specific adjudication. ):基于具体案例的裁决"></a>验证(VERIFY: case-specific adjudication. ):基于具体案例的裁决</h3><p>对于每一条被标记的风险项，<code>VERIFY</code> 会根据风险标记 $f$、患者上下文 $X_T$ 以及适应症知识资源 $R$，输出一项裁决动作 $a_f \in {\text{RET}, \text{REM}}$。当患者上下文支持该药物的使用时（例如既往已耐受的药物相互作用组合），<code>RET</code> 会保留该涉险药物；当该风险缺乏针对该患者的合理依据时（例如在无既往用药史的情况下，药物与当前活动性诊断存在禁忌症），<code>REM</code> 会将该药物移除。这种设计既保留了有证据支撑的药物生成结果，又剔除了存在无充分依据安全风险的候选药物。</p>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">SYSTEM_PROMPT = &quot;&quot;&quot;\</span><br><span class="line">You are a clinical pharmacist safety reviewer. Given the patient record, a \</span><br><span class="line">list of predicted prescription drugs, safety signals (drug-drug interactions \</span><br><span class="line">and contraindications) and indication evidence linking flagged drugs to the \</span><br><span class="line">patient&#x27;s diagnoses, decide, for each flagged drug, whether to RETAIN or \</span><br><span class="line">REMOVE it.</span><br><span class="line"></span><br><span class="line">Rules:</span><br><span class="line">1. If a drug is in prior_meds (patient was on it before this admission), \</span><br><span class="line">prefer to KEEP it unless the interaction is severe.</span><br><span class="line">2. When a DDI pair is flagged, prefer removing the drug with the higher \</span><br><span class="line">global DDI degree (more interactions overall) and lower clinical necessity.</span><br><span class="line">3. When a drug is contraindicated with a patient diagnosis, remove it \</span><br><span class="line">unless it was in prior_meds and the benefit clearly outweighs the risk.</span><br><span class="line">4. RETAIN a flagged drug when the patient context supports its use (e.g. a \</span><br><span class="line">previously tolerated pair, or a documented indication); REMOVE it when the \</span><br><span class="line">risk lacks patient-specific justification.</span><br><span class="line">5. Only flagged drugs (those appearing in a DDI or contraindication pair) \</span><br><span class="line">may be removed. Never add new drugs and never suggest replacements.</span><br><span class="line">6. Be conservative: only remove drugs with clear safety signals. Do NOT \</span><br><span class="line">remove drugs just because they have a low DDI degree.</span><br><span class="line">7. Output ONLY valid JSON — no markdown fences, no commentary.</span><br><span class="line"></span><br><span class="line">Output format (JSON):</span><br><span class="line">&#123;</span><br><span class="line">  &quot;kept_drugs&quot;: [&quot;CODE1&quot;, &quot;CODE2&quot;, ...],</span><br><span class="line">  &quot;removed_drugs&quot;: [</span><br><span class="line">    &#123;&quot;code&quot;: &quot;CODE3&quot;, &quot;reason&quot;: &quot;DDI with CODE1 (degree 45)&quot;&#125;,</span><br><span class="line">    &#123;&quot;code&quot;: &quot;CODE4&quot;, &quot;reason&quot;: &quot;contraindicated with E119&quot;&#125;</span><br><span class="line">  ]</span><br><span class="line">&#125;</span><br><span class="line">&quot;&quot;&quot;</span><br></pre></td></tr></table></figure></div>
+<p>运行时动态拼装 4 个区块</p>
+<blockquote>
+<p><code>VERIFY</code> 会根据风险标记 $f$、患者上下文 $X_T$ 以及适应症知识资源 $R$，输出一项裁决</p>
+</blockquote>
+<p>但源码实际拼装了 6 个 Markdown 区块——在最前面塞进了完整病历文本 <code>patient_text</code>，在最后面塞进了针对涉险药物的 MEDI 适应症证据 <code>indication_evidence</code></p>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">def build_user_prompt(preds, prior_meds, ddi_pairs, contra_pairs, code_name,</span><br><span class="line">                      patient_text=&quot;&quot;, indication_evidence=None):</span><br><span class="line">    lines = []</span><br><span class="line"></span><br><span class="line">    # 区块 1：完整病历（论文图 10 中未列出）</span><br><span class="line">    lines.append(&quot;## Patient record&quot;)</span><br><span class="line">    lines.append(patient_text.strip() if patient_text else &quot;(not available)&quot;)</span><br><span class="line">    lines.append(&quot;&quot;)</span><br><span class="line"></span><br><span class="line">    # 区块 2：候选预测药物（带药类名称与 [PRIOR-MED] 标签）</span><br><span class="line">    lines.append(&quot;## Predicted drugs&quot;)</span><br><span class="line">    for p in preds:</span><br><span class="line">        name = code_name.get(p, &quot;unknown&quot;)</span><br><span class="line">        prior_tag = &quot; [PRIOR-MED]&quot; if p in prior_meds else &quot;&quot;</span><br><span class="line">        lines.append(f&quot;  - &#123;p&#125;: &#123;name&#125;&#123;prior_tag&#125;&quot;)</span><br><span class="line"></span><br><span class="line">    # 区块 3：既往用药清单</span><br><span class="line">    lines.append(&quot;&quot;)</span><br><span class="line">    lines.append(&quot;## Prior medications (active in previous visit)&quot;)</span><br><span class="line">    if prior_meds:</span><br><span class="line">        for pm in sorted(prior_meds):</span><br><span class="line">            lines.append(f&quot;  - &#123;pm&#125;: &#123;code_name.get(pm, &#x27;unknown&#x27;)&#125;&quot;)</span><br><span class="line">    else:</span><br><span class="line">        lines.append(&quot;  (none)&quot;)</span><br><span class="line"></span><br><span class="line">    # 区块 4：命中的 DDI 药对（带药名、全局 DDI 度数、是否既往用药）</span><br><span class="line">    lines.append(&quot;&quot;)</span><br><span class="line">    lines.append(&quot;## Drug-Drug Interaction (DDI) pairs detected&quot;)</span><br><span class="line">    if ddi_pairs:</span><br><span class="line">        for a, b, da, db in ddi_pairs:</span><br><span class="line">            na = code_name.get(a, &quot;?&quot;)</span><br><span class="line">            nb = code_name.get(b, &quot;?&quot;)</span><br><span class="line">            a_prior = &quot; [PRIOR]&quot; if a in prior_meds else &quot;&quot;</span><br><span class="line">            b_prior = &quot; [PRIOR]&quot; if b in prior_meds else &quot;&quot;</span><br><span class="line">            lines.append(</span><br><span class="line">                f&quot;  - &#123;a&#125; (&#123;na&#125;, degree=&#123;da&#125;)&#123;a_prior&#125;  ↔  &#123;b&#125; (&#123;nb&#125;, degree=&#123;db&#125;)&#123;b_prior&#125;&quot;</span><br><span class="line">            )</span><br><span class="line">    else:</span><br><span class="line">        lines.append(&quot;  (none)&quot;)</span><br><span class="line"></span><br><span class="line">    # 区块 5：命中的药-病禁忌对</span><br><span class="line">    lines.append(&quot;&quot;)</span><br><span class="line">    lines.append(&quot;## Contraindication pairs detected (drug ↔ patient diagnosis)&quot;)</span><br><span class="line">    if contra_pairs:</span><br><span class="line">        for drug, dx in contra_pairs:</span><br><span class="line">            nd = code_name.get(drug, &quot;?&quot;)</span><br><span class="line">            drug_prior = &quot; [PRIOR]&quot; if drug in prior_meds else &quot;&quot;</span><br><span class="line">            lines.append(f&quot;  - &#123;drug&#125; (&#123;nd&#125;)&#123;drug_prior&#125;  ↔  diagnosis &#123;dx&#125;&quot;)</span><br><span class="line">    else:</span><br><span class="line">        lines.append(&quot;  (none)&quot;)</span><br><span class="line"></span><br><span class="line">    # 区块 6：涉险药物的 MEDI 适应症证据（论文图 10 中未列出）</span><br><span class="line">    lines.append(&quot;&quot;)</span><br><span class="line">    lines.append(&quot;## Indication evidence for flagged drugs (MEDI: patient diagnosis → drug)&quot;)</span><br><span class="line">    if indication_evidence:</span><br><span class="line">        for drug in sorted(indication_evidence):</span><br><span class="line">            items = &quot;; &quot;.join(f&quot;&#123;icd&#125;: &#123;ind&#125;&quot; for icd, ind in indication_evidence[drug][:3])</span><br><span class="line">            lines.append(f&quot;  - &#123;drug&#125; (&#123;code_name.get(drug, &#x27;?&#x27;)&#125;): &#123;items&#125;&quot;)</span><br><span class="line">    else:</span><br><span class="line">        lines.append(&quot;  (no indication evidence found for the flagged drugs)&quot;)</span><br><span class="line"></span><br><span class="line">    lines.append(&quot;&quot;)</span><br><span class="line">    lines.append(</span><br><span class="line">        &quot;Based on the patient record, the safety signals and the indication &quot;</span><br><span class="line">        &quot;evidence, decide for each flagged drug whether to retain or remove it. &quot;</span><br><span class="line">        &quot;Output JSON only.&quot;</span><br><span class="line">    )</span><br><span class="line">    return &quot;\n&quot;.join(lines)</span><br></pre></td></tr></table></figure></div>
 
 		</div>
 
@@ -1548,7 +2187,7 @@
         
             <li>
                 <strong>Updated at
-                    :</strong> 2026-12-18 11:13:12
+                    :</strong> 2026-12-14 17:17:02
             </li>
         
         <li>
@@ -1615,6 +2254,178 @@
 
 
 		
+		<div class="comment-container px-2 sm:px-6 md:px-8 pb-8">
+			<div class="comments-container mt-10 w-full ">
+    <div id="comment-anchor" class="w-full h-2.5"></div>
+    <div class="comment-area-title w-full my-1.5 md:my-2.5 text-xl md:text-3xl font-bold">
+        Comments
+    </div>
+    
+
+        
+            
+    <div id="waline"></div>
+    <script type="module" data-swup-reload-script>
+      import { init } from '/js/libs/waline.js';
+
+      (function() {
+        const startPath = location.pathname;
+        const startTime = Date.now();
+        const retryDelay = 200;
+        const retryLimit = 5000;
+        const defaultAvatarUrl = '/images/comment-avatar.svg';
+
+        const applyCommentAvatar = (root) => {
+          if (!root) return;
+          root.querySelectorAll('.wl-user img, .wl-user-avatar img, img.wl-avatar').forEach((img) => {
+            const src = img.getAttribute('src') || '';
+            if (!src || src.includes('gravatar') || src.includes('libravatar') || src.includes('sdn.geekzu.org') || src.includes('cravatar')) {
+              img.setAttribute('src', defaultAvatarUrl);
+            }
+            if (!img.dataset.avatarFallbackBound) {
+              img.dataset.avatarFallbackBound = '1';
+              img.addEventListener('error', () => {
+                if (img.getAttribute('src') !== defaultAvatarUrl) {
+                  img.setAttribute('src', defaultAvatarUrl);
+                }
+              });
+            }
+          });
+        };
+
+        const protectPangu = () => {
+          const pg = window.pangu;
+          if (!pg || pg.__walineProtected) return;
+          pg.__walineProtected = true;
+          const inWaline = (node) => {
+            let cur = node;
+            while (cur) {
+              if (cur.id === 'waline' || (cur.hasAttribute && cur.hasAttribute('data-waline'))) return true;
+              cur = cur.parentNode;
+            }
+            return false;
+          };
+          if (typeof pg.canIgnoreNode === 'function') {
+            const origIgnore = pg.canIgnoreNode.bind(pg);
+            pg.canIgnoreNode = function(node) {
+              return inWaline(node) || origIgnore(node);
+            };
+          }
+          if (typeof pg.spacingNode === 'function') {
+            const origSpacing = pg.spacingNode.bind(pg);
+            pg.spacingNode = function(node) {
+              if (inWaline(node)) return;
+              return origSpacing(node);
+            };
+          }
+        };
+
+        const runWaline = () => {
+          if (location.pathname !== startPath) {
+            return;
+          }
+
+          const container = document.getElementById('waline');
+          if (!container) {
+            if (Date.now() - startTime < retryLimit) {
+              setTimeout(runWaline, retryDelay);
+            }
+            return;
+          }
+
+          if (window.redefineWalineInstance?.destroy) {
+            window.redefineWalineInstance.destroy();
+          }
+
+          container.innerHTML = '';
+          window.redefineWalineInstance = init({
+            el: '#waline',
+            serverURL: 'https://comment-three-taupe.vercel.app',
+            path: location.pathname,
+            dark: 'body[class~="dark-mode"]',
+            reaction: false,
+            requiredMeta: ['nick', 'mail'],
+            emoji: [],
+                      lang: 'zh-CN',
+          login: 'disable',
+          meta: ['nick', 'mail'],
+          });
+
+          if (container.__avatarObserver) {
+            container.__avatarObserver.disconnect();
+          }
+          container.__avatarObserver = new MutationObserver(() => applyCommentAvatar(container));
+          container.__avatarObserver.observe(container, { childList: true, subtree: true });
+          applyCommentAvatar(container);
+        };
+
+        protectPangu();
+        document.addEventListener('DOMContentLoaded', protectPangu);
+        window.addEventListener('load', protectPangu);
+
+        let recoverCount = 0;
+        const scheduleRecover = () => {
+          [400, 1100].forEach((delay) => {
+            setTimeout(() => {
+              if (location.pathname !== startPath || recoverCount >= 2) return;
+              const c = document.getElementById('waline');
+              if (!c) return;
+              const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+              const cards = c.querySelectorAll('.wl-card-item').length;
+              const stuck = Boolean(c.querySelector('.wl-empty') || c.querySelector('.wl-loading'));
+              if (num > 0 && cards === 0 && stuck) {
+                recoverCount += 1;
+                protectPangu();
+                runWaline();
+              }
+            }, delay);
+          });
+        };
+
+        window.__redefineRunWaline = runWaline;
+
+        // Recover if Waline v3.6.0 hits Vue insertBefore bug on 0 -> 1 first comment or initial load
+        if (!window.__redefineWalineEmptyFix) {
+          window.__redefineWalineEmptyFix = true;
+          document.addEventListener('click', (ev) => {
+            const btn = ev.target?.closest?.('#waline button.wl-btn.primary');
+            if (!btn) return;
+            [500, 1200].forEach((delay) => {
+              setTimeout(() => {
+                const c = document.getElementById('waline');
+                if (!c) return;
+                const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+                const cards = c.querySelectorAll('.wl-card-item').length;
+                if (num > 0 && cards === 0 && (c.querySelector('.wl-empty') || c.querySelector('.wl-loading'))) {
+                  protectPangu();
+                  window.__redefineRunWaline?.();
+                }
+              }, delay);
+            });
+          });
+        }
+
+        const startAfterReady = () => {
+          protectPangu();
+          runWaline();
+          scheduleRecover();
+        };
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', () => setTimeout(startAfterReady, 60), { once: true });
+        } else {
+          setTimeout(startAfterReady, 60);
+        }
+      })();
+    </script>
+
+
+
+        
+    
+</div>
+
+		</div>
+		
 	</div>
 
 	
@@ -1623,7 +2434,7 @@
 	<div class="post-toc">
 		<div class="toc-title">On this page</div>
 		<div class="page-title">SafeRx-Agent: A Knowledge-Grounded Multi-Agent Framework for Safe and Explainable Medication Recommendation</div>
-		<ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link"><span class="nav-text">此文章尚未上传，敬请期待</span></a></li></ol>
+		<ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#SafeRx-Agent-A-Knowledge-Grounded-Multi-Agent-Framework-for-Safe-and-Explainable-Medication-Recommendation"><span class="nav-text">SafeRx-Agent: A Knowledge-Grounded Multi-Agent Framework for Safe and Explainable Medication Recommendation</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E4%B8%80-%E6%91%98%E8%A6%81"><span class="nav-text">一.摘要</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E4%BA%8C-%E4%BB%8B%E7%BB%8D-amp-%E7%9B%B8%E5%85%B3%E5%B7%A5%E4%BD%9C"><span class="nav-text">二.介绍&amp;相关工作</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BB%8B%E7%BB%8D"><span class="nav-text">介绍</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%9B%B8%E5%85%B3%E7%9A%84%E5%B7%A5%E4%BD%9C"><span class="nav-text">相关的工作</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E4%B8%89-%E9%97%AE%E9%A2%98%E6%8F%8F%E8%BF%B0%E4%B8%8E%E7%9F%A5%E8%AF%86%E8%B5%84%E6%BA%90"><span class="nav-text">三.问题描述与知识资源</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#3-1%E9%97%AE%E9%A2%98%E5%85%AC%E5%BC%8F%E5%8C%96"><span class="nav-text">3.1问题公式化</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-2%E4%B8%B4%E5%BA%8A%E7%9F%A5%E8%AF%86%E6%9D%A5%E6%BA%90"><span class="nav-text">3.2临床知识来源</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%A8%A1%E5%9E%8B%E4%BD%BF%E7%94%A8%E7%9A%84%E4%B8%B4%E5%BA%8A%E7%9F%A5%E8%AF%86%E6%9D%A5%E6%BA%90"><span class="nav-text">模型使用的临床知识来源</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E5%9B%9B-SafeRx-Agent"><span class="nav-text">四.SafeRx-Agent</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#SafeRx-Agent-%E6%8E%A8%E6%96%AD"><span class="nav-text">SafeRx-Agent 推断</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-1-Agent%E6%80%BB%E8%A7%88"><span class="nav-text">4.1 Agent总览</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-2Expert-Panel-%EF%BC%88%E4%B8%93%E5%AE%B6%E5%B0%8F%E7%BB%84%EF%BC%89"><span class="nav-text">4.2Expert Panel （专家小组）</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-3%E5%A4%9Aagent%E7%94%9F%E6%88%90"><span class="nav-text">4.3多agent生成</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#4-3-1%E8%B7%AF%E7%BA%BF%EF%BC%9A%E7%A8%80%E7%96%8F%E4%B8%93%E5%AE%B6%E6%BF%80%E6%B4%BB"><span class="nav-text">4.3.1路线：稀疏专家激活</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%AC%AC-1-%E6%AD%A5%EF%BC%9A%E5%B0%86%E6%AF%8F%E4%B8%AA-ICD-10-%E7%BC%96%E7%A0%81%E6%98%A0%E5%B0%84%E4%B8%BA-ICD-%E7%AB%A0%E8%8A%82%EF%BC%88map-icd10-chapter%EF%BC%89"><span class="nav-text">第 1 步：将每个 ICD-10 编码映射为 ICD 章节（map_icd10_chapter）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%AC%AC-2-%E6%AD%A5%EF%BC%9A%E6%9E%84%E9%80%A0%E4%B8%A4%E4%B8%AA-7-%E7%BB%B4%E5%8E%9F%E5%A7%8B%E6%89%93%E5%88%86%E5%90%91%E9%87%8F%E5%B9%B6%E5%81%9A-L1-%E5%BD%92%E4%B8%80%E5%8C%96"><span class="nav-text">第 2 步：构造两个 7 维原始打分向量并做 L1 归一化</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%AC%AC-3-%E6%AD%A5%EF%BC%9A%E5%8A%A0%E6%9D%83%E8%9E%8D%E5%90%88%E5%BE%97%E5%87%BA%E6%9C%80%E7%BB%88%E4%B8%93%E5%AE%B6%E5%BE%97%E5%88%86%EF%BC%88-combine-scores%EF%BC%89"><span class="nav-text">第 3 步：加权融合得出最终专家得分（_combine_scores）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%AC%AC-4-%E6%AD%A5%EF%BC%9A%E9%98%88%E5%80%BC%E6%88%AA%E6%96%AD%E4%B8%8E-Top-3-%E7%A8%80%E7%96%8F%E6%BF%80%E6%B4%BB%EF%BC%88select-skills%EF%BC%89"><span class="nav-text">第 4 步：阈值截断与 Top-3 稀疏激活（select_skills）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-3-2%E6%80%BB%E7%BB%93%EF%BC%9A%E4%B8%93%E5%AE%B6%E5%AF%B9%E6%82%A3%E8%80%85%E6%80%BB%E7%BB%93"><span class="nav-text">4.3.2总结：专家对患者总结</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%80%E3%80%81%E6%A8%A1%E5%9E%8B%E5%A6%82%E4%BD%95%E8%BF%9B%E8%A1%8C%E7%BB%93%E6%9E%84%E6%80%BB%E7%BB%93%EF%BC%88-s-i-%EF%BC%89%E4%B8%8E%E8%AE%BF%E9%97%AE%E5%85%B3%E7%B3%BB%E6%80%BB%E7%BB%93%EF%BC%88-rho-i-%EF%BC%89"><span class="nav-text">一、模型如何进行结构总结（$s_i$）与访问关系总结（$\rho_i$）</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#1-%E8%BE%93%E5%85%A5%E6%9E%84%E5%BB%BA%EF%BC%88-summarize%EF%BC%89"><span class="nav-text">1. 输入构建（_summarize）</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#2-%E5%8F%8C%E9%87%8D%E6%80%BB%E7%BB%93%E7%9A%84-Schema-%E8%AE%BE%E8%AE%A1%EF%BC%88%E5%90%8C%E4%B8%80%E6%AC%A1-JSON-%E8%BE%93%E5%87%BA%E5%8C%85%E5%90%AB%E4%B8%A4%E9%83%A8%E5%88%86%EF%BC%89"><span class="nav-text">2. 双重总结的 Schema 设计（同一次 JSON 输出包含两部分）</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-3-3%E7%94%9F%E6%88%90%EF%BC%9A%E6%AF%8F%E4%B8%AA%E4%B8%93%E5%AE%B6%E7%9A%84%E8%8D%AF%E7%89%A9%E6%8E%A8%E8%8D%90"><span class="nav-text">4.3.3生成：每个专家的药物推荐</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#MEDI%E6%98%AF%E6%80%8E%E4%B9%88%E4%BD%BF%E7%94%A8%E7%9A%84"><span class="nav-text">MEDI是怎么使用的</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-3-4%E8%AF%84%E4%BB%B7%EF%BC%9A%E5%85%A8%E5%B1%80%E8%AF%84%E4%BB%B7%E5%92%8C%E8%B0%83%E8%8A%82"><span class="nav-text">4.3.4评价：全局评价和调节</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-4%E5%AE%89%E5%85%A8%E6%80%A7%E9%AA%8C%E8%AF%81"><span class="nav-text">4.4安全性验证</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#FINDFLAG-FINDFLAG-%E5%9F%BA%E4%BA%8E%E7%9F%A9%E9%98%B5%E7%9A%84%E8%AF%81%E6%8D%AE%E6%94%B6%E9%9B%86"><span class="nav-text">FINDFLAG(FINDFLAG):基于矩阵的证据收集</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%AC%AC-1-%E6%AD%A5%EF%BC%9A%E9%94%81%E5%AE%9A%E6%B6%89%E9%99%A9%E8%8D%AF%E7%89%A9%E5%B9%B6%E5%8F%8D%E6%9F%A5-MEDI-%E9%80%82%E5%BA%94%E7%97%87%E8%AF%81%E6%8D%AE"><span class="nav-text">第 1 步：锁定涉险药物并反查 MEDI 适应症证据</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%AC%AC-2-%E6%AD%A5%EF%BC%9A%E5%8A%A8%E6%80%81%E6%8B%BC%E8%A3%85-6-%E6%AE%B5%E5%BC%8F%E2%80%9C%E4%B8%B4%E5%BA%8A%E8%8D%AF%E5%B8%88%E5%AE%A1%E6%96%B9%E5%8D%95%E2%80%9D%EF%BC%88build-user-prompt%EF%BC%89"><span class="nav-text">第 2 步：动态拼装 6 段式“临床药师审方单”（build_user_prompt）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%AC%AC-3-%E6%AD%A5%EF%BC%9A%E5%8D%95%E6%AC%A1%E7%A1%AE%E5%AE%9A%E6%80%A7-LLM-%E8%A3%81%E5%86%B3%EF%BC%887-%E6%9D%A1%E4%B8%B4%E5%BA%8A%E8%A7%84%E5%88%99%E6%9D%83%E8%A1%A1%EF%BC%89"><span class="nav-text">第 3 步：单次确定性 LLM 裁决（7 条临床规则权衡）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%AC%AC-4-%E6%AD%A5%EF%BC%9A%E4%BB%A3%E7%A0%81%E7%BA%A7%E7%A1%AC%E6%8A%A4%E6%A0%8F%E8%A7%A3%E6%9E%90%E4%B8%8E%E9%9B%86%E5%90%88%E5%87%8F%E6%B3%95%EF%BC%88parse-llm-response%EF%BC%89"><span class="nav-text">第 4 步：代码级硬护栏解析与集合减法（parse_llm_response）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%AC%AC-5-%E6%AD%A5%EF%BC%9A%E7%94%9F%E6%88%90%E9%80%90%E8%8D%AF%E5%AE%A1%E8%AE%A1%E8%BD%A8%E8%BF%B9%E5%B9%B6%E6%9B%B4%E6%96%B0%E6%9C%80%E7%BB%88%E6%8A%A5%E5%91%8A%EF%BC%88verify-decisions-amp-update-report%EF%BC%89"><span class="nav-text">第 5 步：生成逐药审计轨迹并更新最终报告（verify_decisions &amp; update_report）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%AA%8C%E8%AF%81-VERIFY-case-specific-adjudication-%E5%9F%BA%E4%BA%8E%E5%85%B7%E4%BD%93%E6%A1%88%E4%BE%8B%E7%9A%84%E8%A3%81%E5%86%B3"><span class="nav-text">验证(VERIFY: case-specific adjudication. ):基于具体案例的裁决</span></a></li></ol></li></ol></li></ol>
 
 	</div>
 </div>
@@ -1735,6 +2546,10 @@
 		
 
 		<!-- go comment -->
+		
+		<li class="go-comment">
+			<i class="fa-regular fa-comments"></i>
+		</li>
 		
 	</ul>
 </div>

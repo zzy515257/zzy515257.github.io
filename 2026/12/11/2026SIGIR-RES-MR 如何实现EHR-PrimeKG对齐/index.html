@@ -94,7 +94,7 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://zzy515257.github.io/images/redefine-og.webp">
 <meta property="article:published_time" content="2026-12-11T04:13:44.000Z">
-<meta property="article:modified_time" content="2026-12-18T03:13:12.326Z">
+<meta property="article:modified_time" content="2026-12-11T04:13:44.158Z">
 <meta property="article:author" content="Zoe Raina">
 <meta property="article:tag" content="代码精读">
 <meta name="twitter:card" content="summary">
@@ -1473,8 +1473,8 @@
     
         <span class="article-date article-meta-item">
             <i class="fa-regular fa-wrench"></i>&nbsp;
-            <span class="desktop">2026-12-18 11:13:12</span>
-            <span class="mobile">2026-12-18 11:13:12</span>
+            <span class="desktop">2026-12-11 12:13:44</span>
+            <span class="mobile">2026-12-11 12:13:44</span>
             <span class="hover-info">Updated</span>
         </span>
     
@@ -1528,12 +1528,29 @@
 
 
 		<div class="article-content markdown-body px-2 sm:px-6 md:px-8 pb-8">
-			<div class="locked-post-notice" style="margin: 2.5rem auto; padding: 2.5rem 1.5rem; max-width: 560px; text-align: center; border: 1px dashed rgba(163, 31, 52, 0.35); border-radius: 14px; background: rgba(163, 31, 52, 0.04);">
-  <div style="font-size: 2.4rem; margin-bottom: 0.75rem;">🔒</div>
-  <h2 style="margin: 0 0 0.75rem 0; font-size: 1.35rem; font-weight: 600;">此文章尚未上传，敬请期待</h2>
-  <p style="margin: 0 0 1.4rem 0; opacity: 0.78; font-size: 0.95rem;">该笔记正在整理或暂未对当前站点开放，你可以先浏览其他已开放的文章。</p>
-  <a href="/" style="display: inline-block; padding: 0.55rem 1.4rem; border-radius: 8px; background: #A31F34; color: #fff; text-decoration: none; font-size: 0.92rem;">返回首页</a>
-</div>
+			<h1 id="2026SIGIR-RES-MR-如何实现EHR-PrimeKG对齐"><a href="#2026SIGIR-RES-MR-如何实现EHR-PrimeKG对齐" class="headerlink" title="2026SIGIR-RES-MR 如何实现EHR-PrimeKG对齐"></a>2026SIGIR-RES-MR 如何实现EHR-PrimeKG对齐</h1><h3 id="1-EHR-端标准化：先做“编码-→-文本-DrugBank”转换"><a href="#1-EHR-端标准化：先做“编码-→-文本-DrugBank”转换" class="headerlink" title="1. EHR 端标准化：先做“编码 → 文本/DrugBank”转换"></a>1. EHR 端标准化：先做“编码 → 文本/DrugBank”转换</h3><p>在对接知识图谱之前，预处理脚本（如 <code>data/mimic3.py</code>、<code>data/LLM/ehrsummary.py</code>）先把原始病历洗成 LLM 和检索器能读懂的格式：</p>
+<ul>
+<li>诊断与手术（$\mathbf{d}_t, \mathbf{p}_t$）：统一到 ICD-9 标准，直接取出它们的英文名称/文本描述作为输入，而不是去查 <code>CUI → MONDO</code> 映射表。</li>
+<li>药物（$\mathbf{m}_t$）：直接沿用此前药物推荐工作的 4 张现成映射文件（<code>ndc2db_all.csv</code>、<code>drugbank2name.csv</code>、<code>drugbank_drugs_info.csv</code>、<code>ddi_data_all.csv</code>），把病历里的 NDC 药物编码转成 DrugBank ID 与标准药物英文名。</li>
+<li>临床笔记（$\mathbf{n}_t$）：保留或经 LLM 摘要整理成患者当前就诊的非结构化文本上下文。</li>
+</ul>
+<h3 id="2-图谱侧建库：build-kg-py-导入-Neo4j-构建向量索引"><a href="#2-图谱侧建库：build-kg-py-导入-Neo4j-构建向量索引" class="headerlink" title="2. 图谱侧建库：build_kg.py 导入 Neo4j + 构建向量索引"></a>2. 图谱侧建库：<code>build_kg.py</code> 导入 Neo4j + 构建向量索引</h3><ul>
+<li>脚本 <code>data/GraphRAG/build_kg.py</code> 负责将下载好的 PrimeKG 知识图谱导入 Neo4j 图数据库，包含医学实体集合 $\mathcal{E}$ 以及 <code>Indication</code>（适应症）、<code>Contraindication</code>（禁忌症）等临床关系三元组 $(h, r, t)$。入库时会对节点类型标签做清洗规范化（如 <code>sanitized_type</code>），以支撑后续的快速图查询。</li>
+<li>同时配合 <code>bge-large-en-v1.5</code> 编码器为图谱实体/文本构建稠密向量索引，为语义检索做准备。</li>
+</ul>
+<h3 id="3-运行时对齐：hybrid-retriever-py-双路混合检索"><a href="#3-运行时对齐：hybrid-retriever-py-双路混合检索" class="headerlink" title="3. 运行时对齐：hybrid_retriever.py 双路混合检索"></a>3. 运行时对齐：<code>hybrid_retriever.py</code> 双路混合检索</h3><p>真正完成“EHR 锚定到 PrimeKG”的动作发生在检索阶段（<code>data/GraphRAG/hybrid_retriever.py</code>），采用<strong>结构化图遍历 + 语义向量召回</strong>两条并行通道：</p>
+<ul>
+<li><p>通路 A：结构化节点检索（1-hop 邻域扩展）</p>
+<p>针对患者结构化上下文 $\mathcal{C}_t$ 中的诊断名称等临床实体，在 Neo4j 中通过名称/模糊匹配定位到 PrimeKG 的对应节点，然后执行 1-hop 邻域扩展，抽出直接相连的临床关系三元组（如某疾病对应的适应症药物、禁忌药物等）。</p>
+</li>
+<li><p>通路 B：非结构化语义检索（Dense Retrieval）</p>
+<p>针对结构化编码无法覆盖的复杂症状与病程细节，系统用 <code>bge-large-en-v1.5</code> 将当前就诊的临床笔记 $\mathbf{n}_t$ 编码为稠密向量，通过余弦相似度搜索在 PrimeKG 中检索出 Top-5 最相关实体及其图谱上下文，形成语义知识上下文 $\mathcal{G}_{\text{sem} }$。</p>
+</li>
+<li><p>汇总注入下游</p>
+<p>两条通道召回的子图/文本证据合并为当前就诊的检索知识 $\mathcal{G}_{\text{ret} }$：在 Stage 1（ECRD）中提供给 GPT-5 合成可解释的临床推理链并用于 LoRA 微调；在推理阶段则实时检索拼接进提示词，辅助模型生成带循证依据的用药方案。</p>
+</li>
+</ul>
+<p>RES-MR 其实是把“精准实体消歧”的一部分压力，从预处理阶段转移给了检索器（BGE）和下游大模型本身的阅读理解能力</p>
 
 		</div>
 
@@ -1548,7 +1565,7 @@
         
             <li>
                 <strong>Updated at
-                    :</strong> 2026-12-18 11:13:12
+                    :</strong> 2026-12-11 12:13:44
             </li>
         
         <li>
@@ -1615,6 +1632,178 @@
 
 
 		
+		<div class="comment-container px-2 sm:px-6 md:px-8 pb-8">
+			<div class="comments-container mt-10 w-full ">
+    <div id="comment-anchor" class="w-full h-2.5"></div>
+    <div class="comment-area-title w-full my-1.5 md:my-2.5 text-xl md:text-3xl font-bold">
+        Comments
+    </div>
+    
+
+        
+            
+    <div id="waline"></div>
+    <script type="module" data-swup-reload-script>
+      import { init } from '/js/libs/waline.js';
+
+      (function() {
+        const startPath = location.pathname;
+        const startTime = Date.now();
+        const retryDelay = 200;
+        const retryLimit = 5000;
+        const defaultAvatarUrl = '/images/comment-avatar.svg';
+
+        const applyCommentAvatar = (root) => {
+          if (!root) return;
+          root.querySelectorAll('.wl-user img, .wl-user-avatar img, img.wl-avatar').forEach((img) => {
+            const src = img.getAttribute('src') || '';
+            if (!src || src.includes('gravatar') || src.includes('libravatar') || src.includes('sdn.geekzu.org') || src.includes('cravatar')) {
+              img.setAttribute('src', defaultAvatarUrl);
+            }
+            if (!img.dataset.avatarFallbackBound) {
+              img.dataset.avatarFallbackBound = '1';
+              img.addEventListener('error', () => {
+                if (img.getAttribute('src') !== defaultAvatarUrl) {
+                  img.setAttribute('src', defaultAvatarUrl);
+                }
+              });
+            }
+          });
+        };
+
+        const protectPangu = () => {
+          const pg = window.pangu;
+          if (!pg || pg.__walineProtected) return;
+          pg.__walineProtected = true;
+          const inWaline = (node) => {
+            let cur = node;
+            while (cur) {
+              if (cur.id === 'waline' || (cur.hasAttribute && cur.hasAttribute('data-waline'))) return true;
+              cur = cur.parentNode;
+            }
+            return false;
+          };
+          if (typeof pg.canIgnoreNode === 'function') {
+            const origIgnore = pg.canIgnoreNode.bind(pg);
+            pg.canIgnoreNode = function(node) {
+              return inWaline(node) || origIgnore(node);
+            };
+          }
+          if (typeof pg.spacingNode === 'function') {
+            const origSpacing = pg.spacingNode.bind(pg);
+            pg.spacingNode = function(node) {
+              if (inWaline(node)) return;
+              return origSpacing(node);
+            };
+          }
+        };
+
+        const runWaline = () => {
+          if (location.pathname !== startPath) {
+            return;
+          }
+
+          const container = document.getElementById('waline');
+          if (!container) {
+            if (Date.now() - startTime < retryLimit) {
+              setTimeout(runWaline, retryDelay);
+            }
+            return;
+          }
+
+          if (window.redefineWalineInstance?.destroy) {
+            window.redefineWalineInstance.destroy();
+          }
+
+          container.innerHTML = '';
+          window.redefineWalineInstance = init({
+            el: '#waline',
+            serverURL: 'https://comment-three-taupe.vercel.app',
+            path: location.pathname,
+            dark: 'body[class~="dark-mode"]',
+            reaction: false,
+            requiredMeta: ['nick', 'mail'],
+            emoji: [],
+                      lang: 'zh-CN',
+          login: 'disable',
+          meta: ['nick', 'mail'],
+          });
+
+          if (container.__avatarObserver) {
+            container.__avatarObserver.disconnect();
+          }
+          container.__avatarObserver = new MutationObserver(() => applyCommentAvatar(container));
+          container.__avatarObserver.observe(container, { childList: true, subtree: true });
+          applyCommentAvatar(container);
+        };
+
+        protectPangu();
+        document.addEventListener('DOMContentLoaded', protectPangu);
+        window.addEventListener('load', protectPangu);
+
+        let recoverCount = 0;
+        const scheduleRecover = () => {
+          [400, 1100].forEach((delay) => {
+            setTimeout(() => {
+              if (location.pathname !== startPath || recoverCount >= 2) return;
+              const c = document.getElementById('waline');
+              if (!c) return;
+              const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+              const cards = c.querySelectorAll('.wl-card-item').length;
+              const stuck = Boolean(c.querySelector('.wl-empty') || c.querySelector('.wl-loading'));
+              if (num > 0 && cards === 0 && stuck) {
+                recoverCount += 1;
+                protectPangu();
+                runWaline();
+              }
+            }, delay);
+          });
+        };
+
+        window.__redefineRunWaline = runWaline;
+
+        // Recover if Waline v3.6.0 hits Vue insertBefore bug on 0 -> 1 first comment or initial load
+        if (!window.__redefineWalineEmptyFix) {
+          window.__redefineWalineEmptyFix = true;
+          document.addEventListener('click', (ev) => {
+            const btn = ev.target?.closest?.('#waline button.wl-btn.primary');
+            if (!btn) return;
+            [500, 1200].forEach((delay) => {
+              setTimeout(() => {
+                const c = document.getElementById('waline');
+                if (!c) return;
+                const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+                const cards = c.querySelectorAll('.wl-card-item').length;
+                if (num > 0 && cards === 0 && (c.querySelector('.wl-empty') || c.querySelector('.wl-loading'))) {
+                  protectPangu();
+                  window.__redefineRunWaline?.();
+                }
+              }, delay);
+            });
+          });
+        }
+
+        const startAfterReady = () => {
+          protectPangu();
+          runWaline();
+          scheduleRecover();
+        };
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', () => setTimeout(startAfterReady, 60), { once: true });
+        } else {
+          setTimeout(startAfterReady, 60);
+        }
+      })();
+    </script>
+
+
+
+        
+    
+</div>
+
+		</div>
+		
 	</div>
 
 	
@@ -1623,7 +1812,7 @@
 	<div class="post-toc">
 		<div class="toc-title">On this page</div>
 		<div class="page-title">2026SIGIR-RES-MR 如何实现EHR-PrimeKG对齐</div>
-		<ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link"><span class="nav-text">此文章尚未上传，敬请期待</span></a></li></ol>
+		<ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#2026SIGIR-RES-MR-%E5%A6%82%E4%BD%95%E5%AE%9E%E7%8E%B0EHR-PrimeKG%E5%AF%B9%E9%BD%90"><span class="nav-text">2026SIGIR-RES-MR 如何实现EHR-PrimeKG对齐</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-EHR-%E7%AB%AF%E6%A0%87%E5%87%86%E5%8C%96%EF%BC%9A%E5%85%88%E5%81%9A%E2%80%9C%E7%BC%96%E7%A0%81-%E2%86%92-%E6%96%87%E6%9C%AC-DrugBank%E2%80%9D%E8%BD%AC%E6%8D%A2"><span class="nav-text">1. EHR 端标准化：先做“编码 → 文本&#x2F;DrugBank”转换</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-%E5%9B%BE%E8%B0%B1%E4%BE%A7%E5%BB%BA%E5%BA%93%EF%BC%9Abuild-kg-py-%E5%AF%BC%E5%85%A5-Neo4j-%E6%9E%84%E5%BB%BA%E5%90%91%E9%87%8F%E7%B4%A2%E5%BC%95"><span class="nav-text">2. 图谱侧建库：build_kg.py 导入 Neo4j + 构建向量索引</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-%E8%BF%90%E8%A1%8C%E6%97%B6%E5%AF%B9%E9%BD%90%EF%BC%9Ahybrid-retriever-py-%E5%8F%8C%E8%B7%AF%E6%B7%B7%E5%90%88%E6%A3%80%E7%B4%A2"><span class="nav-text">3. 运行时对齐：hybrid_retriever.py 双路混合检索</span></a></li></ol></li></ol></li></ol>
 
 	</div>
 </div>
@@ -1735,6 +1924,10 @@
 		
 
 		<!-- go comment -->
+		
+		<li class="go-comment">
+			<i class="fa-regular fa-comments"></i>
+		</li>
 		
 	</ul>
 </div>

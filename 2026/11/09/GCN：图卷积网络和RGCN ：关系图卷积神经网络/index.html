@@ -1528,12 +1528,395 @@
 
 
 		<div class="article-content markdown-body px-2 sm:px-6 md:px-8 pb-8">
-			<div class="locked-post-notice" style="margin: 2.5rem auto; padding: 2.5rem 1.5rem; max-width: 560px; text-align: center; border: 1px dashed rgba(163, 31, 52, 0.35); border-radius: 14px; background: rgba(163, 31, 52, 0.04);">
-  <div style="font-size: 2.4rem; margin-bottom: 0.75rem;">🔒</div>
-  <h2 style="margin: 0 0 0.75rem 0; font-size: 1.35rem; font-weight: 600;">此文章尚未上传，敬请期待</h2>
-  <p style="margin: 0 0 1.4rem 0; opacity: 0.78; font-size: 0.95rem;">该笔记正在整理或暂未对当前站点开放，你可以先浏览其他已开放的文章。</p>
-  <a href="/" style="display: inline-block; padding: 0.55rem 1.4rem; border-radius: 8px; background: #A31F34; color: #fff; text-decoration: none; font-size: 0.92rem;">返回首页</a>
+			<h1 id="GCN：图卷积网络和RGCN-：关系图卷积神经网络"><a href="#GCN：图卷积网络和RGCN-：关系图卷积神经网络" class="headerlink" title="GCN：图卷积网络和RGCN ：关系图卷积神经网络"></a>GCN：图卷积网络和RGCN ：关系图卷积神经网络</h1><p>GCN 和 RGCN 都是在图上“让相邻节点交换信息”，把每个节点原来的向量，更新成包含周围关系信息的新向量。</p>
+<p>RGCN 的作用是：让疾病/操作的表示吸收相关药物的信息，也让药物的表示吸收相关疾病/操作的信息，为后续药物推荐提供更有用的特征。</p>
+<h1 id="1-GCN图卷积神经网络"><a href="#1-GCN图卷积神经网络" class="headerlink" title="1.GCN图卷积神经网络"></a>1.GCN图卷积神经网络</h1><p>GCN是一种能够直接作用于图并且利用其结构信息的卷积神经网络</p>
+<h2 id="直观理解与数学原理"><a href="#直观理解与数学原理" class="headerlink" title="直观理解与数学原理"></a>直观理解与数学原理</h2><p>接下来进一步介绍GCN背后的数学原理。首先确定一些符号：对于给定的无向网络 $G = (V, E)$，其中 $V$ 中包含网络中所有的 $N$ 个结点，$v_i \in V$，$E$ 代表结点之间的边 $(v_i, v_j) \in E$，邻接矩阵 $A \in \mathbb{R}^{N \times N}$ 中的元素可以为二进制编码也可以是权重实数；度矩阵 $D_{ii} = \sum_j A_{ij}$；结点的特征向量矩阵为 $X \in \mathbb{R}^{N \times C}$，其中 $N$ 为结点数，$C$ 为特征向量的维数。考虑如下的一个图：</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/e89f3aec9eeb5a026e6b4c6a173719df.png"
+                      alt="在这里插入图片描述"
+                ></p>
+<p>我们要如何才能够得到一个结点的邻居的特征向量的信息呢？一个可能的解决方法就是将A AA与X XX进行相乘。</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/77dfc4c4d5620e56d991424436d9e3dd.png"
+                      alt="在这里插入图片描述"
+                ></p>
+<p>首先让我们看邻接矩阵的第一行，可以看到结点A连接着结点E。而结果矩阵中的第一行其实就是结点E的特征向量。类似地，结果矩阵中的第二行就是界定D与结点E的加和。通过这样一种处理，我们可以得到结点所有邻居的特征加和向量。<br>但是这样的处理存在着一些问题：</p>
+<ul>
+<li>我们遗漏了所分析的结点本身的信息，比如，结果矩阵的第一行中应该包含结点A的信息才对。</li>
+<li>我们应该使用平均值函数甚至是更好的加权平均值函数而非直接加和来处理邻居的特征向量。那为什么不能直接使用加和函数呢？原因就在于，当使用加和函数的时候，具有较大度值的结点会有很大的表示向量，而较低度的结点会有较小的聚合向量，这可能会导致梯度爆炸或梯度消失的问题（比如使用sigmoid函数时）。此外，神经网络对于输入数据的标度是非常敏感的，我们需要将这些向量进行标准化以消除潜在的问题。</li>
+</ul>
+<p>针对第一点问题，可以通过在 A 的基础上加上一个单位阵得到新的邻接矩阵 $\tilde{A}$</p>
+<script type="math/tex; mode=display">
+\tilde{A} = A + \lambda I_N</script><p>当 $\lambda$ 的取值为1时，意味着结点本身特征的重要性与其邻居的重要性一样，此时有 $\tilde{A} = A + I_N$。需要注意的是，$\lambda$ 本身是一个可以由训练得到的参数，但是为了方便，本文将其取值为1。</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/2ed5bf73be7601a83f1b32f366036f02.png"
+                      alt="在这里插入图片描述"
+                ></p>
+<p>例如，结点A的度为2，那对于其和向量就要乘一个 $1/2$，而结点E的度为5，对其和向量就要乘一个 $1/5$。</p>
+<p>由此，对 $\tilde{D}^{-1}$ 与 X 进行相乘，可以得到包括结点自身以及其邻居的特征向量的均值。</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/b627cf66a63f2f2cb7bcf4dce7a03e38.png"
+                      alt="在这里插入图片描述"
+                ></p>
+<p>使用均值看起来已经可以取得不错的效果，那么使用加权平均又如何呢？直觉上的感觉对具有高度和低度的结点采取不同的权重会有更好的效果。</p>
+<p>在直接使用 $\tilde{D}^{-1}(\tilde{A}X)$ 进行计算的时候有一个问题，就是仅对行进行了标准化而并没有对列进行标准化。</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/8248eefa047dc80311fee091ab3cc88c.png"
+                      alt="在这里插入图片描述"
+                ></p>
+<p>因此尝试使用 $\tilde{D}^{-1}\tilde{A}\tilde{D}^{-1}X$ 进行标准化。</p>
+<p>这种标准化的策略所提供的是一种<strong>加权平均</strong>，所实现的效果是会给予那些具有低度的结点更大的权重从而降低高度结点的影响。这种加权平均的想法在于那些具有较低度的结点会对其邻居有较大的影响，而高度的结点会产生更小的影响因为他们的影响会被分散给很多的邻居结点。</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/b8efe6b3fc5bd67cedcc012cf56e403c.png"
+                      alt="在这里插入图片描述"
+                ></p>
+<p>如上图所示，要得到结点B的聚合特征时，会分配较大的权重给B（其自身，度为3），而给E（度为5）更小的权重。</p>
+<p>更进一步，为进一步优化标准化的策略，避免上述方法中的两次标准化，可以采用 $\tilde{D}^{-1/2}\tilde{A}\tilde{D}^{-1/2}X$ 进行标准化。</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/4fcb08fbd655a6e2e92ab23c41d38b97.png"
+                      alt="在这里插入图片描述"
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/ef3e8d72cd8d39ce2e9d02c58448cd8d.png"
+                      alt="在这里插入图片描述"
+                ></p>
+<h2 id="GCN网络层数"><a href="#GCN网络层数" class="headerlink" title="GCN网络层数"></a>GCN网络层数</h2><p>网络的层数代表着结点特征所能到达的最远距离。*<em>比如一层的GCN，每个结点只能得到其一阶邻居身上的信息。对于所有结点来说，信息获取的过程是*</em>独立、同时开展的。当我们在一层GCN上再堆一层时，就可以重复收集邻居信息的过程，并且收集到的邻居信息中已经包含了这些邻居结点在上一个阶段所收集的他们的邻居结点的信息。这就使得GCN的网络层数也就是每个结点的信息所能达到的maximum number of hops。因此，我们所设定的层的数目取决于我们想要使得结点的信息在网络中传递多远的距离。需要注意的是，通常我们不会需要结点的信息传播太远。经过6~7个hops，基本上就可以使结点的信息传播到整个网络，这也使得聚合不那么有意义。</p>
+<h2 id="一、为什么已经有疾病向量了，还需要-GCN？"><a href="#一、为什么已经有疾病向量了，还需要-GCN？" class="headerlink" title="一、为什么已经有疾病向量了，还需要 GCN？"></a><strong>一、为什么已经有疾病向量了，还需要 GCN？</strong></h2><p>假设查嵌入表后，疾病 $d_1$ 有一个初始向量：</p>
+<script type="math/tex; mode=display">
+\mathbf h_{d_1}^{0}=\mathbf E_d(d_1).</script><p>这个向量代表疾病 $d_1$ 本身，查同一张表时，同一个编号取得的初始向量相同。</p>
+<p>但是，我们还希望模型知道：</p>
+<ul>
+<li>这个疾病和哪些药物有关；</li>
+<li>不同药物与它是什么关系；</li>
+<li>当前患者涉及的这些实体怎样共同构成健康状态。</li>
+</ul>
+<p>因此，需要把节点的信息和图上的关系结合起来。</p>
+<p>例如：</p>
+<script type="math/tex; mode=display">
+\boxed{ \text{疾病的新向量} = f( \text{疾病自身向量}, \text{相关药物向量}, \text{连接关系} ) }</script><p>GCN/RGCN 就是在实现这个函数 $f$。</p>
+<p>这里的“新向量”仍然是一串数字，但其中已经混入了相关实体的信息。</p>
+<h2 id="二-GCN-是怎样计算的？"><a href="#二-GCN-是怎样计算的？" class="headerlink" title="二, GCN 是怎样计算的？"></a><strong>二, GCN 是怎样计算的？</strong></h2><p>先记住三个动作：</p>
+<script type="math/tex; mode=display">
+\boxed{ \text{收集邻居} \rightarrow \text{聚合邻居向量} \rightarrow \text{变换并激活} }</script><p>一个节点更新自己时，会读取邻居节点上一层的表示。</p>
+<p>以常见的标准 GCN 为例：</p>
+<script type="math/tex; mode=display">
+\mathbf h_i^{l+1} = \sigma\left( \sum_{j\in\mathcal N(i)\cup\{i\} } \frac{1}{\sqrt{\tilde d_i\tilde d_j} } \mathbf W^l\mathbf h_j^l \right).</script><div class="table-container">
+<table>
+<thead>
+<tr>
+<th>符号</th>
+<th>意义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$\mathbf h_j^l$</td>
+<td>节点 $j$ 在第 $l$ 层的向量</td>
+</tr>
+<tr>
+<td>$\mathcal N(i)$</td>
+<td>节点 $i$ 的邻居</td>
+</tr>
+<tr>
+<td>$\cup{i}$</td>
+<td>把节点自己也加入，相当于加自环</td>
+</tr>
+<tr>
+<td>$\tilde d_i$</td>
+<td>加自环后节点 $i$ 的度数</td>
+</tr>
+<tr>
+<td>$\mathbf W^l$</td>
+<td>这一层可训练的变换矩阵</td>
+</tr>
+<tr>
+<td>$\sigma$</td>
+<td>激活函数，例如 ReLU</td>
+</tr>
+<tr>
+<td>$\mathbf h_i^{l+1}$</td>
+<td>更新后的节点向量</td>
+</tr>
+</tbody>
+</table>
 </div>
+<p>分母：</p>
+<script type="math/tex; mode=display">
+\sqrt{\tilde d_i\tilde d_j}</script><p>用于归一化，避免连接特别多的节点仅仅因为邻居数量多，就累积出很大的数值。把自身节点 $i$ 的度与邻居节点 $j$ 的度相乘，再开平方：</p>
+<script type="math/tex; mode=display">
+\sqrt{\tilde d_i\tilde d_j}.</script><p>这里：</p>
+<ul>
+<li>$\tilde d_i$：节点 $i$ 加上自环之后的度。</li>
+<li>$\tilde d_j$：某一个邻居节点 $j$ 加上自环之后的度。</li>
+</ul>
+<p>例如，$i$ 原来有 2 个邻居，$j$ 原来有 3 个邻居，加自环后：</p>
+<script type="math/tex; mode=display">
+\tilde d_i=3,\qquad \tilde d_j=4.</script><p>那么从 $j$ 向 $i$ 聚合信息时，归一化系数就是：</p>
+<script type="math/tex; mode=display">
+\frac1{\sqrt{\tilde d_i\tilde d_j} } = \frac1{\sqrt{3\times4} } \approx0.289.</script><p>因此，该邻居提供的消息会乘上 $0.289$。</p>
+<p>这里每次只考虑 $i$ 和某一个邻居 $j$ 的度，不是把周围所有邻居的度都乘起来。对不同的邻居 $j$，分别计算这个系数，然后再把消息相加。</p>
+<p>所以，GCN 的核心是：按照图上的连接，对自己和邻居的向量做归一化聚合，再通过可训练参数进行变换。</p>
+<hr>
+<h2 id="三、结合例子，手算-GCN"><a href="#三、结合例子，手算-GCN" class="headerlink" title="三、结合例子，手算 GCN"></a><strong>三、结合例子，手算 GCN</strong></h2><p>假设当前有两个疾病、两种药物，疾病和药物全部相连：</p>
+<script type="math/tex; mode=display">
+\begin{aligned} d_1&\leftrightarrow m_1,m_2,\\ d_2&\leftrightarrow m_1,m_2. \end{aligned}</script><p>为了突出“关系类型”的作用，暂时让两个疾病的初始向量相同：</p>
+<script type="math/tex; mode=display">
+\mathbf h_{d_1}^{0} = \mathbf h_{d_2}^{0} = (1,1).</script><p>药物向量为：</p>
+<script type="math/tex; mode=display">
+\mathbf h_{m_1}^{0}=(1,0), \qquad \mathbf h_{m_2}^{0}=(0,1).</script><p>这些数字只用于演示，不代表具体医学属性。</p>
+<p>加上自环后，每个节点的度数都是 3，因此每项归一化系数为：</p>
+<script type="math/tex; mode=display">
+\frac{1}{\sqrt{3\times3} }=\frac13.</script><p>设：</p>
+<script type="math/tex; mode=display">
+\mathbf W^0=\mathbf I, \qquad \sigma=\operatorname{ReLU}.</script><p>疾病 $d_1$ 更新为：</p>
+<script type="math/tex; mode=display">
+\begin{aligned} \mathbf h_{d_1}^{1} &= \operatorname{ReLU} \left[ \frac13 \left( \mathbf h_{d_1}^{0} + \mathbf h_{m_1}^{0} + \mathbf h_{m_2}^{0} \right) \right]\\ &= \operatorname{ReLU} \left[ \frac13 \left( (1,1)+(1,0)+(0,1) \right) \right]\\ &= \left(\frac23,\frac23\right). \end{aligned}</script><p>同理：</p>
+<script type="math/tex; mode=display">
+\mathbf h_{d_2}^{1} = \left(\frac23,\frac23\right).</script><p>两个疾病获得了完全相同的表示。</p>
+<p>这不是计算错误：它们初始向量相同、邻居相同，普通 GCN 又使用同样的消息变换，因此无法区分。</p>
+<p>接下来，我们补充一个重要信息：</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th>连接</th>
+<th>关系类型</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$d_1-m_1$</td>
+<td>强关系</td>
+</tr>
+<tr>
+<td>$d_1-m_2$</td>
+<td>弱关系</td>
+</tr>
+<tr>
+<td>$d_2-m_1$</td>
+<td>弱关系</td>
+</tr>
+<tr>
+<td>$d_2-m_2$</td>
+<td>强关系</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>现在，两个疾病虽然邻居相同，<strong>连接的含义却不同</strong>。</p>
+<p>前面那种只使用连接结构的普通 GCN 没有利用这个区别。RGCN 可以。</p>
+<hr>
+<h1 id="2-RGCN做了那些改进"><a href="#2-RGCN做了那些改进" class="headerlink" title="2.RGCN做了那些改进"></a>2.RGCN做了那些改进</h1><h2 id="一、RGCN-比-GCN-多做了什么？"><a href="#一、RGCN-比-GCN-多做了什么？" class="headerlink" title="一、RGCN 比 GCN 多做了什么？"></a><strong>一、RGCN 比 GCN 多做了什么？</strong></h2><p>RGCN 是 Relational Graph Convolutional Network，关系图卷积网络。</p>
+<p>它的核心变化是：</p>
+<blockquote>
+<p>不同关系类型，使用不同的变换矩阵来处理邻居信息。</p>
+</blockquote>
+<p>普通 GCN 的邻居消息可以写成：</p>
+<script type="math/tex; mode=display">
+\text{消息}=\mathbf W\mathbf h_j.</script><p>RGCN 则写成：</p>
+<script type="math/tex; mode=display">
+\text{消息}=\mathbf W_r\mathbf h_j.</script><p>下标 $r$ 表示关系类型。</p>
+<p>例如：</p>
+<script type="math/tex; mode=display">
+\mathbf W_{\text{强} }, \qquad \mathbf W_{\text{弱} }.</script><p>因此，同一个药物向量，通过不同类型的边传递时，可以产生不同的消息。</p>
+<p>RGCN 中的“关系类型”如何定义，由具体任务决定。在这篇论文里，作者把因果效应相近的疾病/操作—药物连接划为同一类型，最终配置使用 5 类。</p>
+<h2 id="二-逐项拆解截图中的公式"><a href="#二-逐项拆解截图中的公式" class="headerlink" title="二.逐项拆解截图中的公式"></a>二.<strong>逐项拆解截图中的公式</strong></h2><script type="math/tex; mode=display">
+\mathbf h_{d_i}^{l+1} = \sigma\left( \underbrace{\mathbf W_0^l\mathbf h_{d_i}^{l} }_{\text{自身信息} } + \underbrace{ \sum_{r\in\mathcal R} \mathbf W_r^l \left( \frac1{c_{d_i,r} } \sum_{j\in\mathcal N_r(d_i)} \mathbf h_j^l \right) }_{\text{按关系类型聚合的邻居信息} } \right).</script><p>可以按以下顺序执行。</p>
+<p><strong>① 找出某一关系类型的邻居</strong></p>
+<script type="math/tex; mode=display">
+\mathcal N_r(d_i)</script><p>表示：通过类型 $r$ 的边，与疾病 $d_i$ 连接的节点。</p>
+<p>例如：</p>
+<script type="math/tex; mode=display">
+\mathcal N_{\text{强} }(d_1)=\{m_1\},</script><script type="math/tex; mode=display">
+\mathcal N_{\text{弱} }(d_1)=\{m_2\}.</script><p><strong>② 对这一类邻居的向量求和并归一化</strong></p>
+<script type="math/tex; mode=display">
+\mathbf a_{i,r} = \frac1{c_{d_i,r} } \sum_{j\in\mathcal N_r(d_i)} \mathbf h_j^l.</script><p>一种常见选择是：</p>
+<script type="math/tex; mode=display">
+c_{d_i,r}=|\mathcal N_r(d_i)|,</script><p>这样就相当于取该类邻居的平均向量。</p>
+<p>论文将 $c_{d_i,r}$ 定义为归一化因子，没有在这段正文里明确指定其具体取值。</p>
+<p><strong>③ 使用该关系专用的矩阵处理消息</strong></p>
+<script type="math/tex; mode=display">
+\mathbf m_{i,r} = \mathbf W_r^l\mathbf a_{i,r}.</script><p>这一步让模型学会：</p>
+<blockquote>
+<p>面对这种关系时，应该提取邻居向量中的哪些信息，怎样组合这些信息。</p>
+</blockquote>
+<p>$\mathbf W_r^l$ 是一个矩阵，可以改变特征之间的组合方式，作用不限于简单放大或缩小。</p>
+<p><strong>④ 把不同关系的消息相加</strong></p>
+<script type="math/tex; mode=display">
+\mathbf m_i = \sum_{r\in\mathcal R}\mathbf m_{i,r}.</script><p><strong>⑤ 加上自身信息，再经过激活函数</strong></p>
+<script type="math/tex; mode=display">
+\mathbf h_{d_i}^{l+1} = \sigma\left( \mathbf W_0^l\mathbf h_{d_i}^l+\mathbf m_i \right).</script><p>这就完成了一层 RGCN。</p>
+<p>如果向量维度保持为 64，那么通常：</p>
+<script type="math/tex; mode=display">
+\mathbf h_i^l\in\mathbb R^{64}, \qquad \mathbf W_0^l,\mathbf W_r^l\in\mathbb R^{64\times64}.</script><h2 id="三-沿用前面的例子，手算-RGCN"><a href="#三-沿用前面的例子，手算-RGCN" class="headerlink" title="三.沿用前面的例子，手算 RGCN"></a><strong>三.沿用前面的例子，手算 RGCN</strong></h2><p>仍然使用：</p>
+<script type="math/tex; mode=display">
+\mathbf h_{d_1}^{0} = \mathbf h_{d_2}^{0} = (1,1),</script><script type="math/tex; mode=display">
+\mathbf h_{m_1}^{0}=(1,0), \qquad \mathbf h_{m_2}^{0}=(0,1).</script><p>为了方便计算，假设这一层参数为：</p>
+<script type="math/tex; mode=display">
+\mathbf W_0=\mathbf I,</script><script type="math/tex; mode=display">
+\mathbf W_{\text{强} }=\mathbf I, \qquad \mathbf W_{\text{弱} }=0.2\mathbf I.</script><p>每种关系下只有一个邻居，取归一化因子为 1。</p>
+<p><strong>计算疾病 $d_1$：</strong></p>
+<p>它和 $m_1$ 是强关系，和 $m_2$ 是弱关系：</p>
+<script type="math/tex; mode=display">
+\begin{aligned} \mathbf h_{d_1}^{1} &= \operatorname{ReLU} \left[ \mathbf I(1,1) + \mathbf I(1,0) + 0.2\mathbf I(0,1) \right]\\ &= \operatorname{ReLU} \left[ (1,1)+(1,0)+(0,0.2) \right]\\ &=(2,1.2). \end{aligned}</script><p><strong>计算疾病 $d_2$：</strong></p>
+<p>它和 $m_1$ 是弱关系，和 $m_2$ 是强关系：</p>
+<script type="math/tex; mode=display">
+\begin{aligned} \mathbf h_{d_2}^{1} &= \operatorname{ReLU} \left[ \mathbf I(1,1) + 0.2\mathbf I(1,0) + \mathbf I(0,1) \right]\\ &= \operatorname{ReLU} \left[ (1,1)+(0.2,0)+(0,1) \right]\\ &=(1.2,2). \end{aligned}</script><p>比较结果：</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>$d_1$ 更新后</th>
+<th>$d_2$ 更新后</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>普通 GCN</td>
+<td>$(2/3,2/3)$</td>
+<td>$(2/3,2/3)$</td>
+</tr>
+<tr>
+<td>RGCN</td>
+<td>$(2,1.2)$</td>
+<td>$(1.2,2)$</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>RGCN 利用了关系类型，区分了“连接相同，但关系含义不同”的两个疾病。</strong></p>
+<p>这里的 $\mathbf I$ 和 $0.2\mathbf I$ 是教学参数。真实模型通过训练学习矩阵；“强关系”的矩阵不一定在每个维度上都比“弱关系”的矩阵更大。</p>
+<hr>
+<h1 id="3-该模型在Casualmed论文应用"><a href="#3-该模型在Casualmed论文应用" class="headerlink" title="3.该模型在Casualmed论文应用"></a>3.该模型在Casualmed论文应用</h1><h2 id="一-公式（8）：为什么写成-mathbf-W-r-l-mathbf-I-Theta-r-l-？"><a href="#一-公式（8）：为什么写成-mathbf-W-r-l-mathbf-I-Theta-r-l-？" class="headerlink" title="一.公式（8）：为什么写成 $\mathbf W_r^l=\mathbf I+\Theta_r^l$？"></a>一.<strong>公式（8）：为什么写成 $\mathbf W_r^l=\mathbf I+\Theta_r^l$？</strong></h2><p>论文写：</p>
+<script type="math/tex; mode=display">
+\mathbf W_r^l=\mathbf I+\boldsymbol\Theta_r^l.</script><p>因此，对一个邻居向量 $\mathbf h$：</p>
+<script type="math/tex; mode=display">
+\mathbf W_r^l\mathbf h = \mathbf h+\boldsymbol\Theta_r^l\mathbf h.</script><p>可以理解为：</p>
+<script type="math/tex; mode=display">
+\boxed{ \text{关系变换后的消息} = \text{原消息} + \text{该关系对应的可学习修正} }</script><p>其中：</p>
+<ul>
+<li>$\mathbf I$：保留原向量；</li>
+<li>$\Theta_r^l$：学习需要怎样调整它。</li>
+</ul>
+<p>例如：</p>
+<script type="math/tex; mode=display">
+\Theta_r^l=0 \quad\Rightarrow\quad \mathbf W_r^l\mathbf h=\mathbf h.</script><p>前面弱关系取 $0.2I$，也符合这个公式，因为：</p>
+<script type="math/tex; mode=display">
+\Theta_{\text{弱} }=-0.8I,</script><script type="math/tex; mode=display">
+I+\Theta_{\text{弱} }=0.2I.</script><p>注意，式（8）是在关系变换内部加入恒等项。式（7）中的自身信息项：</p>
+<script type="math/tex; mode=display">
+\mathbf W_0^l\mathbf h_i^l</script><p>是另一个部分，二者不要混淆。</p>
+<h2 id="二-为什么论文需要-RGCN？普通-GCN-有什么不足？"><a href="#二-为什么论文需要-RGCN？普通-GCN-有什么不足？" class="headerlink" title="二.为什么论文需要 RGCN？普通 GCN 有什么不足？"></a><strong>二.为什么论文需要 RGCN？普通 GCN 有什么不足？</strong></h2><p>关键在于：论文构建的是<strong>完全二部图</strong>。</p>
+<p>对于疾病—药物图：</p>
+<script type="math/tex; mode=display">
+G_{v_t}^{dm},</script><p>节点来自：</p>
+<script type="math/tex; mode=display">
+\mathcal D_t\cup\mathcal M_{t-1}.</script><p>当前每个疾病都连接上次用药中的每个药物。</p>
+<p>这意味着：</p>
+<blockquote>
+<p>不同疾病看到的药物邻居集合可能完全相同，差别主要体现在每条连接的因果效应上。</p>
+</blockquote>
+<p>如果忽略效应差异，只做普通邻居聚合，那么每个疾病从药物侧收到的消息很容易相似。</p>
+<p>RGCN 则先把效应划分为关系类型：</p>
+<script type="math/tex; mode=display">
+r(d_i,m_k) = \operatorname{Group}\left(\mathbf M^{dm}_{ik}\right),</script><p>然后通过：</p>
+<script type="math/tex; mode=display">
+\mathbf W_{r(d_i,m_k)}</script><p>决定这条边上的信息怎样传递。</p>
+<p>于是，同样面对 $m_1,m_2$，不同疾病可以获得不同的消息。</p>
+<p>这就是 RGCN 与论文构图方式相适应的原因：它能利用跨实体关系的差异。</p>
+<h2 id="三-为什么使用两层？"><a href="#三-为什么使用两层？" class="headerlink" title="三.为什么使用两层？"></a><strong>三.为什么使用两层？</strong></h2><p>一层能够让节点吸收一跳邻居的信息：</p>
+<script type="math/tex; mode=display">
+\text{疾病}\leftarrow\text{药物}.</script><p>如果图的消息传递设置允许双向更新，两层后，信息还可以经过：</p>
+<script type="math/tex; mode=display">
+\text{疾病 }d_1 \rightarrow \text{药物 }m_1 \rightarrow \text{疾病 }d_2.</script><p>所以第二层能够让节点间接获得两跳范围内的信息。</p>
+<p>每一层都使用上一层的节点向量计算新向量，通常同时更新所有节点。</p>
+<p>论文最终使用两层 RGCN。层数增加会扩大信息传播范围，但也可能让不同节点的表示变得过于相似，因此并非越多越好。</p>
+<h1 id="4-拓展：有向无环图-DAG-的GCN卷积"><a href="#4-拓展：有向无环图-DAG-的GCN卷积" class="headerlink" title="4.拓展：有向无环图(DAG)的GCN卷积"></a>4.拓展：有向无环图(DAG)的GCN卷积</h1><h2 id="一、-DAG-GCN-的两种核心卷积方式"><a href="#一、-DAG-GCN-的两种核心卷积方式" class="headerlink" title="一、 DAG GCN 的两种核心卷积方式"></a>一、 DAG GCN 的两种核心卷积方式</h2><h3 id="1-方式一：基于入度归一化的矩阵同步卷积（最常用）"><a href="#1-方式一：基于入度归一化的矩阵同步卷积（最常用）" class="headerlink" title="1. 方式一：基于入度归一化的矩阵同步卷积（最常用）"></a>1. 方式一：基于入度归一化的矩阵同步卷积（最常用）</h3><p>在 DAG 中，假设有向边 $j \to i$ 表示节点 $j$（父节点/前驱）指向节点 $i$（子节点/后继）。为了让每个节点聚合其所有父节点（入边邻居）传递过来的信息，单层 DAG GCN 的计算公式定义为：</p>
+<script type="math/tex; mode=display">H^{(l+1)} = \sigma\left( \tilde{D}_{in}^{-1} \tilde{A}_{in} H^{(l)} W^{(l)} \right)</script><p>其中各部件含义如下：</p>
+<ol>
+<li><p><strong>入边邻接矩阵 $A_{in} = A^T$</strong>：在标准图论中，若 $j \to i$ 有边，通常记 $A_{ji} = 1$。但在矩阵乘法 $(AX)_i = \sum_j A_{ij}x_j$ 中，第 $i$ 行聚合的是第 $j$ 列的特征。因此需将 $A$ 转置得到入边矩阵 $A_{in} = A^T$（即当 $j \to i$ 时，$(A_{in})_{ij} = 1$），才能让节点 $i$ 准确聚合其父节点 $j$ 的特征。</p>
+</li>
+<li><p><strong>添加自环 $\tilde{A}_{in} = A_{in} + I$</strong>：让每个节点同时保留自身特征，并解决源节点（无父节点）入度为 $0$ 的问题。</p>
+</li>
+<li><p><strong>入度矩阵 $\tilde{D}_{in}$</strong>：对角矩阵，对角线元素 $(\tilde{D}_{in})_{ii} = \sum_j (\tilde{A}_{in})_{ij}$，表示节点 $i$ 的<strong>入度（父节点数）$+ 1$</strong>。</p>
+</li>
+<li><p><strong>单节点等价形式</strong>：</p>
+<script type="math/tex; mode=display">h_i^{(l+1)} = \sigma\left( \frac{1}{\vert{}\mathcal{N}_{in}(i)\vert{} + 1} \sum_{j \in \mathcal{N}_{in}(i) \cup \{i\} } h_j^{(l)} W^{(l)} \right)</script><p>其中 $\mathcal{N}_{in}(i) = {j \mid j \to i}$ 为节点 $i$ 的父节点集合。</p>
+</li>
+</ol>
+<h3 id="2-方式二：多关系双向有向卷积（同时区分前驱、后继与自身）"><a href="#2-方式二：多关系双向有向卷积（同时区分前驱、后继与自身）" class="headerlink" title="2. 方式二：多关系双向有向卷积（同时区分前驱、后继与自身）"></a>2. 方式二：多关系双向有向卷积（同时区分前驱、后继与自身）</h3><p>如果在某些任务中，不仅需要顺着箭头（父 $\to$ 子）传递因果信息，还需要逆着箭头（子 $\to$ 父）传递反馈信息，则会为<strong>入边（前驱）</strong>、出边（后继）<strong>和</strong>自身（自环）分别设置三个独立的权重矩阵 $W_{in}, W_{out}, W_{self}$：</p>
+<script type="math/tex; mode=display">H^{(l+1)} = \sigma\left( D_{in}^{-1} A_{in} H^{(l)} W_{in} + D_{out}^{-1} A_{out} H^{(l)} W_{out} + H^{(l)} W_{self} \right)</script><h3 id="3-结合例子手算GCN"><a href="#3-结合例子手算GCN" class="headerlink" title="3.结合例子手算GCN"></a>3.结合例子手算GCN</h3><p> 3 个节点、相同的初始特征 $X$ 和相同的权重矩阵 $W$，DAG 结构与初始数据：</p>
+<p>设图中包含 3 个节点，有向边为 <strong>$1 \to 2$</strong>、<strong>$1 \to 3$</strong>、<strong>$2 \to 3$</strong>（拓扑序为 $1 \to 2 \to 3$，无任何环路）：</p>
+<ul>
+<li><p>初始特征矩阵 $X$ 与 权重矩阵 $W$（与上一问完全一致）：</p>
+<script type="math/tex; mode=display">X = \begin{bmatrix} 1 & 0 \\ 0 & 2 \\ 2 & 1 \end{bmatrix}, \quad W = \begin{bmatrix} 2 & -2 \\ 1 & 0.5 \end{bmatrix}</script></li>
+</ul>
+<h4 id="第一步：写出标准出边邻接矩阵-A-并转置得到入边矩阵-A-in"><a href="#第一步：写出标准出边邻接矩阵-A-并转置得到入边矩阵-A-in" class="headerlink" title="第一步：写出标准出边邻接矩阵 $A$ 并转置得到入边矩阵 $A_{in}$"></a>第一步：写出标准出边邻接矩阵 $A$ 并转置得到入边矩阵 $A_{in}$</h4><p>按标准定义（若 $i \to j$ 有边，则 $A_{ij} = 1$）：</p>
+<ul>
+<li>节点 1 指向 2 和 3 $\Rightarrow$ 第 1 行为 $[0, 1, 1]$</li>
+<li>节点 2 指向 3 $\Rightarrow$ 第 2 行为 $[0, 0, 1]$</li>
+<li>节点 3 无出边 $\Rightarrow$ 第 3 行为 $[0, 0, 0]$</li>
+</ul>
+<script type="math/tex; mode=display">A = \begin{bmatrix} 0 & 1 & 1 \\ 0 & 0 & 1 \\ 0 & 0 & 0 \end{bmatrix}</script><p><em>(注：对角线及以下全为 0，即严格上三角矩阵，这是所有 DAG 按拓扑序排列后的标志性特征。)</em></p>
+<p>为了让每个节点聚合指向它的父节点特征，取转置得到入边邻接矩阵 $A_{in} = A^T$：</p>
+<script type="math/tex; mode=display">A_{in} = A^T = \begin{bmatrix} 0 & 0 & 0 \\ 1 & 0 & 0 \\ 1 & 1 & 0 \end{bmatrix}</script><ul>
+<li>第 1 行 $[0, 0, 0]$：节点 1 没有父节点；</li>
+<li>第 2 行 $[1, 0, 0]$：节点 2 的父节点是 ${1}$；</li>
+<li>第 3 行 $[1, 1, 0]$：节点 3 的父节点是 ${1, 2}$。</li>
+</ul>
+<h4 id="第二步：添加自环并计算入度矩阵-tilde-D-in"><a href="#第二步：添加自环并计算入度矩阵-tilde-D-in" class="headerlink" title="第二步：添加自环并计算入度矩阵 $\tilde{D}_{in}$"></a>第二步：添加自环并计算入度矩阵 $\tilde{D}_{in}$</h4><blockquote>
+<p><strong>加入自环优点</strong>：观察 $A_{in}$ 的第 1 行全为 $0$。如果不加自环，节点 1 的入度为 $0$，不仅无法求逆矩阵，还会导致节点 1 乘出来变成 $[0, 0]$。</p>
+</blockquote>
+<p>加上单位矩阵 $I$ 得到 $\tilde{A}_{in}$：</p>
+<script type="math/tex; mode=display">\tilde{A}_{in} = A_{in} + I = \begin{bmatrix} 0 & 0 & 0 \\ 1 & 0 & 0 \\ 1 & 1 & 0 \end{bmatrix} + \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix} = \begin{bmatrix} 1 & 0 & 0 \\ 1 & 1 & 0 \\ 1 & 1 & 1 \end{bmatrix}</script><p>统计 $\tilde{A}_{in}$ 每行的元素之和（即包含自身在内的入度 $\tilde{d}_{in, i}$），得到入度矩阵 $\tilde{D}_{in}$ 及其逆矩阵 $\tilde{D}_{in}^{-1}$：</p>
+<ul>
+<li>节点 1：入度 $+ 1 = 1$</li>
+<li>节点 2：入度 $+ 1 = 2$</li>
+<li>节点 3：入度 $+ 1 = 3$</li>
+</ul>
+<script type="math/tex; mode=display">\tilde{D}_{in} = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 2 & 0 \\ 0 & 0 & 3 \end{bmatrix}, \quad \tilde{D}_{in}^{-1} = \begin{bmatrix} 1 & 0 & 0 \\ 0 & \frac{1}{2} & 0 \\ 0 & 0 & \frac{1}{3} \end{bmatrix}</script><h4 id="第三步：计算归一化入边聚合矩阵-hat-A-in-并聚合特征"><a href="#第三步：计算归一化入边聚合矩阵-hat-A-in-并聚合特征" class="headerlink" title="第三步：计算归一化入边聚合矩阵 $\hat{A}_{in}$ 并聚合特征"></a>第三步：计算归一化入边聚合矩阵 $\hat{A}_{in}$ 并聚合特征</h4><p>计算 $\hat{A}_{in} = \tilde{D}_{in}^{-1} \tilde{A}_{in}$：</p>
+<script type="math/tex; mode=display">\hat{A}_{in} = \begin{bmatrix} 1 & 0 & 0 \\ 0 & \frac{1}{2} & 0 \\ 0 & 0 & \frac{1}{3} \end{bmatrix} \begin{bmatrix} 1 & 0 & 0 \\ 1 & 1 & 0 \\ 1 & 1 & 1 \end{bmatrix} = \begin{bmatrix} 1 & 0 & 0 \\ 0.5 & 0.5 & 0 \\ \frac{1}{3} & \frac{1}{3} & \frac{1}{3} \end{bmatrix}</script><p>将 $\hat{A}_{in}$ 与特征矩阵 $X$ 相乘，完成单向父节点特征聚合 $\bar{H} = \hat{A}_{in} X$：</p>
+<script type="math/tex; mode=display">\bar{H} = \hat{A}_{in} X = \begin{bmatrix} 1 & 0 & 0 \\ 0.5 & 0.5 & 0 \\ \frac{1}{3} & \frac{1}{3} & \frac{1}{3} \end{bmatrix} \begin{bmatrix} 1 & 0 \\ 0 & 2 \\ 2 & 1 \end{bmatrix} = \begin{bmatrix} 1(1)+0+0 & 1(0)+0+0 \\ 0.5(1)+0.5(0)+0 & 0.5(0)+0.5(2)+0 \\ \frac{1}{3}(1)+\frac{1}{3}(0)+\frac{1}{3}(2) & \frac{1}{3}(0)+\frac{1}{3}(2)+\frac{1}{3}(1) \end{bmatrix} = \begin{bmatrix} 1.0 & 0.0 \\ 0.5 & 1.0 \\ 1.0 & 1.0 \end{bmatrix}</script><p><strong>对比无向图聚合结果</strong>：</p>
+<ul>
+<li>节点 1 聚合后为 $[1.0, 0.0]$：因为它没有父节点，完全保留自身特征，绝不会被子节点 2、3 的信息反向污染。</li>
+<li>节点 2 聚合后为 $[0.5, 1.0]$：只融合了父节点 1 和自身 2 的特征，不会接收到后继节点 3 的信息。</li>
+<li>节点 3 聚合后为 $[1.0, 1.0]$：作为汇点，同时汇聚了父节点 1、父节点 2 以及自身的特征。</li>
+</ul>
+<h4 id="第四步：线性变换（乘以-W-）与非线性激活（-sigma-）"><a href="#第四步：线性变换（乘以-W-）与非线性激活（-sigma-）" class="headerlink" title="第四步：线性变换（乘以 $W$）与非线性激活（$\sigma$）"></a>第四步：线性变换（乘以 $W$）与非线性激活（$\sigma$）</h4><p>将聚合特征 $\bar{H}$ 乘以权重矩阵 $W$：</p>
+<script type="math/tex; mode=display">Z = \bar{H} W = \begin{bmatrix} 1.0 & 0.0 \\ 0.5 & 1.0 \\ 1.0 & 1.0 \end{bmatrix} \begin{bmatrix} 2 & -2 \\ 1 & 0.5 \end{bmatrix} = \begin{bmatrix} 1.0(2)+0.0(1) & 1.0(-2)+0.0(0.5) \\ 0.5(2)+1.0(1) & 0.5(-2)+1.0(0.5) \\ 1.0(2)+1.0(1) & 1.0(-2)+1.0(0.5) \end{bmatrix} = \begin{bmatrix} 2.0 & -2.0 \\ 2.0 & -0.5 \\ 3.0 & -1.5 \end{bmatrix}</script><p>最后通过激活函数（以 $\text{LeakyReLU}$，负斜率 $\alpha = 0.1$ 为例）：</p>
+<script type="math/tex; mode=display">H^{(1)}_{\text{LeakyReLU} } = \begin{bmatrix} 2.0 & -0.20 \\ 2.0 & -0.05 \\ 3.0 & -0.15 \end{bmatrix}</script><h2 id="二、-进阶补充：DAG-专属的“按拓扑序异步卷积”（DAGNN）"><a href="#二、-进阶补充：DAG-专属的“按拓扑序异步卷积”（DAGNN）" class="headerlink" title="二、 进阶补充：DAG 专属的“按拓扑序异步卷积”（DAGNN）"></a>二、 进阶补充：DAG 专属的“按拓扑序异步卷积”（DAGNN）</h2><p>除了上述“所有节点同步做矩阵乘法”的标准方式外，由于 DAG 没有环路，许多专门针对 DAG 设计的图神经网络（如 DAGNN、Tree-LSTM）会利用拓扑序（Topological Order）*<em>进行*</em>异步顺序计算：</p>
+<ol>
+<li><p><strong>同步矩阵卷积（上面验算的方法）</strong>：</p>
+<p>在第 1 层计算时，节点 3 聚合的是节点 1 和节点 2 的旧特征 $x_1^{(0)}, x_2^{(0)}$。如果去掉 $1 \to 3$ 的直接连边（只留链式结构 $1 \to 2 \to 3$），那么经过 1 层 GCN 后，节点 1 的信息只能传到节点 2，传不到节点 3（必须堆叠 2 层 GCN 才能传到）。</p>
+</li>
+<li><p><strong>拓扑序异步卷积（DAG 独有特性）</strong>：</p>
+<p>按照拓扑序 $1 \to 2 \to 3$ 依次计算，且子节点直接使用父节点刚刚更新完的新特征 $h$：</p>
+<ul>
+<li><strong>第 1 步（算源节点 1）</strong>：$h_1 = \sigma(x_1 W) = [2.0, -0.20]$</li>
+<li><strong>第 2 步（算节点 2，直接用新算出的 $h_1$）</strong>：$h_2 = \sigma\left(\frac{h_1 + x_2 W}{2}\right)$</li>
+<li><strong>第 3 步（算节点 3，直接用新算出的 $h_1, h_2$）</strong>：$h_3 = \sigma\left(\frac{h_1 + h_2 + x_3 W}{3}\right)$</li>
+</ul>
+</li>
+</ol>
+<p>这种按拓扑序递推的方式，只需单层网络（1 次前向遍历）就能让根节点的信息沿着最长有向路径一直传递到最底部的汇点，常用于程序语法树（AST）、因果推理图和医疗诊疗路径建模。</p>
 
 		</div>
 
@@ -1615,6 +1998,178 @@
 
 
 		
+		<div class="comment-container px-2 sm:px-6 md:px-8 pb-8">
+			<div class="comments-container mt-10 w-full ">
+    <div id="comment-anchor" class="w-full h-2.5"></div>
+    <div class="comment-area-title w-full my-1.5 md:my-2.5 text-xl md:text-3xl font-bold">
+        Comments
+    </div>
+    
+
+        
+            
+    <div id="waline"></div>
+    <script type="module" data-swup-reload-script>
+      import { init } from '/js/libs/waline.js';
+
+      (function() {
+        const startPath = location.pathname;
+        const startTime = Date.now();
+        const retryDelay = 200;
+        const retryLimit = 5000;
+        const defaultAvatarUrl = '/images/comment-avatar.svg';
+
+        const applyCommentAvatar = (root) => {
+          if (!root) return;
+          root.querySelectorAll('.wl-user img, .wl-user-avatar img, img.wl-avatar').forEach((img) => {
+            const src = img.getAttribute('src') || '';
+            if (!src || src.includes('gravatar') || src.includes('libravatar') || src.includes('sdn.geekzu.org') || src.includes('cravatar')) {
+              img.setAttribute('src', defaultAvatarUrl);
+            }
+            if (!img.dataset.avatarFallbackBound) {
+              img.dataset.avatarFallbackBound = '1';
+              img.addEventListener('error', () => {
+                if (img.getAttribute('src') !== defaultAvatarUrl) {
+                  img.setAttribute('src', defaultAvatarUrl);
+                }
+              });
+            }
+          });
+        };
+
+        const protectPangu = () => {
+          const pg = window.pangu;
+          if (!pg || pg.__walineProtected) return;
+          pg.__walineProtected = true;
+          const inWaline = (node) => {
+            let cur = node;
+            while (cur) {
+              if (cur.id === 'waline' || (cur.hasAttribute && cur.hasAttribute('data-waline'))) return true;
+              cur = cur.parentNode;
+            }
+            return false;
+          };
+          if (typeof pg.canIgnoreNode === 'function') {
+            const origIgnore = pg.canIgnoreNode.bind(pg);
+            pg.canIgnoreNode = function(node) {
+              return inWaline(node) || origIgnore(node);
+            };
+          }
+          if (typeof pg.spacingNode === 'function') {
+            const origSpacing = pg.spacingNode.bind(pg);
+            pg.spacingNode = function(node) {
+              if (inWaline(node)) return;
+              return origSpacing(node);
+            };
+          }
+        };
+
+        const runWaline = () => {
+          if (location.pathname !== startPath) {
+            return;
+          }
+
+          const container = document.getElementById('waline');
+          if (!container) {
+            if (Date.now() - startTime < retryLimit) {
+              setTimeout(runWaline, retryDelay);
+            }
+            return;
+          }
+
+          if (window.redefineWalineInstance?.destroy) {
+            window.redefineWalineInstance.destroy();
+          }
+
+          container.innerHTML = '';
+          window.redefineWalineInstance = init({
+            el: '#waline',
+            serverURL: 'https://comment-three-taupe.vercel.app',
+            path: location.pathname,
+            dark: 'body[class~="dark-mode"]',
+            reaction: false,
+            requiredMeta: ['nick', 'mail'],
+            emoji: [],
+                      lang: 'zh-CN',
+          login: 'disable',
+          meta: ['nick', 'mail'],
+          });
+
+          if (container.__avatarObserver) {
+            container.__avatarObserver.disconnect();
+          }
+          container.__avatarObserver = new MutationObserver(() => applyCommentAvatar(container));
+          container.__avatarObserver.observe(container, { childList: true, subtree: true });
+          applyCommentAvatar(container);
+        };
+
+        protectPangu();
+        document.addEventListener('DOMContentLoaded', protectPangu);
+        window.addEventListener('load', protectPangu);
+
+        let recoverCount = 0;
+        const scheduleRecover = () => {
+          [400, 1100].forEach((delay) => {
+            setTimeout(() => {
+              if (location.pathname !== startPath || recoverCount >= 2) return;
+              const c = document.getElementById('waline');
+              if (!c) return;
+              const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+              const cards = c.querySelectorAll('.wl-card-item').length;
+              const stuck = Boolean(c.querySelector('.wl-empty') || c.querySelector('.wl-loading'));
+              if (num > 0 && cards === 0 && stuck) {
+                recoverCount += 1;
+                protectPangu();
+                runWaline();
+              }
+            }, delay);
+          });
+        };
+
+        window.__redefineRunWaline = runWaline;
+
+        // Recover if Waline v3.6.0 hits Vue insertBefore bug on 0 -> 1 first comment or initial load
+        if (!window.__redefineWalineEmptyFix) {
+          window.__redefineWalineEmptyFix = true;
+          document.addEventListener('click', (ev) => {
+            const btn = ev.target?.closest?.('#waline button.wl-btn.primary');
+            if (!btn) return;
+            [500, 1200].forEach((delay) => {
+              setTimeout(() => {
+                const c = document.getElementById('waline');
+                if (!c) return;
+                const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+                const cards = c.querySelectorAll('.wl-card-item').length;
+                if (num > 0 && cards === 0 && (c.querySelector('.wl-empty') || c.querySelector('.wl-loading'))) {
+                  protectPangu();
+                  window.__redefineRunWaline?.();
+                }
+              }, delay);
+            });
+          });
+        }
+
+        const startAfterReady = () => {
+          protectPangu();
+          runWaline();
+          scheduleRecover();
+        };
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', () => setTimeout(startAfterReady, 60), { once: true });
+        } else {
+          setTimeout(startAfterReady, 60);
+        }
+      })();
+    </script>
+
+
+
+        
+    
+</div>
+
+		</div>
+		
 	</div>
 
 	
@@ -1623,7 +2178,7 @@
 	<div class="post-toc">
 		<div class="toc-title">On this page</div>
 		<div class="page-title">GCN：图卷积网络和RGCN ：关系图卷积神经网络</div>
-		<ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link"><span class="nav-text">此文章尚未上传，敬请期待</span></a></li></ol>
+		<ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#GCN%EF%BC%9A%E5%9B%BE%E5%8D%B7%E7%A7%AF%E7%BD%91%E7%BB%9C%E5%92%8CRGCN-%EF%BC%9A%E5%85%B3%E7%B3%BB%E5%9B%BE%E5%8D%B7%E7%A7%AF%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C"><span class="nav-text">GCN：图卷积网络和RGCN ：关系图卷积神经网络</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#1-GCN%E5%9B%BE%E5%8D%B7%E7%A7%AF%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C"><span class="nav-text">1.GCN图卷积神经网络</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%9B%B4%E8%A7%82%E7%90%86%E8%A7%A3%E4%B8%8E%E6%95%B0%E5%AD%A6%E5%8E%9F%E7%90%86"><span class="nav-text">直观理解与数学原理</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#GCN%E7%BD%91%E7%BB%9C%E5%B1%82%E6%95%B0"><span class="nav-text">GCN网络层数</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%80%E3%80%81%E4%B8%BA%E4%BB%80%E4%B9%88%E5%B7%B2%E7%BB%8F%E6%9C%89%E7%96%BE%E7%97%85%E5%90%91%E9%87%8F%E4%BA%86%EF%BC%8C%E8%BF%98%E9%9C%80%E8%A6%81-GCN%EF%BC%9F"><span class="nav-text">一、为什么已经有疾病向量了，还需要 GCN？</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%8C-GCN-%E6%98%AF%E6%80%8E%E6%A0%B7%E8%AE%A1%E7%AE%97%E7%9A%84%EF%BC%9F"><span class="nav-text">二, GCN 是怎样计算的？</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%89%E3%80%81%E7%BB%93%E5%90%88%E4%BE%8B%E5%AD%90%EF%BC%8C%E6%89%8B%E7%AE%97-GCN"><span class="nav-text">三、结合例子，手算 GCN</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#2-RGCN%E5%81%9A%E4%BA%86%E9%82%A3%E4%BA%9B%E6%94%B9%E8%BF%9B"><span class="nav-text">2.RGCN做了那些改进</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%80%E3%80%81RGCN-%E6%AF%94-GCN-%E5%A4%9A%E5%81%9A%E4%BA%86%E4%BB%80%E4%B9%88%EF%BC%9F"><span class="nav-text">一、RGCN 比 GCN 多做了什么？</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%8C-%E9%80%90%E9%A1%B9%E6%8B%86%E8%A7%A3%E6%88%AA%E5%9B%BE%E4%B8%AD%E7%9A%84%E5%85%AC%E5%BC%8F"><span class="nav-text">二.逐项拆解截图中的公式</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%89-%E6%B2%BF%E7%94%A8%E5%89%8D%E9%9D%A2%E7%9A%84%E4%BE%8B%E5%AD%90%EF%BC%8C%E6%89%8B%E7%AE%97-RGCN"><span class="nav-text">三.沿用前面的例子，手算 RGCN</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#3-%E8%AF%A5%E6%A8%A1%E5%9E%8B%E5%9C%A8Casualmed%E8%AE%BA%E6%96%87%E5%BA%94%E7%94%A8"><span class="nav-text">3.该模型在Casualmed论文应用</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%80-%E5%85%AC%E5%BC%8F%EF%BC%888%EF%BC%89%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E5%86%99%E6%88%90-mathbf-W-r-l-mathbf-I-Theta-r-l-%EF%BC%9F"><span class="nav-text">一.公式（8）：为什么写成 $\mathbf W_r^l&#x3D;\mathbf I+\Theta_r^l$？</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%8C-%E4%B8%BA%E4%BB%80%E4%B9%88%E8%AE%BA%E6%96%87%E9%9C%80%E8%A6%81-RGCN%EF%BC%9F%E6%99%AE%E9%80%9A-GCN-%E6%9C%89%E4%BB%80%E4%B9%88%E4%B8%8D%E8%B6%B3%EF%BC%9F"><span class="nav-text">二.为什么论文需要 RGCN？普通 GCN 有什么不足？</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%89-%E4%B8%BA%E4%BB%80%E4%B9%88%E4%BD%BF%E7%94%A8%E4%B8%A4%E5%B1%82%EF%BC%9F"><span class="nav-text">三.为什么使用两层？</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#4-%E6%8B%93%E5%B1%95%EF%BC%9A%E6%9C%89%E5%90%91%E6%97%A0%E7%8E%AF%E5%9B%BE-DAG-%E7%9A%84GCN%E5%8D%B7%E7%A7%AF"><span class="nav-text">4.拓展：有向无环图(DAG)的GCN卷积</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%80%E3%80%81-DAG-GCN-%E7%9A%84%E4%B8%A4%E7%A7%8D%E6%A0%B8%E5%BF%83%E5%8D%B7%E7%A7%AF%E6%96%B9%E5%BC%8F"><span class="nav-text">一、 DAG GCN 的两种核心卷积方式</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-%E6%96%B9%E5%BC%8F%E4%B8%80%EF%BC%9A%E5%9F%BA%E4%BA%8E%E5%85%A5%E5%BA%A6%E5%BD%92%E4%B8%80%E5%8C%96%E7%9A%84%E7%9F%A9%E9%98%B5%E5%90%8C%E6%AD%A5%E5%8D%B7%E7%A7%AF%EF%BC%88%E6%9C%80%E5%B8%B8%E7%94%A8%EF%BC%89"><span class="nav-text">1. 方式一：基于入度归一化的矩阵同步卷积（最常用）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-%E6%96%B9%E5%BC%8F%E4%BA%8C%EF%BC%9A%E5%A4%9A%E5%85%B3%E7%B3%BB%E5%8F%8C%E5%90%91%E6%9C%89%E5%90%91%E5%8D%B7%E7%A7%AF%EF%BC%88%E5%90%8C%E6%97%B6%E5%8C%BA%E5%88%86%E5%89%8D%E9%A9%B1%E3%80%81%E5%90%8E%E7%BB%A7%E4%B8%8E%E8%87%AA%E8%BA%AB%EF%BC%89"><span class="nav-text">2. 方式二：多关系双向有向卷积（同时区分前驱、后继与自身）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-%E7%BB%93%E5%90%88%E4%BE%8B%E5%AD%90%E6%89%8B%E7%AE%97GCN"><span class="nav-text">3.结合例子手算GCN</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E7%AC%AC%E4%B8%80%E6%AD%A5%EF%BC%9A%E5%86%99%E5%87%BA%E6%A0%87%E5%87%86%E5%87%BA%E8%BE%B9%E9%82%BB%E6%8E%A5%E7%9F%A9%E9%98%B5-A-%E5%B9%B6%E8%BD%AC%E7%BD%AE%E5%BE%97%E5%88%B0%E5%85%A5%E8%BE%B9%E7%9F%A9%E9%98%B5-A-in"><span class="nav-text">第一步：写出标准出边邻接矩阵 $A$ 并转置得到入边矩阵 $A_{in}$</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E7%AC%AC%E4%BA%8C%E6%AD%A5%EF%BC%9A%E6%B7%BB%E5%8A%A0%E8%87%AA%E7%8E%AF%E5%B9%B6%E8%AE%A1%E7%AE%97%E5%85%A5%E5%BA%A6%E7%9F%A9%E9%98%B5-tilde-D-in"><span class="nav-text">第二步：添加自环并计算入度矩阵 $\tilde{D}_{in}$</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E7%AC%AC%E4%B8%89%E6%AD%A5%EF%BC%9A%E8%AE%A1%E7%AE%97%E5%BD%92%E4%B8%80%E5%8C%96%E5%85%A5%E8%BE%B9%E8%81%9A%E5%90%88%E7%9F%A9%E9%98%B5-hat-A-in-%E5%B9%B6%E8%81%9A%E5%90%88%E7%89%B9%E5%BE%81"><span class="nav-text">第三步：计算归一化入边聚合矩阵 $\hat{A}_{in}$ 并聚合特征</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E7%AC%AC%E5%9B%9B%E6%AD%A5%EF%BC%9A%E7%BA%BF%E6%80%A7%E5%8F%98%E6%8D%A2%EF%BC%88%E4%B9%98%E4%BB%A5-W-%EF%BC%89%E4%B8%8E%E9%9D%9E%E7%BA%BF%E6%80%A7%E6%BF%80%E6%B4%BB%EF%BC%88-sigma-%EF%BC%89"><span class="nav-text">第四步：线性变换（乘以 $W$）与非线性激活（$\sigma$）</span></a></li></ol></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%8C%E3%80%81-%E8%BF%9B%E9%98%B6%E8%A1%A5%E5%85%85%EF%BC%9ADAG-%E4%B8%93%E5%B1%9E%E7%9A%84%E2%80%9C%E6%8C%89%E6%8B%93%E6%89%91%E5%BA%8F%E5%BC%82%E6%AD%A5%E5%8D%B7%E7%A7%AF%E2%80%9D%EF%BC%88DAGNN%EF%BC%89"><span class="nav-text">二、 进阶补充：DAG 专属的“按拓扑序异步卷积”（DAGNN）</span></a></li></ol></li></ol>
 
 	</div>
 </div>
@@ -1735,6 +2290,10 @@
 		
 
 		<!-- go comment -->
+		
+		<li class="go-comment">
+			<i class="fa-regular fa-comments"></i>
+		</li>
 		
 	</ul>
 </div>

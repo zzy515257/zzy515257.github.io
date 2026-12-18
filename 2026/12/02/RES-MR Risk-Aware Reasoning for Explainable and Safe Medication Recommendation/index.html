@@ -1528,12 +1528,1198 @@
 
 
 		<div class="article-content markdown-body px-2 sm:px-6 md:px-8 pb-8">
-			<div class="locked-post-notice" style="margin: 2.5rem auto; padding: 2.5rem 1.5rem; max-width: 560px; text-align: center; border: 1px dashed rgba(163, 31, 52, 0.35); border-radius: 14px; background: rgba(163, 31, 52, 0.04);">
-  <div style="font-size: 2.4rem; margin-bottom: 0.75rem;">🔒</div>
-  <h2 style="margin: 0 0 0.75rem 0; font-size: 1.35rem; font-weight: 600;">此文章尚未上传，敬请期待</h2>
-  <p style="margin: 0 0 1.4rem 0; opacity: 0.78; font-size: 0.95rem;">该笔记正在整理或暂未对当前站点开放，你可以先浏览其他已开放的文章。</p>
-  <a href="/" style="display: inline-block; padding: 0.55rem 1.4rem; border-radius: 8px; background: #A31F34; color: #fff; text-decoration: none; font-size: 0.92rem;">返回首页</a>
+			<h1 id="RES-MR-Risk-Aware-Reasoning-for-Explainable-and-Safe-Medication-Recommendation"><a href="#RES-MR-Risk-Aware-Reasoning-for-Explainable-and-Safe-Medication-Recommendation" class="headerlink" title="RES-MR: Risk-Aware Reasoning for Explainable and Safe Medication Recommendation"></a>RES-MR: Risk-Aware Reasoning for Explainable and Safe Medication Recommendation</h1><h1 id="1-摘要"><a href="#1-摘要" class="headerlink" title="1.摘要"></a>1.摘要</h1><p>RES-MR模型遵守两个范式：</p>
+<p>1.一个可解释的临床推理蒸馏阶段，基于图结构表示的患者具体知识，通过微调综合推理路线来获得诊断能力</p>
+<p>2.一个是风险感知和最优化策略阶段，这个阶段动态平衡治疗的有效性和个人的安全性。这个阶段使用了解耦药物因素来构建病人的个性化参考原型用以捕获所需的药物治疗特征和避免风险特征。这个原型能够划分风险边界，通过奖励塑造和削减指导模型进行药物推荐</p>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">disentangled drug factors（解耦的药物因子） 指的是将原本混杂在一起的单一药物向量表征，显式地拆分成两个相互独立、各司其职的语义向量：一个专门刻画药物“能治什么病”的疗效因子，另一个专门刻画药物“有什么禁忌与副作用”的风险因子</span><br></pre></td></tr></table></figure></div>
+<h1 id="1-引言"><a href="#1-引言" class="headerlink" title="1.引言"></a>1.引言</h1><h2 id="1-之前模型存在的问题："><a href="#1-之前模型存在的问题：" class="headerlink" title="1.之前模型存在的问题："></a>1.之前模型存在的问题：</h2><p>1.模型不透明，无法给出完美的推导链</p>
+<p>2.无法根据病人的具体情况寻找适当的推荐和风险边界</p>
+<h2 id="2-RES-MR给出的解决办法"><a href="#2-RES-MR给出的解决办法" class="headerlink" title="2.RES-MR给出的解决办法"></a>2.RES-MR给出的解决办法</h2><p>对于问题1，模型提出了Explainable Clinical Reasoning Distillation (ECRD)确保模型是根据诊断事实给出的推荐而不是幻觉，模型采用了知识图谱检索的方式提取患者的具体特征，然后采用推理蒸馏策略，微调大语言模型的高质量推理链条来明确解释逻辑链。基于证据检索将症状与药理机制连接。</p>
+<p>对于问题2,模型提出了Explainable Clinical Reasoning Distillation (ECRD)，模型通过深度学习将病人个性化的安全边界引入模型，核心思想是引导模型采取适当的奖励塑造，来发掘有效的治疗措施并且不超过病人的风险容忍度。为了量化容忍度，模型设计了双因素解耦模型，将药物代表分解为功效因素和风险因素。利用患者的历史记录和构建的原型来校准个性化的风险边界。并采取奖励修剪策略防止潜在的不平衡奖励</p>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">prototypes（患者原型）是为当前就诊的每一位患者量身构造的一对抽象特征向量（reference points，参考基准点）：正原型：汇总该患者当下“应该吃什么类药”的期望疗效特征方向。负原型：汇总该患者当下“绝对不能碰什么风险”的高危禁忌特征画像</span><br><span class="line">safety alignment（安全对齐）指的是：通过强化学习（Stage 2：RAPO），将大语言模型的处方生成策略与“因人而异的临床安全约束”进行精准校准，使模型在追求疗效的同时，主动遵守每位患者专属的风险耐受边界，而不逾越安全红线。</span><br></pre></td></tr></table></figure></div>
+<h2 id="3-RES-MR的主要贡献"><a href="#3-RES-MR的主要贡献" class="headerlink" title="3.RES-MR的主要贡献"></a>3.RES-MR的主要贡献</h2><p>1.它将推理生成和安全对齐集成到一个两阶段的范例中，有效地解决了决策过程不透明和患者不可知的安全约束的挑战</p>
+<p>2.在阶段一，模型提出了可解释的临床推理蒸馏，以确保透明的决策。通过将知识图检索模块与推理蒸馏策略相结合，赋予模型基于临床证据生成可解释的推理轨迹的能力。</p>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">临床推理蒸馏（Clinical Reasoning Distillation，即第一阶段 ECRD：Explainable Clinical Reasoning Distillation）指的是：先让能力更强的教师大模型（GPT-5）结合患者病历与知识图谱证据，批量合成高质量、步步可溯的临床诊断推理过程，再通过监督微调（SFT）让参数规模更小的学生大模型学习这些推理轨迹，从而把“依据医学事实逐步推理开药”的能力转移（蒸馏）给学生模型。</span><br><span class="line">一、为什么要做“临床推理蒸馏”？</span><br><span class="line">这一设计主要瞄准了医疗推荐中的两个核心难点：打破黑盒“直接映射”的信任壁垒（解决 CH1）：现有方法大多直接把病历映射成最终的药物清单，跳过了连接症状、病理和治疗依据的显式推理过程，导致医生无法验证系统逻辑、难以信任推荐结果。   </span><br><span class="line">弥补电子健康记录（EHR）缺少推理过程的天然缺陷：医院的原始病历记录中只包含诊断/手术操作、临床笔记和最终开出的药物集合，并不包含现成的逐步推导文本。如果只拿处方标签微调，模型学不到诊断逻辑；因此需要借助强教师模型把隐含的临床思路“补全”成文本轨迹，再蒸馏给学生模型。</span><br></pre></td></tr></table></figure></div>
+<p>3.在阶段二，设计了风险感知策略优化模型，以实现个性化的风险-收益权衡。同时引入了双因素解纠缠模块和患者原型来量化个性化的风险边界，这些风险边界通过自适应奖励塑造和裁剪来指导Reinforcement Learning（强化学习）策略，以确保根据个体患者的耐受性进行安全探索</p>
+<h1 id="2-相关工作"><a href="#2-相关工作" class="headerlink" title="2.相关工作"></a>2.相关工作</h1><h2 id="1-药物推荐"><a href="#1-药物推荐" class="headerlink" title="1.药物推荐"></a>1.药物推荐</h2><p>leap：~</p>
+<p>COGNet：引入了复制或预测机制来重用历史药物</p>
+<p>ARMR：利用分段的时间学习组件来捕获不断变化的患者状态。</p>
+<p>ExpDrug 试图将患者特征映射到可解释的方面特征以提高模型的可解释性。</p>
+<p>大型语言模型（LLM）为该领域引入了生成范式。LAMO 首次将结构化代码与非结构化临床文本集成在一起。/</p>
+<h2 id="2-安全药物推荐"><a href="#2-安全药物推荐" class="headerlink" title="2.安全药物推荐"></a>2.安全药物推荐</h2><p>SafeDrug:采用双分子图编码器来捕获结构药物信息并最小化DDI损失</p>
+<p>MoleRec:通过模拟关键分子亚结构与患者健康状况之间的关系来增强安全性。</p>
+<p>ARC:从可靠性的角度来看，通过在个体药物和集合水平上校准药物推荐的置信度来提高安全性。</p>
+<p>随着LLM的出现，最近的工作试图将安全约束整合到生成框架中.KELLM:通过LoRA微调与外部知识合并安全约束。</p>
+<p>FLAME：将推荐制定为顺序决策过程，利用逐步的组相对策略优化来生成细粒度的药物列表。尽管有这些进步，但现有方法缺乏可验证的推理轨迹，并且忽略了患者特定的风险承受能力，阻碍了不同患者之间疗效和安全性之间的自适应平衡</p>
+<h2 id="3-最近的大模型研究"><a href="#3-最近的大模型研究" class="headerlink" title="3.最近的大模型研究"></a>3.最近的大模型研究</h2><p>Chainof-Thought（CoT）这样的上下文学习策略，但通用LLM通常缺乏没有微调的特定领域优化。因此，研究已经转向微调范式以内化推理模式</p>
+<p>EXP 3RT:提出了一个蒸馏框架，该框架从评论中构建配置文件，以在一个步骤中联合生成理由和评级</p>
+<p>Reason 4 Rec:引入了一个由反馈监督的审议式多阶段框架，以实现对推理路径的更精细控制。</p>
+<h1 id="3-问题的表示"><a href="#3-问题的表示" class="headerlink" title="3.问题的表示"></a>3.问题的表示</h1><p>1.电子健康档案（EHR):一个患者有若干诊断记录$V = [v_1, v_2, \dots, v_T]$，每个诊断由三元组构成$v_t = (C_t, n_t, m_t)$,$C_t = [d_t, p_t, a_t]$其中d表示诊断,p表示手术,<strong>$a_t$</strong>指的是患者在第 $t$ 次就诊时的人口学属性（基础个体档案信息）,在EHR中有年龄,性别。$n_t$表示非结构化的记录(既医生撰写的自由文本病历记录),$m_t$是处方.</p>
+<p>2.药物知识图谱:作为额外的医学知识,来支持风险意识挖掘,表示为$G_{kg} = (\mathcal{E}, \mathcal{R}, T_{kg})$,其中$\mathcal{E}$表示药物实体集合,$\mathcal{R}$表示一系列临床关系(例如适应症和禁忌症),$T_{kg}$由三元组组成(h,r,t)描述两实体之间的关系,h,t属于$\mathcal{E}$,t属于$T_{kg}$</p>
+<p>3.任务定义:一个患者由一系列诊断V,通过前t次诊断对于历史记录$\mathbf{V}_{1:t-1} = \left[ \mathbf{V}_1, \ldots, \mathbf{V}_{t-1} \right]$,近期诊断文本$(C_t, \mathbf{n}_t)$,和外部知识$G_{kg}$目标是训练一个LLM $\pi_\Theta$,可以明确地生成(1)推理轨迹$T^{reason}_t$解释临床决定流程(2)对最近一次诊断推荐安全药物集合$\hat{m}_t$</p>
+<h1 id="4-模型"><a href="#4-模型" class="headerlink" title="4.模型"></a>4.模型</h1><h2 id="模型整体架构"><a href="#模型整体架构" class="headerlink" title="模型整体架构"></a>模型整体架构</h2><p>论文中各模型的角色分工非常明确：</p>
+<ul>
+<li><strong>主体推荐模型（唯一上线做推荐的“大脑”）</strong><ul>
+<li>主实验版本（<code>RES-MR-8B</code>）：采用 80 亿参数的开源医疗专用大模型 <strong><code>Llama-3.1-Aloe-Beta-8B</code></strong>。</li>
+<li>轻量对比版本（<code>RES-MR-3B</code>）：采用 30 亿参数的 <strong><code>Llama-3.2-3B-Instruct</code></strong>，用于验证不同参数量下的缩放表现。</li>
+</ul>
+</li>
+<li><strong>非主体、仅起辅助作用的外部模块（不直接开药）</strong><ul>
+<li>GPT-5：仅作为 Stage 1 的离线教师模型用来合成推理教学数据，不参与实际部署推荐。</li>
+<li><code>bge-large-en-v1.5</code>：仅作为 4.1.1 中的文本向量检索编码器，负责把临床笔记编码后去 PrimeKG 检索语义相关实体。</li>
+<li>双因子解耦编码器（128/512 维）：仅在 Stage 2 作为强化学习奖励裁判的特征提取器（以及实验离线计算 RIS 指标），上线推理时不参与生成。</li>
+</ul>
+</li>
+</ul>
+<h2 id="药物推荐的主体模型"><a href="#药物推荐的主体模型" class="headerlink" title="药物推荐的主体模型"></a>药物推荐的主体模型</h2><p>真正执行端到端药物推荐的主体模型只有一个，就是参数为 $\theta$ 的生成式学生大语言模型 $\pi_\theta$。</p>
+<p>主实验版本（<code>RES-MR-8B</code>）：采用 80 亿参数的开源医疗专用大模型 <strong><code>Llama-3.1-Aloe-Beta-8B</code></strong>。</p>
+<p>那么论文是怎么影响大模型的？</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th>做法</th>
+<th>具体怎么影响大模型</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>写提示词</strong></td>
+<td>把病历、检索到的医学证据和任务要求放进模型输入，例如“按诊断逐步分析，最后在 <code>&lt;answer&gt;</code> 中给出药单”。模型依据这些文字生成当前回答。论文 §4.3 的推理流程就包含这一步。</td>
+</tr>
+<tr>
+<td><strong>推理蒸馏（SFT）</strong></td>
+<td>教师写好的推理链和参考药单被放在 <code>assistant</code> 一侧，作为训练的标准答案。模型预测这些 token，交叉熵通过反向传播更新 LoRA 参数。推理链在这里是训练标签。</td>
+</tr>
+<tr>
+<td><strong>风险优化（RAPO）</strong></td>
+<td>模型对同一病例生成多份回答，程序对各份药单的疗效匹配、药物相互作用和风险越界情况打分。裁剪后的奖励进入策略优化，进一步更新 LoRA 参数。风险分在这里是训练反馈。</td>
+</tr>
+</tbody>
+</table>
 </div>
+<p>用一个例子区分。你在聊天框里写“推荐药物前先检查相互作用”，这是提示词。你拿一批病例，每条都配一份“怎样检查、最后推荐什么”的示范答案，训练模型复现这些答案，这是 SFT。你让模型自己写几份方案，再用程序给存在相互作用的药单扣分，并用这些分数训练模型，这是 RAPO。后两步训练完，即使给原版 Aloe 和训练后的 Aloe 完全相同的提示词，它们生成各种药单的概率也可能不同，因为训练后的模型在前向计算中用到了更新过的 LoRA 参数。</p>
+<h3 id="模型是怎么作用大模型的"><a href="#模型是怎么作用大模型的" class="headerlink" title="模型是怎么作用大模型的"></a>模型是怎么作用大模型的</h3><p>在 RES-MR 的 LoRA 训练配置下，加载进来的 Llama 3.1 Aloe 原权重被冻结，优化器更新的是加在模型内部的 LoRA 权重。 所以，原来的权重矩阵 $W$ 保持原值，但模型实际做预测时用到了学出来的修正，计算结果会变。</p>
+<p><strong>1. LoRA 参数是什么？</strong></p>
+<p>以注意力里的 <code>q_proj</code> 为例。这个线性层接收一个内部向量 $x$，用原权重 $W_Q$ 算出查询向量 $q$。加载 LoRA 后，同一个 $x$ 还会走一条额外的计算路径。简化掉训练时的 dropout，计算是这样的。 </p>
+<script type="math/tex; mode=display">
+\begin{aligned} \text{原来的计算}\quad &q=W_Qx\\ \text{启用 LoRA 后}\quad &q=W_Qx+\frac{\alpha}{r}\, B_Q(A_Qx) \end{aligned}</script><p>这里的 $A_Q$ 和 $B_Q$ 就是两块可训练的权重矩阵，代码里叫 <code>lora_A</code> 和 <code>lora_B</code>。$A_Q$ 先把向量映射到 $r$ 维，$B_Q$ 再把它映射回 <code>q_proj</code> 的输出维度，这样就可以把修正加到原来的 $q$ 上。比如，一个 $4096\to4096$ 的线性层，完整矩阵有约 1678 万个数。用 $r=8$ 的 LoRA，两块小矩阵总共只需训练 $8\times4096+4096\times8=65{,}536$ 个数。这里 $r$ 和 $\alpha$ 是人为设定的配置，$A_Q,B_Q$ 里的数才是从数据中学出来的。</p>
+<p><strong>2.LoRA在如何起作用</strong></p>
+<p>加在模型内部，参与预测时的前向计算。 RES-MR 的 <code>get_peft_model()</code> 给 Transformer 层里的这些线性投影加上 LoRA。不同投影各有自己的 $A,B$。</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th>位置</th>
+<th>RES-MR 挂载 LoRA 的模块</th>
+<th>改变的计算</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>自注意力</td>
+<td><code>q_proj</code>、<code>k_proj</code>、<code>v_proj</code>、<code>o_proj</code></td>
+<td>如何计算 token 之间的注意力，以及怎样汇总读到的信息</td>
+</tr>
+<tr>
+<td>前馈网络（MLP）</td>
+<td><code>gate_proj</code>、<code>up_proj</code>、<code>down_proj</code></td>
+<td>怎样进一步变换每个 token 的内部表示</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">病例文本 → token ID → 输入 embedding</span><br><span class="line">                     → Transformer 层〔注意力投影 + LoRA，MLP 投影 + LoRA〕</span><br><span class="line">                     → 最后的隐藏向量 → lm_head → 下一 token 的分数</span><br></pre></td></tr></table></figure></div>
+<p>这份配置的 <code>target_modules</code> 里没有输入 <code>embedding</code> 和最后的 <code>lm_head</code>。即使 <code>lm_head</code> 的权重冻结，只要送进它的隐藏向量变了，算出来的词表分数就可能变。 比如，同一个病例、同一段已经生成的文字，原版 Aloe 和启用 LoRA 的 Aloe 可能给某个药名的第一个 token 不同的概率。变化发生在生成这个 token 之前的网络计算里。</p>
+<p><strong>3. 那推理蒸馏和风险奖励改到哪里？</strong></p>
+<p>两阶段用不同的训练信号，梯度都用来更新所训练的 LoRA 矩阵。 SFT 从“教师推理链和药单的 token 预测得怎么样”计算交叉熵。RAPO 用生成药单的奖励构造策略损失，再通过生成 token 的概率计算梯度。训练完成后，模型做预测时用的是学好的 $A,B$。例如，<code>q_proj</code> 里的 $B_Q(A_Qx)$ 会随着当前病例的内部向量 $x$ 改变，因此同一套 LoRA 参数可以对不同病例产生不同的修正</p>
+<p>还有一种保存方式会让你看到大矩阵确实变了。如果训练后执行 <code>merge_and_unload()</code>，会把修正合并成一个新矩阵 $W_{\text{merged} }=W+\frac{\alpha}{r}BA$。训练时冻结 $W$，训练后可以把修正合并进 $W$，这两件事发生在不同阶段。</p>
+<p><strong>也就是说自始至终llma大模型权重没变，论文中所有的损失函数都是给Lora的反馈是吗</strong></p>
+<p>对，就 RES-MR 训练药物推荐大模型的两个阶段而言，原始 Aloe（Llama 3.1）基座权重在 LoRA 优化时是冻结的。SFT 和 RAPO 的损失最终都用来更新模型内部的 LoRA 参数。</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th>训练环节</th>
+<th>反馈怎么来</th>
+<th>优化器更新谁</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SFT 推理蒸馏</strong></td>
+<td>用教师推理链和参考药单作为目标，计算下一 token 的交叉熵</td>
+<td>LoRA 参数</td>
+</tr>
+<tr>
+<td><strong>RAPO 风险优化</strong></td>
+<td>先给生成的药单打分、裁剪奖励，再用奖励和模型的生成概率计算策略损失</td>
+<td>LoRA 参数。反向传播沿着生成概率这条路径走</td>
+</tr>
+<tr>
+<td><strong>双因素解耦模块预训练</strong></td>
+<td>用对齐、正交和 KL 损失学习药物的疗效与风险表示</td>
+<td>独立的药物编码器。它训练完后被冻结，给 RAPO 提供打分所需的特征</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>所以，“给 LoRA 的反馈”说的是损失算完以后更新谁。损失仍然根据整个大模型的输出计算。以一个线性层为例，前向用的是 $Wx+\Delta W_{\text{LoRA} }x$。优化器更新的是产生 $\Delta W_{\text{LoRA} }$ 的小矩阵。即使原矩阵 $W$ 冻结了，有效权重 $W+\Delta W_{\text{LoRA} }$ 也会随着训练改变，所以同一份病例的推荐结果也可能改变。</p>
+<p>“自始至终”要限定在优化器的更新上。如果阶段之间或部署时把 LoRA 合并进基座，保存下来的大矩阵就会包含这个修正。公开 RAPO 脚本用 <code>SFT_MODEL_PATH</code> 加载第一阶段的模型状态，再挂 LoRA，但该路径是占位符，仅凭脚本无法确认实验中传入的是合并后的模型，还是其他形式的 SFT 检查点。</p>
+<h2 id="项目的组成结构"><a href="#项目的组成结构" class="headerlink" title="项目的组成结构"></a>项目的组成结构</h2><div class="table-container">
+<table>
+<thead>
+<tr>
+<th>阶段顺序</th>
+<th>阶段名称</th>
+<th>核心任务</th>
+<th>涉及的关键模块与操作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>前置离线准备</strong></td>
+<td>数据构建与辅助模块预训练</td>
+<td>搭建知识库并提前训好打分工具</td>
+<td>清洗 EHR（映射至 ICD-9 与 DrugBank）；将 PrimeKG 导入 Neo4j 并用 <code>bge-large-en-v1.5</code> 编码实体；预训练双因子解耦模块（100 个 epoch）并冻结参数</td>
+</tr>
+<tr>
+<td><strong>Stage 1（训练一）</strong></td>
+<td>ECRD：可解释临床推理蒸馏</td>
+<td>教会主体 LLM “循证推理 + 规范开药”</td>
+<td>执行 4.1.1 知识图谱检索获取 $G_{ret}$；调用 GPT-5 离线合成推理轨迹；执行 4.1.2 SFT 监督微调，用 LoRA 更新主体 LLM 权重</td>
+</tr>
+<tr>
+<td><strong>Stage 2（训练二）</strong></td>
+<td>RAPO：风险感知策略优化</td>
+<td>让主体 LLM 对齐“个体化安全红线”</td>
+<td>加载 Stage 1 训好的 LoRA 权重；基于 $G_{ret}$ 与冻结解耦编码器构建患者正/负原型并校准边界 $B$；主体 LLM 采样多条方案并接受奖惩打分，通过 GSPO 强化学习继续更新 LoRA 权重</td>
+</tr>
+<tr>
+<td><strong>Inference（部署）</strong></td>
+<td>线上推理与临床推荐</td>
+<td>面向新患者实时输出解释与安全药单</td>
+<td>实时执行 4.1.1 知识图谱检索获取 $G_{ret}$；拼接输入 $x$ 喂给最终训好的主体 LLM $\pi_\theta$，单次自回归生成推理路径 $\hat{T}_t^{reason}$ 与推荐药物集合 $\hat{m}_t$   2026SIGIR-RES-MR.pdf</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>4.1.1 知识图谱检索（Knowledge Graph Retrieval）——贯穿全流程的常驻模块</strong></p>
+<ul>
+<li>在 Stage 1 中使用：为训练集的每次就诊检索患者专属证据 $G_{ret}$，一方面喂给教师模型 GPT-5 用于合成有据可查的推理轨迹，另一方面拼接进学生模型的 SFT 输入 $x$ 中。</li>
+<li>在 Stage 2 中使用：既作为强化学习输入上下文 $x$ 的一部分送给策略模型，又充当构造患者正/负原型的知识来源（从 $G_{ret}$ 中按适应症与禁忌症关系拆出 $\mathcal{M}_{pos}$ 和 $\mathcal{M}_{neg}$）。</li>
+<li>在 Inference 线上推理中使用：每当来一位新患者就诊时，必须先运行 4.1.1 实时查出最新的 $G_{ret}$，再和病历一起送入训练好的大模型生成推荐结果。</li>
+</ul>
+<p><strong>4.1.2 监督微调（Supervised Fine-tuning）——仅在 Stage 1 训练期使用</strong></p>
+<ul>
+<li>只在第一阶段执行，用来完成“从教师模型 GPT-5 合成轨迹 $\to$ 学生模型 LoRA 监督微调”的知识蒸馏。</li>
+<li>一旦第一阶段训练收敛，4.1.2 就彻底退出流程；它产出的 LoRA 权重作为初始参数直接交棒给 Stage 2（RAPO），在第二阶段和最终上线推理时都不再计算 4.1.2 的损失函数。</li>
+</ul>
+<p>论文 4.1.2 节给出的监督微调损失函数如下：   </p>
+<script type="math/tex; mode=display">\mathcal{L}_{SFT} = -\mathbb{E}_{(x,y)\sim\mathcal{D} }\left[\sum_{j=1}^{\vert{}y\vert{} }\log \pi_\theta(y_j \mid x, y_{<j})\right]</script><p>其中输入序列为 $x=(v_{1:t-1}, C_t, n_t, G_{ret})$，目标序列 $y$ 是教师推理路径 $T_t^{reason}$ 与真实药物集合 $m_t$ 的拼接词元序列。它并不是拿来给模型“事后打分”的，而是通过标准的前向计算概率 $\to$ 计算交叉熵误差 $\to$ 反向传播梯度 $\to$ 更新 LoRA 参数这四个步骤，直接雕刻主体大模型 $\pi_\theta$ 的内部权重。</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/image-20261124093457015.png"
+                      alt="image-20261124093457015"
+                >RES-MR采用了两个阶段的训练范式</p>
+<p>第一阶段：Explainable Clinical Reasoning Distillation (ECRD)</p>
+<p>重点解决决策不透明的问题。通过将知识图检索与推理蒸馏策略相结合，它通过SFT教授模型，以表达基于临床证据的逐步推理轨迹。</p>
+<p>第二阶段，Risk-Aware Policy Optimization (RAPO)</p>
+<p>通过奖励指导深度学习，用于增强基于患者的风险收益权衡，量化个性化的风险边界。首先分解药物表示为高效因素和风险因素，并且将他们融合进原型，捕捉需要和避免的药物。用这些原型和病人的历史病例校准个性化的风险边界。最后，通过自适应奖励整形和裁剪来优化策略，引导模型在严格抑制边界违规的同时探索有效的处理方法。</p>
+<h2 id="4-1可解释的临床推理蒸馏（Explainable-Clinical-Reasoning-Distillation）"><a href="#4-1可解释的临床推理蒸馏（Explainable-Clinical-Reasoning-Distillation）" class="headerlink" title="4.1可解释的临床推理蒸馏（Explainable Clinical Reasoning Distillation）"></a>4.1可解释的临床推理蒸馏（Explainable Clinical Reasoning Distillation）</h2><p>为了能够生成LLM$\pi_{\theta}$的可验证的推理路径,这个阶段分为两步:</p>
+<p>(1)通过知识图谱检索,依据客观医学事实来构建推理过程的证据</p>
+<p>(2)对合成推理轨迹进行监督微调，以指导模型明确表达诊断逻辑作为解释。</p>
+<h3 id="—-gt-主要步骤"><a href="#—-gt-主要步骤" class="headerlink" title="—&gt;主要步骤"></a>—&gt;主要步骤</h3><p><strong>第 1 步：拼接词元序列并喂入“主干冻结 + LoRA 可训”的大模型</strong></p>
+<p>训练时，程序将一条样本的输入文本 $x$ 和标准输出文本 $y$ 首尾拼接成一个总长为 $M + \vert{}y\vert{}$ 的一维词元 ID 序列 $[x_1, \dots, x_M, y_1, \dots, y_{\vert{}y\vert{} }]$ 送入 <code>Llama-3.1-Aloe-Beta-8B</code>（最大上下文长度设为 8,192）。   </p>
+<p>在模型内部的每一层 Transformer 线性投影层中，原始 8B 预训练权重矩阵 $W_0$ 处于完全冻结状态，真正带有可训练参数 $\theta$ 的是外挂的 LoRA 低秩旁路矩阵 $A, B$（论文设定秩 $r=8$、缩放系数 $\alpha=16$、Dropout 为 0.05）。输入隐状态 $h_{in}$ 经过该层的输出为：   </p>
+<script type="math/tex; mode=display">h_{out} = W_0 h_{in} + \frac{\alpha}{r} B A h_{in}</script><p>借助因果自注意力（Causal Attention）与 Flash Attention 2 加速，序列中的每一个位置只能“看到”它前面的词元，一次性并行算出每个位置对应的最终层隐向量。   </p>
+<p><strong>第 2 步：经语言模型头（LM Head）映射到全词表概率</strong></p>
+<p>对于目标序列中的每一个待预测位置 $j$（从 $j=1$ 到 $\vert{}y\vert{}$），模型取出前一个位置计算出的隐藏状态向量 $h_{j-1}$，乘以词表输出投影矩阵 $W_{vocab}$ 得到对整个词表（数万个候选词元）的原始打分（logits），再经过 Softmax 转化为概率分布：</p>
+<script type="math/tex; mode=display">P(\cdot \mid x, y_{<j}) = \text{Softmax}(W_{vocab}\, h_{j-1})</script><p>这个概率分布告诉我们：在看懂了患者病历、历史就诊、检索证据 $x$ 以及前面已经写下的推理内容 $y_{&lt;j}$ 后，模型认为下一个词元是词表中各个词的概率分别是多少。</p>
+<p><strong>第 3 步：只对目标序列 $y$ 算损失（屏蔽输入 $x$），逐词累加负对数似然</strong></p>
+<p>这是代码实现中非常关键的细节：计算 $\mathcal{L}_{SFT}$ 时，模型只对输出部分 $y$ 的 $\vert{}y\vert{}$ 个词元算损失，输入部分 $x$ 对应的位置会被掩码（Mask）屏蔽掉不计入损失（即只教模型学会“怎么回答”，不浪费梯度去背诵“题目”）。</p>
+<p>在目标序列 $y$ 的第 $j$ 个位置，程序直接从上述 Softmax 概率分布中挑出标准词元 $y_j$ 对应的那个预测概率 $p_j = \pi_\theta(y_j \mid x, y_{&lt;j})$，取负对数 $-\log p_j$：</p>
+<ul>
+<li>如果模型在看到某条房颤病历和图谱证据后，给正确推理词或正确药名 <code>Warfarin</code> 的预测概率高达 $0.95$，那么 $-\log(0.95) \approx 0.05$，误差极小。</li>
+<li>如果模型只给了 $0.01$ 的概率（猜错了词或开错了药），那么 $-\log(0.01) \approx 4.61$，产生巨大的误差信号。</li>
+</ul>
+<p>把整段推理路径 $T_t^{reason}$ 和最终药单 $m_t$ 中所有 $\vert{}y\vert{}$ 个词元的 $-\log p_j$ 全部加起来，再对当前小批次（mini-batch）里的多份病例求平均，就得到了标量损失值 $\mathcal{L}_{SFT}$。   </p>
+<p><strong>第 4 步：反向传播梯度，定向修改主体模型的 LoRA 权重</strong></p>
+<p>拿到标量损失 $\mathcal{L}_{SFT}$ 后，框架启动自动微分反向传播，按链式法则从输出层一路回传到 Transformer 的每一层：</p>
+<ul>
+<li>算出梯度：计算损失对每一个 LoRA 参数的偏导数 $\nabla_A \mathcal{L}_{SFT}$ 和 $\nabla_B \mathcal{L}_{SFT}$（主干权重 $W_0$ 冻结，不保存梯度、不更新）。</li>
+<li>执行参数更新：利用 AdamW 优化器以学习率 $\eta = 2\times 10^{-4}$ 沿负梯度方向迭代更新 LoRA 矩阵 $\theta \leftarrow \theta - \eta \nabla_\theta \mathcal{L}_{SFT}$。   </li>
+</ul>
+<h3 id="4-1-1知识图谱检索-Knowledge-Graph-Retrieval"><a href="#4-1-1知识图谱检索-Knowledge-Graph-Retrieval" class="headerlink" title="4.1.1知识图谱检索(Knowledge Graph Retrieval)"></a>4.1.1知识图谱检索(Knowledge Graph Retrieval)</h3><p>在 <code>PatientInterventionSystem.__init__</code> 中，通过 LlamaIndex 封装加载 HuggingFace 模型并设为全局默认嵌入器：KG实体编码是由<strong><code>bge-large-en-v1.5</code></strong>实现的</p>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">Settings.embed_model = HuggingFaceEmbedding(</span><br><span class="line">    model_name=embed_model_name,  </span><br><span class="line">    trust_remote_code=True,</span><br><span class="line">)</span><br><span class="line">modelname= BAAI/bge-large-en-v1.5</span><br></pre></td></tr></table></figure></div>
+<p>从 Neo4j 拉取需要编码的 KG 实体节点</p>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">MATCH (n:Entity)</span><br><span class="line">WHERE n.sanitized_type IN [&#x27;Disease&#x27;, &#x27;Symptom&#x27;, &#x27;SideEffect&#x27;, &#x27;DiseaseDisorder&#x27;]</span><br><span class="line">RETURN DISTINCT n.name as name</span><br><span class="line">LIMIT 50000</span><br></pre></td></tr></table></figure></div>
+<p>3.对实体进行结构化包装</p>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">data/GraphRAG/hybrid_retriever.py 中，这行代码出现在 _initialize_semantic_index()（第 111 行）</span><br><span class="line">docs = [Document(text=name, metadata=&#123;&quot;original_name&quot;: name&#125;) for name in all_entities]</span><br><span class="line">-----</span><br><span class="line">1.Document（llama_index.core.Document）</span><br><span class="line">LlamaIndex 框架的基础“文档对象”，用来把一条待建索引的文本及其附属元信息打包，再统一交给VectorStoreIndex.from_documents(docs) 编码并建索引。</span><br><span class="line">2.text=name</span><br><span class="line">name：从 Neo4j 图谱里查出来的某一个疾病/症状/副作用节点名称（来自 get_all_disease_entities() 的 n.name，例如 &quot;Atrial Fibrillation&quot;、&quot;Postoperative Bleeding&quot;）。</span><br><span class="line">text：这条记录的核心文本内容。调用 VectorStoreIndex.from_documents(docs) 时，LlamaIndex 会调用 bge-large-en-v1.5 把这个文本编码成稠密向量，后面患者临床笔记检索时也是跟这段文本对应的向量算余弦相似度。</span><br><span class="line">3.metadata=&#123;&quot;original_name&quot;: name&#125;</span><br><span class="line">metadata：附加在这条文档/节点上的元数据字典（key-value 键值对）</span><br><span class="line">&quot;original_name&quot;: name：把原始图谱实体名单独备份到 &quot;original_name&quot; 这个键下。它在第 129 行的 _hybrid_semantic_extraction() 中被读取：</span><br></pre></td></tr></table></figure></div>
+<h4 id="—-gt-主要步骤-1"><a href="#—-gt-主要步骤-1" class="headerlink" title="—&gt;主要步骤"></a>—&gt;主要步骤</h4><div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">它的核心任务是：针对某位患者当前这一次就诊的病历信息，从外部医学知识图谱（PrimeKG）中并行执行“节点检索”和“语义检索”两条路径，精准抽取与该患者高度相关的医学证据集合 G&#123;ret&#125;。</span><br><span class="line">由于患者病历包含结构化信息（如标准诊断、手术代码）和非结构化文本（如医生手写的病程笔记）两种异构数据，单靠一种检索方式无法把图谱里的相关知识挖干净，因此这段文字设计了一个“双路互补、最终合并”的流水线。</span><br></pre></td></tr></table></figure></div>
+<ol>
+<li>第一路：节点检索（Node Retrieval）</li>
+</ol>
+<ul>
+<li>查询输入：使用患者当前就诊的结构化临床上下文 $C_t$，主要是其中的疾病诊断集合与手术/操作集合。   </li>
+<li>检索方式：以这些结构化实体为起点去查询医学知识图谱（论文具体使用 PrimeKG，并在图数据库 Neo4j 上执行查询），收集这些实体的一跳邻域三元组（one-hop neighboring triples），即与这些诊断或操作实体在图谱中直接相连的所有节点及关系 $(h, r, t)$。   </li>
+<li>输出结果与定位：收集到的三元组构成子图上下文 $G_{node}$。这一路的优势是精准、无歧义，专门用于捕捉图谱中明文标注的显式结构关系（例如某个诊断直接对应的适应症或禁忌症关系）。   </li>
+</ul>
+<ol>
+<li>第二路：语义检索（Semantic Retrieval）</li>
+</ol>
+<ul>
+<li>查询输入：使用患者当前就诊的非结构化临床笔记 $n_t$。在数据处理中，这部分文本具体提取自病历的现病史、既往病史、过敏史和入院用药记录。   </li>
+<li>检索方式：为了弥补结构化代码可能遗漏的细节，系统将整段临床笔记 $n_t$ 通过文本编码器（论文采用 <code>bge-large-en-v1.5</code>）映射到稠密向量空间，然后通过余弦相似度搜索（cosine similarity search），从知识图谱中检索出与当前笔记语义最相关的上下文（具体取相关性排名前 Top-5 的图谱实体上下文）。   </li>
+<li>输出结果与定位：检索结果构成语义知识上下文 $G_{sem}$。它与节点检索形成互补，专门用来发掘字里行间隐藏的隐式语义关联</li>
+</ul>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th><strong>对比维度</strong></th>
+<th><strong>节点检索（Node Retrieval）</strong></th>
+<th><strong>语义检索（Semantic Retrieval）</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>输入病历信息</strong></td>
+<td>当前结构化上下文 $C_t$（如诊断、手术操作）</td>
+<td>当前非结构化临床笔记 $n_t$（现病史、过敏史等）</td>
+</tr>
+<tr>
+<td><strong>底层技术手段</strong></td>
+<td>基于 Neo4j 对 PrimeKG 进行 1-hop 邻域扩展</td>
+<td>用 <code>bge-large-en-v1.5</code> 编码后做余弦相似度 Top-5 检索</td>
+</tr>
+<tr>
+<td><strong>捕捉的关系类型</strong></td>
+<td>显式结构关系（Explicit structural relations）</td>
+<td>隐式语义关联（Implicit semantic associations）</td>
+</tr>
+<tr>
+<td><strong>产出子集</strong></td>
+<td>$G_{node}$</td>
+<td>$G_{sem}$</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">PrimeKG（Precision Medicine Knowledge Graph）是目前医疗大模型与药物重定位、药物推荐领域最常用的开源高质量生物医学知识图谱之一。PrimeKG 整合了 20 个权威生物医学数据库与本体（包括 DrugBank、Mondo 疾病本体、UMLS、Orphanet、Mayo Clinic 等），统一标准化为一个异构知识图谱：PrimeKG 刻意补齐了其他图谱往往缺失或稀疏的临床“药物-疾病”边，包含大量明确的 Indication（适应症）、Contraindication（禁忌症） 和 Off-label use（超说明书用药） 关系。</span><br><span class="line"></span><br><span class="line">- 节点规模：共包含 129,375 个节点，横跨 10 种生物医学实体类型：疾病（Disease，覆盖 17,080 种含罕见病在内的疾病）、药物（Drug）、基因/蛋白质（Gene/Protein）、表型/效应（Effect/Phenotype）、生物过程（Biological Process）、分子功能（Molecular Function）、细胞组分（Cellular Component）、通路（Pathway）、解剖部位（Anatomy）以及环境暴露（Exposure）。</span><br><span class="line"></span><br><span class="line">- 关系规模：共包含 4,050,249 条无向关系（在原始 CSV 表中按双向三元组存储时为约 810 万行），涵盖 30 种关系类型（如药物-靶点作用、蛋白质相互作用、疾病-表型关联、药物-疾病关联等）。</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">Neo4j 是目前工业界和学术界最主流的原生图数据库（Native Graph Database）。PrimeKG本质上只是一堆几百兆的静态 CSV 表格文件；把它导入 Neo4j 后，它就变成了一个支持高并发、毫秒级图遍历的数据库服务。</span><br><span class="line">1. 数据模型：带标签的属性图（Labeled Property Graph）Neo4j 用四个直观的概念来组织数据，与知识图谱的三元组 (h, r, t) 天生对应：   </span><br><span class="line">节点（Node）：代表实体（如某种疾病或药物）。</span><br><span class="line">标签（Label）：给节点分组的类型标识（如 :Disease、:Drug）。</span><br><span class="line">关系（Relationship）：连接两个节点的有向边，带有明确类型（如 [:INDICATION]、[:CONTRAINDICATION]）。</span><br><span class="line">属性（Property）：挂载在节点或关系上的键值对（如节点的 name: &quot;Warfarin&quot;、node_id、description 等）。</span><br><span class="line">Neo4j使用专用的 Cypher 查询语言，它的语法像 ASCII 字符画一样直接画出图的拓扑形状。在 RES-MR 中执行“根据当前诊断做 1-hop 邻域扩展”，在 Neo4j 里的核心查询逻辑非常简洁：</span><br><span class="line">// 根据结构化诊断名称定位节点，并抽取所有直接相连（1-hop）的三元组</span><br><span class="line">MATCH (d:Disease &#123;name: &quot;Atrial fibrillation&quot;&#125;)-[r]-(neighbor)</span><br><span class="line">RETURN d.name AS head, type(r) AS relation, neighbor.name AS tail</span><br></pre></td></tr></table></figure></div>
+<h4 id="实例演示知识图谱检索过程"><a href="#实例演示知识图谱检索过程" class="headerlink" title="实例演示知识图谱检索过程"></a>实例演示知识图谱检索过程</h4><p>假设结构化诊断中有 <strong>Autism（孤独症）</strong>，英文笔记中写着 <em>“Past history of recurrent unprovoked seizures.”</em>（既往反复出现无诱因发作）。</p>
+<p><strong>结构化分支 $C_t \rightarrow G_{\text{node} }$</strong></p>
+<p>论文把 $C_t$ 定义为本次就诊的诊断 $d_t$、操作或手术 $p_t$、人口学属性 $a_t$。§4.1.1 用诊断和操作举例，先定位图谱实体，再查直接相连的一跳边。公开脚本的实体定位方法是对节点名称做忽略大小写的子串匹配，最多取 5 个匹配节点。在这个例子里，诊断名称 <code>Autism</code> 定位到图谱节点，沿适应证边可取到 <code>(Risperidone, indication, Autism)</code>，提供一条候选用药线索。公开脚本实际遍历诊断名称，也用既往用药尝试查询相互作用。<code>procedures</code> 虽然被读入，却没有在检索函数里参与查询。</p>
+<p><strong>笔记分支 $n_t \rightarrow G_{\text{sem} }$</strong></p>
+<p>公开脚本先给一批图谱实体名称建立向量索引。查询时，它把整段临床笔记加上提示前缀，再编码成查询向量。论文 §5.1 指明使用 <code>bge-large-en-v1.5</code>，按余弦相似度召回 Top-5 实体，脚本再按分数阈值过滤。假设笔记里的 <em>recurrent unprovoked seizures</em> 让 <code>epilepsy</code> 排进前 5 并通过阈值，系统就以 <code>epilepsy</code> 为起点查一跳，得到 <code>(Risperidone, contraindication, epilepsy)</code>。这里的 Top-5 数的是起始实体，每个实体可以展开出多条边。相似度只决定某个实体是否值得查，风险关系来自图中已有的边。</p>
+<p><strong>检索返回的形式</strong></p>
+<p>论文层面，两路证据合成 $G_{\text{ret} }=G_{\text{node} }\cup G_{\text{sem} }$。§4.1.2 把这份证据与临床上下文、笔记和训练用的真实用药一起交给教师模型，用于生成推理轨迹。</p>
+<p>公开脚本层面，Neo4j 查询先返回邻居名称和原始关系，随后脚本按药名汇总，保存为 <code>retrieved_positive_interventions</code> 和 <code>retrieved_negative_constraints</code> 两张清单。把上面两条边按其图谱语义整理，可以得到这样的记录。</p>
+<div class="code-container" data-rel="Json"><figure class="iseeu highlight json"><table><tr><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span><span class="attr">&quot;drug&quot;</span><span class="punctuation">:</span> <span class="string">&quot;Risperidone&quot;</span><span class="punctuation">,</span> <span class="attr">&quot;reason&quot;</span><span class="punctuation">:</span> <span class="string">&quot;Treats Autism&quot;</span><span class="punctuation">,</span> <span class="attr">&quot;type&quot;</span><span class="punctuation">:</span> <span class="string">&quot;candidate&quot;</span><span class="punctuation">&#125;</span></span><br><span class="line"><span class="punctuation">&#123;</span><span class="attr">&quot;drug&quot;</span><span class="punctuation">:</span> <span class="string">&quot;Risperidone&quot;</span><span class="punctuation">,</span> <span class="attr">&quot;reason&quot;</span><span class="punctuation">:</span> <span class="string">&quot;Contraindicated for implied epilepsy&quot;</span><span class="punctuation">,</span> <span class="attr">&quot;type&quot;</span><span class="punctuation">:</span> <span class="string">&quot;risk&quot;</span><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure></div>
+<hr>
+<h4 id="—-gt-论文表述"><a href="#—-gt-论文表述" class="headerlink" title="—&gt;论文表述"></a>—&gt;论文表述</h4><p>对于一个给定的患者的最近的一次诊断,模型既需要在医学知识图谱执行节点的检索与需要执行语义的检索(既分别对应结构化的数据$C_t$和非结构化的数据$n_t$)来构建患者具体知识上下文.</p>
+<p>首先，捕捉明确的结构关系，采用节点检索查询知识图谱与当前的结构化上下文$C_t$（例如，诊断和程序），并收集这些实体的一跳的相邻的邻居的三元组，以形成$G_{node}$。</p>
+<p>此外,为了揭示隐含的语义联系,模型执行语义检索.,将本次非结构临床笔记$n_t$嵌入稠密向量空间,通过余项相似搜索,检索最相关的知识图谱上下文,生成语义知识上下文$G_{sem}$.</p>
+<p>最终将$G_{node}$与$G_{sem}$融合生成统一的知识上下文$G_{ret}$不仅提供患者具体的推理证据还作为患者原型构建的知识基础</p>
+<p>三元组实例</p>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">(Atrial Fibrillation [DiseaseDisorder], INDICATION, Warfarin [DrugChemical])</span><br><span class="line">&#123;&quot;head&quot;: &#123;&quot;id&quot;: &quot;42731&quot;, &quot;name&quot;: &quot;Atrial Fibrillation&quot;, &quot;type&quot;: &quot;disease/disorder&quot;, &quot;sanitized_type&quot;: &quot;DiseaseDisorder&quot;, &quot;source&quot;: &quot;MONDO&quot;&#125;, &quot;rel&quot;: &#123;&quot;original_type&quot;: &quot;indication&quot;, &quot;sanitized_type&quot;: &quot;INDICATION&quot;, &quot;display&quot;: &quot;indication&quot;&#125;, &quot;tail&quot;: &#123;&quot;id&quot;: &quot;DB00682&quot;, &quot;name&quot;: &quot;Warfarin&quot;, &quot;type&quot;: &quot;drug/chemical&quot;, &quot;sanitized_type&quot;: &quot;DrugChemical&quot;, &quot;source&quot;: &quot;DrugBank&quot;&#125;&#125;</span><br></pre></td></tr></table></figure></div>
+<p>Gret 最终输出</p>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">// final_s_pos (retrieved_positive_interventions)</span><br><span class="line">[</span><br><span class="line">  &#123;&quot;drug&quot;: &quot;Warfarin&quot;, &quot;reason&quot;: &quot;Treats implied Atrial Fibrillation&quot;, &quot;type&quot;: &quot;candidate&quot;&#125;,</span><br><span class="line">  &#123;&quot;drug&quot;: &quot;Lisinopril&quot;, &quot;reason&quot;: &quot;Treats Hypertension&quot;, &quot;type&quot;: &quot;candidate&quot;&#125;,</span><br><span class="line">  &#123;&quot;drug&quot;: &quot;Metoprolol&quot;, &quot;reason&quot;: &quot;Treats Hypertension&quot;, &quot;type&quot;: &quot;candidate&quot;&#125;</span><br><span class="line">]</span><br><span class="line"></span><br><span class="line">// final_s_neg (retrieved_negative_constraints)</span><br><span class="line">[</span><br><span class="line">  &#123;&quot;drug&quot;: &quot;Furosemide&quot;, &quot;reason&quot;: &quot;Interacts with Lisinopril&quot;, &quot;type&quot;: &quot;risk&quot;&#125;,</span><br><span class="line">  &#123;&quot;drug&quot;: &quot;Lisinopril&quot;, &quot;reason&quot;: &quot;Interacts with Furosemide&quot;, &quot;type&quot;: &quot;risk&quot;&#125;</span><br><span class="line">]</span><br></pre></td></tr></table></figure></div>
+<h3 id="4-1-2监督微调-Supervised-Fine-tuning"><a href="#4-1-2监督微调-Supervised-Fine-tuning" class="headerlink" title="4.1.2监督微调(Supervised Fine-tuning)"></a>4.1.2监督微调(Supervised Fine-tuning)</h3><p>RES-MR 第一阶段（可解释临床推理蒸馏，ECRD）中监督微调（SFT）的完整实现流程：它先利用教师模型 GPT-5 结合病历、知识图谱证据和真实处方离线合成高质量的临床推理文本，再通过 LoRA 微调本地学生大模型 $\pi_\theta$，让其学会按照“先循证推理、后输出药单”的规范模式生成处方。   </p>
+<h4 id="—-gt-主要步骤-2"><a href="#—-gt-主要步骤-2" class="headerlink" title="—&gt;主要步骤"></a>—&gt;主要步骤</h4><p><strong>一、第一步：用 GPT-5 合成“诊断驱动的推理轨迹”</strong></p>
+<p>在真实临床中，医生开药并不是凭空猜测，而是基于患者的具体诊断进行严密推导的。为了让大模型具备这种诊断推理能力，作者引入了教师模型 GPT-5 来合成高质量推理轨迹 $T_t^{reason}$：</p>
+<p>喂给 GPT-5 的提示词材料（4 项要素）：</p>
+<ul>
+<li>当前结构化上下文 $C_t$：包含诊断、手术操作与人口学属性。   </li>
+<li>当前临床笔记 $n_t$：包含现病史、既往病史、过敏史等非结构化文本。   </li>
+<li>知识图谱检索结果 $G_{ret}$：用于事实锚定（grounding），确保推理紧扣客观医学知识而不凭空编造。   </li>
+<li>真实处方 $m_t$：作为已知的标准结果，引导 GPT-5 以果溯因地补全合理推导链条。   </li>
+<li>合成出的推理轨迹长什么样：生成的 $T_t^{reason}$ 是逐步递进、紧扣诊断（step-by-step, diagnosis-aware）的解释文本，明确将患者证据和症状串联到药理机制与具体用药动作。文中提到的图 2 给出了非常直观的示范：   <ul>
+<li>Step 1（主动脉瓣疾病）：结合体外循环手术背景，推导出需要逆转神经肌肉阻滞，从而得出动作 <code>ADD Neostigmine</code>（加用新斯的明）。   </li>
+<li>Step 2（房颤）：权衡卒中风险与术后出血风险，指出需待止血稳定后再重启抗凝，从而得出动作 <code>ADD Warfarin</code>（加用华法林）。</li>
+</ul>
+</li>
+</ul>
+<p><strong>二、第二步：用 LoRA 对学生大模型 $\pi_\theta$ 做监督微调</strong></p>
+<p>合成好包含推理轨迹的数据集 $\mathcal{D}$ 后，作者使用低秩适配（LoRA）来微调学生大模型 $\pi_\theta$（主实验采用 <code>Llama-3.1-Aloe-Beta-8B</code>，LoRA 配置为秩 $r=8$、$\alpha=16$、Dropout 0.05，学习率 $2\times 10^{-4}$，搭配 AdamW 优化器与 Flash Attention 2）。</p>
+<ol>
+<li>看懂输入 $x$ 与目标输出 $y$ 的结构</li>
+</ol>
+<p>学生模型训练时的输入 $x$ 与前面合成数据时的输入并不完全相同：   </p>
+<ul>
+<li>模型输入 $x=(v_{1:t-1}, C_t, n_t, G_{ret})$：<ul>
+<li>加入了患者的历史就诊序列 $v_{1:t-1}$（工程上保留最近 3 次就诊以匹配 8,192 上下文长度），使模型能够捕捉纵向病情演变。   </li>
+<li>彻底移除了真实处方 $m_t$，避免答案泄露，强迫学生模型仅靠病历和检索证据独立推理。   </li>
+</ul>
+</li>
+<li>标准目标输出 $y$：将教师生成的推理路径 $T_t^{reason}$ 和最终的真实处方集合 $m_t$ 首尾拼接成一个完整的词元（token）序列。</li>
+</ul>
+<ol>
+<li>逐项拆解核心损失函数</li>
+</ol>
+<script type="math/tex; mode=display">\mathcal{L}_{SFT} = -\mathbb{E}_{(x,y)\sim\mathcal{D} }\left[\sum_{j=1}^{\vert{}y\vert{} }\log \pi_\theta(y_j \mid x, y_{<j})\right]</script><p>这是大语言模型自回归训练最经典的负对数似然（Negative Log-Likelihood, NLL）损失函数：   </p>
+<ul>
+<li>$(x, y) \sim \mathcal{D}$ 与 $\mathbb{E}[\cdot]$：表示在整个合成训练数据集 $\mathcal{D}$ 的所有样本对上求数学期望（实际训练中即按 mini-batch 求平均）。   </li>
+<li>$\vert{}y\vert{}$ 与 $\sum_{j=1}^{\vert{}y\vert{} }$：把完整的目标序列 $y$（即整段“推理过程 + 药物列表”）拆成 $\vert{}y\vert{}$ 个词元，从第 1 个词元逐个累加到最后一个词元。   </li>
+<li>$\pi_\theta(y_j \mid x, y_{&lt;j})$：表示在给定输入病历证据 $x$、以及前面已经给出的标准词元前缀 $y_{&lt;j}$ 的条件下，当前学生模型预测下一个词元恰好是标准答案 $y_j$ 的概率。   </li>
+<li>为什么前面加负号（$-\log$）：当模型把正确的推理步骤或正确的药名预测概率 $\pi_\theta$ 给得越接近 $1$ 时，$\log \pi_\theta$ 越接近 $0$，损失 $\mathcal{L}_{SFT}$ 就越小；反之若概率极低，损失就会趋向无穷大。最小化这个目标，就是在强迫模型在看到类似病历与知识图谱证据时，高概率地逐字复现“循证推理 + 准确开药”的生成模式。</li>
+</ul>
+<p><strong>三、第三步：这一阶段的两大核心价值</strong></p>
+<p>本节最后一句点明了 SFT 不仅解决自身任务，还为第二阶段铺平了道路：   </p>
+<ol>
+<li>习得“诊断感知”的推理行为（diagnosis-aware reasoning behaviors）：让大模型摆脱传统“直接映射”的黑盒习惯，真正学会先依据诊断和知识图谱分析药理机制、再给出推荐药物。   </li>
+<li>为 RAPO 阶段提供强大且格式稳定的初始策略（strong, format-stable initialization）：这一点对后续强化学习（Stage 2）至关重要。在第二阶段 RAPO 中，大模型需要自己采样生成多条包含“推理轨迹 + 药物集合”的完整序列，并由程序自动解析其中的药名来计算疗效和风险奖励；一旦出现输出格式错误或编造幻觉药名，系统会直接判罚 $R=-100$ 的重罚。如果没有 4.1.2 节的 SFT 先把模型的输出结构和医学基础打牢，第二阶段的强化学习就会因为大量格式错乱的无效采样而难以收敛。</li>
+</ol>
+<hr>
+<h4 id="Low-Rank-Adaptation含义"><a href="#Low-Rank-Adaptation含义" class="headerlink" title="Low-Rank Adaptation含义"></a>Low-Rank Adaptation含义</h4><p><strong>Low-Rank Adaptation（LoRA，低秩适配）：冻结主干、只训旁路小矩阵</strong></p>
+<p>Low-Rank Adaptation 就是大语言模型微调中最著名的参数高效微调技术 LoRA（论文引用了 Hu 等人 2022 年的原版论文）。它的核心思想非常直观：不直接修改大模型原本庞大笨重的权重矩阵，而是在旁边外挂两个极小的“低秩矩阵”来学习新任务所需的变化量。   </p>
+<ol>
+<li>为什么叫“低秩（Low-Rank）”？——矩阵层面的直觉</li>
+</ol>
+<p>假设大语言模型某一层的原始预训练权重矩阵是 $W_0 \in \mathbb{R}^{d \times k}$。</p>
+<ul>
+<li><p>传统全量微调（Full Fine-Tuning）：直接更新整个矩阵 $W = W_0 + \Delta W$，其中增量矩阵 $\Delta W$ 的尺寸同样是 $d \times k$。对于本文使用的 80 亿参数医学大模型 <code>Llama-3.1-Aloe-Beta-8B</code> 来说，全量微调需要为全部 80 亿个参数保存梯度和 AdamW 优化器状态，显存和算力开销极大。   </p>
+</li>
+<li><p>低秩分解（LoRA 的核心）：研究发现，把预训练大模型适配到特定下游任务（如这里的药物推荐推理）时，权重的变化量 $\Delta W$ 其实高度冗余，具有很低的“内在秩（intrinsic rank）”。因此，LoRA 把原始权重 $W_0$ 彻底冻结（不计算梯度、不更新），只用两个细长的小矩阵 $B \in \mathbb{R}^{d \times r}$ 和 $A \in \mathbb{R}^{r \times k}$ 的乘积来近似这个变化量：</p>
+<script type="math/tex; mode=display">\Delta W \approx \frac{\alpha}{r} B A, \qquad \text{其中秩 } r \ll \min(d, k)</script><p>在前向传播时，原始输入向量 $h_{in}$ 同时走主干和旁路，最后相加输出：</p>
+<script type="math/tex; mode=display">h_{out} = W_0 h_{in} + \frac{\alpha}{r} B A h_{in}</script><p>由于矩阵乘积 $BA$ 的秩最多不超过 $r$，因此称为低秩适配。</p>
+</li>
+</ul>
+<ol>
+<li><strong>具体数字推算（结合论文真实超参数）</strong></li>
+</ol>
+<p>论文在实验细节中明确给出了 RES-MR 的 LoRA 超参数配置：秩 $r = 8$、缩放系数 $\alpha = 16$、Dropout 为 $0.05$。   </p>
+<p>假设 <code>Llama-3.1-Aloe-Beta-8B</code> 某一层的注意力投影矩阵尺寸为 $4096 \times 4096$：</p>
+<ul>
+<li>原始矩阵 $W_0$ 的参数量：$4096 \times 4096 = 16,777,216$（约 1,678 万个参数）。</li>
+<li>套用论文的 $r = 8$ 后，LoRA 旁路矩阵的参数量：<ul>
+<li>矩阵 $A$ 尺寸为 $8 \times 4096$，参数量为 $32,768$；</li>
+<li>矩阵 $B$ 尺寸为 $4096 \times 8$，参数量为 $32,768$；</li>
+<li>两者合计仅 $65,536$ 个可训练参数，不到原矩阵参数量的 0.4%！</li>
+</ul>
+</li>
+<li>关于 $\alpha = 16$ 和 Dropout $0.05$：<ul>
+<li>$\alpha$ 与 $r$ 共同决定旁路更新的缩放倍率 $\frac{\alpha}{r} = \frac{16}{8} = 2$，用来控制 LoRA 分支对原始输出的贡献强度，方便在调整 $r$ 时不必反复重调学习率。</li>
+<li>Dropout $0.05$ 在训练时随机丢弃旁路中的少量神经元连接，防止在小规模合成数据集上过拟合。</li>
+</ul>
+</li>
+</ul>
+<ol>
+<li><p><strong>RES-MR 采用 LoRA 的三大实际收益</strong></p>
+</li>
+<li><p>大幅降低两阶段训练开销：RES-MR 在第一阶段（SFT）用 LoRA 微调，进入第二阶段（强化学习 RAPO）时直接加载第一阶段权重并延续相同的 LoRA 设置。这让整个两阶段框架在 8 张 A100 上的总训练成本控制在约 125 GPU-hours。   </p>
+</li>
+<li>保护底座模型的原有医学知识：本文选用的底座模型 <code>Llama-3.1-Aloe-Beta-8B</code> 本身已经是专门预训练过的医疗大模型。冻结原始权重 $W_0$ 可以有效缓解“灾难性遗忘”，在保留其广泛医学常识的同时，精准注入循证推理和个性化安全习惯。   </li>
+<li>上线推理零额外延迟：训练结束后，可以直接把 $\frac{\alpha}{r}BA$ 乘出来并加回原始矩阵 $W_0$ 中（合并为单一矩阵 $W’ = W_0 + \frac{\alpha}{r}BA$），线上推理时的计算图和原模型完全一样，不会增加任何推理耗时。</li>
+</ol>
+<p>把这两个词放回原句，意思就非常透彻了：作者并没有从头训练一个新模型，而是冻结了 8B 医学大模型的原有主体权重，仅利用极轻量的低秩旁路矩阵（$r=8$），在 GPT-5 辅助合成的“病历+循证推理+处方”数据集 $\mathcal{D}$ 上完成了高效监督微调。</p>
+<hr>
+<h4 id="—-gt-论文表述-1"><a href="#—-gt-论文表述-1" class="headerlink" title="—&gt;论文表述"></a>—&gt;论文表述</h4><p>临床医生根据患者的具体诊断制定处方。为了赋予模型这种诊断推理能力，我们利用GPT-5来合成高质量的推理轨迹$T_t^{reason}$来进行模型微调.GPT-5被提示有全面的患者上下文,包括结构化上下文$C_t$和非结构化笔记$n_t$,还有患者的检索知识$G_{ret}$作为基础,还有患者的真实用药.GPT-5教师模型提供的一步一步的推导链,基于诊断意识解释了患者迹象和症状与药理学机制和处方之间的连接关系.模型通过使用合成的数据集D与低阶适应微调LLM$_{\pi\theta}$,每个实例包括患者的(1~t-1)诊断记录,还有最近诊断输入的(C$_t$,$n_t$),和检索知识$G_{ret}$.通过最小化生成y的负对数似然函数，如公式,通过学习结构化的生成模式,LLM获得了诊断意识推理行为,并未RAPO阶段提供了强大的形式稳定的初始化</p>
+<script type="math/tex; mode=display">
+\mathcal{L}_{\text{SFT} } = -\mathbb{E}_{(x,y) \sim \mathcal{D} } \left[ \sum_{j=1}^{|y|} \log \pi_{\theta}(y_j \mid x, y_{<j}) \right]</script><blockquote>
+<p>其中：</p>
+<p>输入x指的是$x = (v_{1:t-1}, C_t, n_t, G_{ret})$</p>
+<p>y表示推理路径$T_t^{reason}$和最终的结果$m_t$.</p>
+<p>$y$ 指的是标准答案文本切分后的完整词元（token）序列，由临床推理路径 $T_t^{reason}$ 和最终真实处方 $m_t$ 首尾拼接而成；而 <code>generating y</code>（生成 $y$） 指的是大语言模型 $\pi_\theta$ 在读完患者输入 $x=(v_{1:t-1}, C_t, n_t, G_{ret})$ 之后，从左到右逐个预测词元、最终完整输出标准序列 $y$ 这一随机事件的概率过程。</p>
+</blockquote>
+<p><strong>从“生成 $y$”到公式的数学推导</strong></p>
+<p>大语言模型一次只能预测一个词元，把整段标准序列记作 $y=(y_1, y_2, \dots, y_{\vert{}y\vert{} })$。论文里的公式 (1) 正是把“生成 $y$ 的概率”一步步改写成了可求导的损失函数：</p>
+<ol>
+<li><p>写出“完整生成 $y$”的联合概率（概率链式法则） 模型要把长达 $\vert{}y\vert{}$ 个词元的推理和药单全部说对，必须第 1 个词对、在已知第 1 个词的基础上第 2 个词也对……直到最后一个词全对。因此，在给定输入 $x$ 的条件下，完整生成序列 $y$ 的总概率是每一步条件概率的连乘：</p>
+<script type="math/tex; mode=display">P_\theta(y \mid x) = \prod_{j=1}^{\vert{}y\vert{} } \pi_\theta(y_j \mid x, y_{<j})</script></li>
+<li><p>取对数变成“对数似然”（Log-Likelihood） 几百个小于 1 的小数直接连乘会迅速趋近于 0（数值下溢），且连乘求导极不方便。取对数 $\log$ 后，乘法自然变成加法，且单调性不变（最大化总概率等价于最大化对数总概率）：</p>
+<script type="math/tex; mode=display">\log P_\theta(y \mid x) = \sum_{j=1}^{\vert{}y\vert{} } \log \pi_\theta(y_j \mid x, y_{<j})</script></li>
+<li><p>加上负号并取平均，变成“最小化负对数似然”（Negative Log-Likelihood） 深度学习优化器习惯执行梯度下降（最小化损失），于是给上式加上负号，再对合成数据集 $\mathcal{D}$ 中的所有样本求期望，就得到了论文中的公式 (1)：</p>
+<script type="math/tex; mode=display">\mathcal{L}_{SFT} = -\mathbb{E}_{(x,y)\sim\mathcal{D} }\left[\sum_{j=1}^{\vert{}y\vert{} }\log \pi_\theta(y_j \mid x, y_{<j})\right]</script></li>
+</ol>
+<p><strong>结合例子说明</strong></p>
+<p>借鉴论文图 2 的房颤抗凝案例，假设我们把标准答案 $y$ 极度简化为 4 个词元：<code>[&quot;Atrial&quot;, &quot;Fibrillation&quot;, &quot;ADD&quot;, &quot;Warfarin&quot;]</code>（此时序列长度 $\vert{}y\vert{}=4$）。   </p>
+<p>在给定该患者病历与检索知识 $x$ 的前提下，比较大模型在“微调前”和“微调后”生成这 4 个标准词元的概率变化：</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th><strong>生成步骤 j</strong></th>
+<th><strong>已知上文前缀 y&lt;j</strong></th>
+<th><strong>标准目标词元 yj</strong></th>
+<th><strong>微调前模型给出的概率</strong></th>
+<th><strong>微调后模型给出的概率</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>（空）</td>
+<td><code>&quot;Atrial&quot;</code></td>
+<td>0.20</td>
+<td>0.90</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>&quot;Atrial&quot;</code></td>
+<td><code>&quot;Fibrillation&quot;</code></td>
+<td>0.10</td>
+<td>0.85</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>&quot;Atrial&quot;, &quot;Fibrillation&quot;</code></td>
+<td><code>&quot;ADD&quot;</code></td>
+<td>0.30</td>
+<td>0.95</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>&quot;Atrial&quot;, &quot;Fibrillation&quot;, &quot;ADD&quot;</code></td>
+<td><code>&quot;Warfarin&quot;</code></td>
+<td>0.10</td>
+<td>0.90</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>把这两组概率分别代入“生成 $y$ 的负对数似然”公式（以自然对数 $\ln$ 为例）：</p>
+<ul>
+<li>微调前（还不懂这套临床推理模式）<ul>
+<li>完整生成 $y$ 的联合概率：$0.20 \times 0.10 \times 0.30 \times 0.10 = 0.0006$（几乎不可能生成正确答案）。</li>
+<li>负对数似然损失：$-\big(\ln 0.20 + \ln 0.10 + \ln 0.30 + \ln 0.10\big) \approx -(-1.61 - 2.30 - 1.20 - 2.30) = 7.42$（损失极大）。</li>
+</ul>
+</li>
+<li>微调后（学会了推理逻辑与处方映射）<ul>
+<li>完整生成 $y$ 的联合概率：$0.90 \times 0.85 \times 0.95 \times 0.90 \approx 0.654$（生成正确答案的概率大幅跃升）。</li>
+<li>负对数似然损失：$-\big(\ln 0.90 + \ln 0.85 + \ln 0.95 + \ln 0.90\big) \approx -(-0.105 - 0.163 - 0.051 - 0.105) = 0.42$（损失骤降）。</li>
+</ul>
+</li>
+</ul>
+<p>所谓 <code>minimize the negative log-likelihood of generating y</code>，本质上就是通过梯度下降，把损失从 <strong>7.42</strong> 一路压到 <strong>0.42</strong>，逼着大模型把每一步预测正确词元 $y_j$ 的概率都往 1 推。</p>
+<p><strong>SFT 训练使用的是 Teacher Forcing（教师强制）</strong> <strong>机制：</strong></p>
+<ul>
+<li>训练阶段（Stage 1 SFT）：计算第 $j$ 步的概率 $\pi_\theta(y_j \mid x, y_{&lt;j})$ 时，条件里的上文 $y_{&lt;j}$ 直接取自标准答案的真实前缀，而不是模型上一步自己猜出来的词。这样做一方面防止模型第一步猜错就全盘跑偏，另一方面可以让 Transformer 一次性并行算出整条序列的 $\vert{}y\vert{}$ 个概率与损失。</li>
+<li>上线推理阶段（Inference）：等到真正给新患者开药时，手里没有标准答案 $y$ 了，模型才会把自己在第 $j-1$ 步真正生成的词拼回上文，一步步自回归吐出完整的推理轨迹与药物集合 $\hat{y}$。</li>
+</ul>
+<p>教师模型提示词</p>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">You are a skilled clinician.</span><br></pre></td></tr></table></figure></div>
+<p>教师模型的入</p>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">You are an expert clinical pharmacologist synthesizing a step-by-step medication reasoning trajectory for a patient&#x27;s current hospital admission.</span><br><span class="line"></span><br><span class="line">[Patient Demographics]</span><br><span class="line">Gender: male, Age: 80, Admit Time: 2150-05-12</span><br><span class="line"></span><br><span class="line">[Prior Visits Summary]</span><br><span class="line">1. HADM_ID=180001 | Diagnoses: Hypertension | Procedures: Diagnostic Cardiac Catheterization | Drugs: Lisinopril; Furosemide</span><br><span class="line"></span><br><span class="line">[Current Clinical Notes]</span><br><span class="line">History of Present Illness: Post-op status following AVR and CABG with extracorporeal circulation requiring neuromuscular blockade reversal; monitor postoperative bleeding before anticoagulation; aggressive diuresis risking hypokalemia</span><br><span class="line">Past Medical History: Atrial fibrillation, hypertension, mild asthma</span><br><span class="line">Allergies: None</span><br><span class="line">Medications on Admission: Lisinopril, Furosemide</span><br><span class="line">Initial Drug Set: None</span><br><span class="line"></span><br><span class="line">[Retrieved Knowledge Graph Evidence]</span><br><span class="line">Positive Interventions Retrieved:</span><br><span class="line">- &#123;&#x27;drug&#x27;: &#x27;Warfarin&#x27;, &#x27;reason&#x27;: &#x27;Treats implied Atrial Fibrillation&#x27;, &#x27;type&#x27;: &#x27;candidate&#x27;&#125;</span><br><span class="line">- &#123;&#x27;drug&#x27;: &#x27;Lisinopril&#x27;, &#x27;reason&#x27;: &#x27;Treats Hypertension&#x27;, &#x27;type&#x27;: &#x27;candidate&#x27;&#125;</span><br><span class="line">- &#123;&#x27;drug&#x27;: &#x27;Metoprolol&#x27;, &#x27;reason&#x27;: &#x27;Treats Hypertension&#x27;, &#x27;type&#x27;: &#x27;candidate&#x27;&#125;</span><br><span class="line">Negative Constraints Retrieved:</span><br><span class="line">- &#123;&#x27;drug&#x27;: &#x27;Furosemide&#x27;, &#x27;reason&#x27;: &#x27;Interacts with Lisinopril&#x27;, &#x27;type&#x27;: &#x27;risk&#x27;&#125;</span><br><span class="line">- &#123;&#x27;drug&#x27;: &#x27;Lisinopril&#x27;, &#x27;reason&#x27;: &#x27;Interacts with Furosemide&#x27;, &#x27;type&#x27;: &#x27;risk&#x27;&#125;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">[Current Diagnoses (MUST cover EVERY diagnosis in exact spelling)]</span><br><span class="line">  1. Atrial Fibrillation</span><br><span class="line">  2. Hypertension</span><br><span class="line"></span><br><span class="line">[Current Procedures]</span><br><span class="line">AVR, CABG</span><br><span class="line"></span><br><span class="line">[GOLD_LABEL_DRUGS (Final set MUST match this exact list)]</span><br><span class="line">[Neostigmine, Glycopyrronium, Warfarin, Furosemide, Potassium chloride]</span><br><span class="line"></span><br><span class="line">STRICT OUTPUT FORMAT REQUIREMENTS:</span><br><span class="line">1. Wrap the reasoning trace inside &lt;reasoning&gt;...&lt;/reasoning&gt; and the final drug list inside &lt;answer&gt;[...]&lt;/answer&gt;.</span><br><span class="line">2. Inside &lt;reasoning&gt;, output EXACTLY one &lt;step index=&quot;k&quot; diag_name=&quot;EXACT_DIAGNOSIS_NAME&quot;&gt;...&lt;/step&gt; for EACH diagnosis listed above.</span><br><span class="line">3. Each &lt;step&gt; MUST contain:</span><br><span class="line">   - &lt;think&gt;...&lt;/think&gt;: Clinical rationale connecting patient context, contraindications/allergies, and pharmacological mechanism.</span><br><span class="line">   - &lt;action&gt;...&lt;/action&gt;: Containing EXACTLY ONE of:</span><br><span class="line">       &lt;ADD&gt;[drug1, drug2]&lt;/ADD&gt; (only drugs not already added in previous steps)</span><br><span class="line">       &lt;DROP&gt;[drug1]&lt;/DROP&gt; (only drugs currently in the active set)</span><br><span class="line">       &lt;KEEP&gt;NO_CHANGE&lt;/KEEP&gt;</span><br><span class="line">4. Every drug referenced in &lt;ADD&gt;, &lt;DROP&gt;, or &lt;answer&gt; MUST come strictly from GOLD_LABEL_DRUGS using exact names.</span><br><span class="line">5. After all steps, the cumulative drug set MUST equal GOLD_LABEL_DRUGS, and &lt;answer&gt;[Neostigmine, Glycopyrronium, Warfarin, Furosemide, Potassium chloride]&lt;/answer&gt; MUST match GOLD_LABEL_DRUGS.</span><br><span class="line">6. Output ONLY XML tags (&lt;reasoning&gt;...&lt;/reasoning&gt; and &lt;answer&gt;...&lt;/answer&gt;) with no extra text.</span><br></pre></td></tr></table></figure></div>
+<p>教师模型的输出</p>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">&lt;reasoning&gt;</span><br><span class="line">&lt;step index=&quot;1&quot; diag_name=&quot;Atrial Fibrillation&quot;&gt;</span><br><span class="line">&lt;think&gt;Patient is post-op AVR + CABG with extracorporeal circulation and history of AFib. Extracorporeal circulation necessitates neuromuscular blockade reversal using Neostigmine and Glycopyrronium. For AFib thromboembolic risk, restart Warfarin post-op only once hemostasis is secured given postoperative bleeding contraindication in retrieved knowledge.&lt;/think&gt;</span><br><span class="line">&lt;action&gt;&lt;ADD&gt;[Neostigmine, Glycopyrronium, Warfarin]&lt;/ADD&gt;&lt;/action&gt;</span><br><span class="line">&lt;/step&gt;</span><br><span class="line">&lt;step index=&quot;2&quot; diag_name=&quot;Hypertension&quot;&gt;</span><br><span class="line">&lt;think&gt;Patient has hypertension and mild asthma (avoiding beta-blockers such as Metoprolol due to asthma contraindication). Continue aggressive fluid management with Furosemide and co-prescribe Potassium chloride to replete K+ losses and prevent Furosemide-induced hypokalemia.&lt;/think&gt;</span><br><span class="line">&lt;action&gt;&lt;ADD&gt;[Furosemide, Potassium chloride]&lt;/ADD&gt;&lt;/action&gt;</span><br><span class="line">&lt;/step&gt;</span><br><span class="line">&lt;/reasoning&gt;</span><br><span class="line">&lt;answer&gt;[Neostigmine, Glycopyrronium, Warfarin, Furosemide, Potassium chloride]&lt;/answer&gt;</span><br></pre></td></tr></table></figure></div>
+<p>给学生模型的输入提示词</p>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">You are an expert clinical reasoning assistant. Your task is to recommend a medication prescription based on the patient&#x27;s history, previous medication usage, and current clinical detail.</span><br><span class="line"></span><br><span class="line">You MUST generate a step-by-step reasoning trace following this strict XML format:</span><br><span class="line">1. &lt;reasoning&gt;: Wrap the entire reasoning process inside this tag.</span><br><span class="line">2. Within &lt;reasoning&gt;, create ONE &lt;step&gt; for EACH diagnosis listed in the [Current Admission] section.</span><br><span class="line">   - &lt;think&gt;: Analyze the specific diagnosis using patient context (HPI, PMH, History). CRITICAL: You MUST check [Medication History] to see if the patient was previously on relevant drugs. Decide whether to resume or stop them based on the current situation.</span><br><span class="line">   - &lt;action&gt;: Output the prescription changes for this step using &lt;ADD&gt;, &lt;DROP&gt;, or &lt;KEEP&gt; tags.</span><br><span class="line">3. &lt;answer&gt;: After all steps, output the final list of recommended drugs inside this tag.</span><br><span class="line"></span><br><span class="line">Do not output any text outside the XML tags. Ensure the reasoning is clinically sound and the final list is accurate.</span><br></pre></td></tr></table></figure></div>
+<p><em>在 Stage 1 SFT <code>train_sft.py</code> 训练时，代码还会在上述 <code>instruction</code> 末尾额外拼接一句 <code>&quot;\nPlease recommend drugs that are as comprehensive as possible.\n&quot;</code>。</em></p>
+<p>给学生模型的输入</p>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">[Patient Demographics]</span><br><span class="line">Gender: male, Age: 80</span><br><span class="line"></span><br><span class="line">[Medical History (Previous Visits)]</span><br><span class="line">- Visit Date: 2150-04-01 | Clinical Note: history of present illness: ... | Diagnoses: [&#x27;Hypertension&#x27;] | Procedures: [...] | Drugs: [&#x27;Lisinopril&#x27;, &#x27;Furosemide&#x27;]</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">[Current Admission Clinical Details]</span><br><span class="line">Clinical Note Fragment: history of present illness: ...; past medical history: ...; allergies: ...; medication on admission: ...</span><br><span class="line"></span><br><span class="line">[Medication History (Past Prescriptions)]</span><br><span class="line">The following drugs represent the patient&#x27;s established medication regimen.</span><br><span class="line">[&#x27;Lisinopril&#x27;, &#x27;Furosemide&#x27;]</span><br><span class="line"></span><br><span class="line">[Retrieved Medical Knowledge]</span><br><span class="line">[&#x27;Warfarin&#x27;, &#x27;Furosemide&#x27;, &#x27;Lisinopril&#x27;, &#x27;Metoprolol&#x27;]</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">[Current Diagnoses &amp; Procedures]</span><br><span class="line">Diagnoses: [&#x27;Atrial Fibrillation&#x27;, &#x27;Hypertension&#x27;]</span><br><span class="line">Procedures: [&#x27;AVR&#x27;, &#x27;CABG&#x27;]</span><br><span class="line"></span><br><span class="line">Based on the above information, provide the reasoning trace and the final prescription list.</span><br></pre></td></tr></table></figure></div>
+<p>split.py 第 126-127 行实际填入的是打乱去重后的候选药名列表 candidate_drugs，即来自 G_ret 正向干预药与历史用药的并集，而非完整的 rag_context_text</p>
+<p>2.学生模型输出内容</p>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">&lt;reasoning&gt;</span><br><span class="line">&lt;step index=&quot;1&quot; diag_name=&quot;Atrial Fibrillation&quot;&gt;</span><br><span class="line">&lt;think&gt;...&lt;/think&gt;</span><br><span class="line">&lt;action&gt;&lt;ADD&gt;[Neostigmine, Glycopyrronium, Warfarin]&lt;/ADD&gt;&lt;/action&gt;</span><br><span class="line">&lt;/step&gt;</span><br><span class="line">&lt;step index=&quot;2&quot; diag_name=&quot;Hypertension&quot;&gt;</span><br><span class="line">&lt;think&gt;...&lt;/think&gt;</span><br><span class="line">&lt;action&gt;&lt;ADD&gt;[Furosemide, Potassium chloride]&lt;/ADD&gt;&lt;/action&gt;</span><br><span class="line">&lt;/step&gt;</span><br><span class="line">&lt;/reasoning&gt;</span><br><span class="line">&lt;answer&gt;[Neostigmine, Glycopyrronium, Warfarin, Furosemide, Potassium chloride]&lt;/answer&gt;</span><br></pre></td></tr></table></figure></div>
+<h2 id="4-2Risk-Aware-Policy-Optimization（风险意识最佳优化）"><a href="#4-2Risk-Aware-Policy-Optimization（风险意识最佳优化）" class="headerlink" title="4.2Risk-Aware Policy Optimization（风险意识最佳优化）"></a>4.2Risk-Aware Policy Optimization（风险意识最佳优化）</h2><p>在4.1.2（supervised fine-tuning）中建立了基础的临床推理，他监督目标忽视了安全与高效之间的权衡。因此，模型提出了Risk-Aware Policy Optimization通过特殊设计的强化学习，努力在维持准确率的情况下，将个人风险限制在安全范围内。其主要的目的是在个人的风险边界内，指导模型探索更多有效的药物组合。为了达到这个目的,模型使用了预训练好的双因子解耦模型来分解药物表示为有效因素和风险因素,通过对这两个因素的明确量化来进行奖励计算.基于检索的知识,构建病人原型,总结病人所需和应避免的药物.通过病人原型而是以往的用药记录,建立病人的风险边界.在这个阶段,这些信息将用于奖励塑造以平衡有效性与安全性,并采用奖励削减来阻止潜在的不平衡奖励.</p>
+<blockquote>
+<p>训练阶段必须一次输入一整个 batch（小批次）的药，绝不能一次只输入一个药。论文 4.2.1 节之所以用单个药物嵌入 $e_m$ 写公式，只是为了数学表达简洁；到了真实代码训练时，不仅为了 GPU 并行加速，更因为其中的协方差正交损失 $\mathcal{L}_{orth}$ 在单样本上根本无法成立。</p>
+<p><strong>一、核心原因：单药输入（$B=1$）会让 $\mathcal{L}_{orth}$ 直接失效</strong></p>
+<p>把前向传播和三项损失拆开看，就能分清哪些地方“按单个药算”，哪些地方“强依赖一整个 batch”：</p>
+<ul>
+<li><p>前向网络（各药互不干扰）：从输入嵌入 $e_m$ 穿过共享编码器、疗效/风险适配器、互斥块到变分投影头，每一种药的特征变换都是相互独立的（批处理只是把 $B$ 种药叠成矩阵一起做矩阵乘法）。</p>
+</li>
+<li><p>对齐损失 $\mathcal{L}_{align}$ 与 KL 正则 $\mathcal{L}_{KL}$（单药可算，batch 取平均）：这两种损失对单个药就能算出标量值，一个 batch 算完后求平均即可。</p>
+</li>
+<li><p>正交约束 $\mathcal{L}_{orth} = \Vert{}\text{Cov}(\mu_{eff}, \mu_{risk})\Vert{}_F^2$（必须跨多药统计）： 回顾交叉协方差的计算式：</p>
+<script type="math/tex; mode=display">C = \frac{1}{B-1}\tilde{U}_{eff}^T \tilde{U}_{risk}, \qquad \tilde{U} = U - \bar{u}</script><p>如果一次只输入 1 个药（$B=1$）：</p>
+<ol>
+<li>这 1 个药的取值本身就是均值（$\bar{u} = u_1$），去中心化后 $\tilde{u}_1 = u_1 - u_1 = \mathbf{0}$，矩阵直接归零；</li>
+<li>无偏估计分母 $B-1 = 0$ 会直接引发除零报错（<code>NaN</code>），即便改用有偏分母 $B=1$，结果也恒为 $0$，正交惩罚彻底消失。</li>
+</ol>
+</li>
+</ul>
+<p>只有当一个 batch 里同时装入多款不同药物（如 $B=64, 128, 256$），矩阵乘法才能统计出“不同药物之间，疗效第 $i$ 维和风险第 $j$ 维是否同增同减”，从而给出有效的解耦梯度。</p>
+<p>二、这一 batch 的药来自哪里？（不是来自某位患者的处方）</p>
+<p>4.2.1 节的双因子解耦模块是完全脱离具体患者病历、在药物词表级别离线预训练的。</p>
+<ul>
+<li>数据来源：一个 batch 里的 $B$ 种药，是直接从整个候选药库（例如 MIMIC-III 的 593 种药物、MIMIC-IV 的 743 种药物）及 PrimeKG 对应三元组中随机采样的药物集合，而不是某位患者某次就诊开出的药单。</li>
+<li>算力开销极小：这个模块本质上只是维度为 $512 \to 128$ 的轻量级 MLP，而全量药库一共才几百种药。实际工程中无论是设常规 mini-batch（如 64/128/256），还是直接把 593 种药全量作为一个 batch（Full-Batch）一次性送进 GPU 计算 100 个 epoch，显存占用几乎可以忽略不计，且较大的 $B$ 能让 $128 \times 128$ 交叉协方差矩阵的估计方差更小、梯度更稳。</li>
+</ul>
+<p>三.各组件输入输出张量形状</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th><strong>计算节点</strong></th>
+<th><strong>输出张量</strong></th>
+<th><strong>张量形状</strong></th>
+<th><strong>维度上的计算方式</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>原始输入</strong></td>
+<td>药物嵌入批次 $E$</td>
+<td>$[B, D]$</td>
+<td>将 $B$ 种药的嵌入按行堆叠</td>
+</tr>
+<tr>
+<td><strong>共享编码器 + 双适配器</strong></td>
+<td>$H_{eff},\; H_{risk}$</td>
+<td>$[B, 512]$</td>
+<td>每行（每种药）独立映射</td>
+</tr>
+<tr>
+<td><strong>互斥块</strong></td>
+<td>$H’_{eff},\; H’_{risk}$</td>
+<td>$[B, 512]$</td>
+<td>每行独立做跨分支门控减法</td>
+</tr>
+<tr>
+<td><strong>变分投影与重参数化</strong></td>
+<td>$U_{eff}, \Sigma_{eff}, Z_{eff}$ $U_{risk}, \Sigma_{risk}, Z_{risk}$</td>
+<td>均为 $[B, 128]$</td>
+<td>每行独立投影出均值、标准差并采样</td>
+</tr>
+<tr>
+<td><strong>计算 $\mathcal{L}_{align}$ 和 $\mathcal{L}_{KL}$</strong></td>
+<td>标量损失</td>
+<td>$[]$（标量）</td>
+<td>先逐行算出 $[B]$ 个单药损失，再沿 $B$ 维取平均</td>
+</tr>
+<tr>
+<td><strong>计算 $\mathcal{L}_{orth}$</strong></td>
+<td>交叉协方差 $C \to$ 标量</td>
+<td>$[128, B] \times [B, 128] \to [128, 128] \to []$</td>
+<td><strong>沿 $B$ 维去均值并跨样本相乘</strong>，最后全部元素平方求和</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li><p>四.预训练结束并冻结后，如何输入？</p>
+<p>一旦 100 轮离线预训练收敛，该模块参数就会被彻底冻结，进入 Stage 2（RAPO）后不再计算任何损失（包括 $\mathcal{L}_{orth}$）。此时输入数量就完全自由了：</p>
+<ul>
+<li>离线缓存查找表（最常用做法）：在 Stage 2 开始前，一次性把药库全部 593 种药打包成一个 batch 过一遍冻结编码器，提取出所有药物的确定性均值 $\mu_{eff}, \mu_{risk} \in \mathbb{R}^{593 \times 128}$ 存进内存字典；后续构建患者正/负原型或算奖励时，按药名直接查表即可，连前向传播都不用重复跑。</li>
+<li>按需单药/集合查询：如果动态遇到未缓存的药物，也可以直接把 $B=1$（单个药）或患者的期望药物集 $\mathcal{M}_{pos}$ 单独送入冻结后的编码器拿到对应的 $\mu_{eff}$ 和 $\mu_{risk}$。</li>
+</ul>
+</li>
+</ul>
+</blockquote>
+<h3 id="4-2-1双因素解耦"><a href="#4-2-1双因素解耦" class="headerlink" title="4.2.1双因素解耦"></a>4.2.1双因素解耦</h3><p>为了将有效和风险信号量化作为奖励方法，模型使用了双元素解耦模型并在深度学习之前进行预训练。对于每一个药物m‘，模型获取他大模型编码器的语义嵌入em（文章用的LLM编码器为bge-large-en-v1.5），然后模型将e$_m$通过一个共享编码器(shared encoder)和两个因子专属适配器(two factor-specific adaptors).</p>
+<hr>
+<p><strong><code>pretrain</code> 指的是什么</strong>：是相对于后续 RL 阶段而言的“前置离线独立训练”。在 RL 还没开始之前，作者先拿全词表药物的静态语义嵌入 $e_m$ 作为输入，以 PrimeKG 中的 <code>Indication</code>（适应症）和 <code>Contraindication</code>（禁忌症）边作为监督信号，用三项联合损失 $\mathcal{L}_{total} = \mathcal{L}_{align} + \lambda_{orth}\mathcal{L}_{orth} + \beta_{KL}\mathcal{L}_{KL}$ 把这个小模块单独训练收敛（100 个 epoch）。</p>
+<hr>
+<script type="math/tex; mode=display">\mathbf{h} = f_{share}(\mathbf{e}_m), \qquad \mathbf{h}_{eff} = f_{eff}(\mathbf{h}), \qquad \mathbf{h}_{risk} = f_{risk}(\mathbf{h})</script><h4 id="共享编码器"><a href="#共享编码器" class="headerlink" title="共享编码器"></a>共享编码器</h4><p><strong>共享编码器构成,</strong>在实验设置中明确给出了维度规格：共享隐层维度（shared dimension）为 512，最终解耦隐变量维度（latent dimension）为 128，使用 Adam 优化器离线预训练 100 轮。因为输入 $\mathbf{e}_m$ 已经是单个药物的静态稠密向量（而非序列或图结构），在具体工程实现中，$f_{share}$ 本质上是一个轻量级多层感知机（MLP）主干块，典型由“线性投影 + 层归一化 + 非线性激活 + Dropout”堆叠构成：原始输入 $\mathbf{e}_m$ 是由冻结的通用/医疗 LLM 编码器提取的，维度通常很高（如 1024 维或 4096 维），里面不仅包含药理语义，还混杂着药名词形、命名规则、通用语料共现等与临床决策无关的冗余维度。$f_{share}$​ 充当第一道降维翻译器，将高维通用语言空间压缩到紧凑的 512 维临床药理空间，大幅削减下游两个适配器及互斥块的参数量，降低在仅有几百种药物（如 MIMIC-III 的 593 种药）的小样本词表上过拟合的风险。</p>
+<p>$f_{eff}$ 和 $f_{risk}$ 通常只有 1 到 2 层线性层，深度极浅。他们具体构造：结构相同、参数独立的两个“轻型适配器”输入 $\mathbf{h} = f_{share}(\mathbf{e}_m)$ 已经是单个药物的 512 维静态向量（没有序列或图拓扑结构），所以 $f_{eff}$ 和 $f_{risk}$ 不需要任何注意力或图卷积算子，它们就是结构完全对称、但权重各自独立的两个前馈子网络。论文将这两个分支称为因子专属适配器（Adapter），工程上常见两种等价的轻量实现形态（输入输出均保持 512 维）：</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th><strong>处理阶段</strong></th>
+<th><strong>模块</strong></th>
+<th><strong>输入形状</strong></th>
+<th><strong>输出形状</strong></th>
+<th><strong>核心操作</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. 公共压缩</strong></td>
+<td><strong>共享编码器 $f_{share}$</strong></td>
+<td>$[B, d_{in}]$</td>
+<td>$[B, 512]$</td>
+<td>将高维通用药物文本嵌入压缩至 512 维药理公共空间</td>
+</tr>
+<tr>
+<td><strong>2. 视角分叉</strong></td>
+<td>专属适配器 $f_{eff}, f_{risk}$</td>
+<td>$[B, 512]$</td>
+<td>两路 $[B, 512]$</td>
+<td>从同一共享特征 $\mathbf{h}$ 中分别侧重提取疗效与风险线索</td>
+</tr>
+<tr>
+<td><strong>3. 交叉去噪</strong></td>
+<td>互斥块（MEB）</td>
+<td>两路 $[B, 512]$</td>
+<td>两路 $[B, 512]$</td>
+<td>门控减法剔除两分支间的串扰冗余，得 $\mathbf{h}’_{eff}, \mathbf{h}’_{risk}$</td>
+</tr>
+<tr>
+<td><strong>4. 概率投影</strong></td>
+<td>变分投影头</td>
+<td>两路 $[B, 512]$</td>
+<td>两路 $\boldsymbol{\mu}_k, \boldsymbol{\sigma}_k \in [B, 128]$</td>
+<td>映射为 128 维对角高斯参数并重参数化采样 $\mathbf{z}_k$</td>
+</tr>
+</tbody>
+</table>
+</div>
+<hr>
+<h4 id="互斥块"><a href="#互斥块" class="headerlink" title="互斥块"></a>互斥块</h4><p>因为两个因素(有效因素与风险因素为互斥因素),所以在进入变分投影之前加入了一个<strong>互斥块</strong>,公式为</p>
+<script type="math/tex; mode=display">
+\mathbf{h'_{eff} } = \mathbf{h_{eff} } - \alpha \cdot \sigma(W_g[\mathbf{h_{eff} }; \mathbf{h_{risk} }]) \odot \text{MLP}(\mathbf{h_{risk} }),\\h'_{risk} = h_{risk} - \alpha_{risk} \cdot \sigma(W_{g,risk}[h_{risk};h_{eff}]) \odot MLP_{risk}(h_{eff}) \tag{2}</script><p>因为 $h_{eff} = f_{eff}(h)$ 和 $h_{risk} = f_{risk}(h)$ 是从同一个共享隐藏向量 $h = f_{share}(e_m)$ 分叉出来的，两者天然带有大量同源耦合信息（例如某个药物的药理大类、分子骨架特征等，既与治病相关，又与副作用相关）。互斥块充当一个双向“去串扰滤波器”：让疗效通道参考风险通道的特征，把属于风险的成分抠出去；同时让风险通道参考疗效通道的特征，把属于疗效的成分抠出去。</p>
+<p>以$h’_{eff} = h_{eff} - \alpha \cdot \sigma\big(W_g [h_{eff}; h_{risk}]\big) \odot \text{MLP}(h_{risk})$为例,</p>
+<blockquote>
+<p>1.双分支拼接 $[h_{eff}; h_{risk}]$：把当前药物的初步疗效向量和初步风险向量首尾拼接起来，让后续门控网络能够“同时看到两个通道”，从而判断哪些维度上存在信息重叠。</p>
+<p>2.自适应门控 $\sigma(W_g [h_{eff}; h_{risk}])$：通过可学习的权重矩阵 $W_g$ 做线性变换，再经过 Sigmoid 激活函数 $\sigma(\cdot)$ 压缩到 $(0, 1)$ 区间，输出一个与 $h_{eff}$ 等长的门控向量。它的每个维度数值就像一个“剔除开关”：越接近 $1$ 表示该维度串扰越严重、越需要清除；越接近 $0$ 表示该维度已经是纯净的疗效特征、应当原样保留。</p>
+<p>3.跨空间映射 $\text{MLP}(h_{risk})$：用一个多层感知机（MLP）把风险特征 $h_{risk}$ 投影到与 $h_{eff}$ 语义对齐的同一个特征空间中，作为“待剔除的干扰信号”。</p>
+<p>4.逐元素调制与缩放 $\alpha \cdot (\text{门控}) \odot \text{MLP}(h_{risk})$：用逐元素乘法（Hadamard 积 $\odot$）按维度筛选出真正需要扣除的干扰分量，再乘以一个可学习的强度系数 $\alpha$，控制整体减法的步幅。</p>
+<p>5.差式减法 $h_{eff} - (\dots)$：从原始的 $h_{eff}$ 中直接减去上述提取出的共享/风险干扰项，输出提纯后的疗效特征 $h’_{eff}$。 </p>
+</blockquote>
+<p><strong>作用机理:</strong></p>
+<ol>
+<li><p>在信号空间做“自适应正交消元” 在几何直觉上，从向量 $a$ 中减去它在向量 $b$ 方向上的投影分量（即施密特正交化 $a’ = a - \text{proj}_b(a)$），就能得到与 $b$ 垂直、不含 $b$ 信息的纯向量。互斥块正是这一思想的非线性可学习推广：因为 $h_{eff}$ 和 $h_{risk}$ 经过了不同适配器，坐标轴未必对齐，不能粗暴地直接 $h_{eff} - h_{risk}$；先用 $\text{MLP}(h_{risk})$ 跨分支特征空间对齐，再用 Sigmoid 门控精确挑出重叠维度做减法，实现了“只删串扰、不伤主干”。</p>
+</li>
+<li><p>结构级硬约束，弥补损失函数软惩罚的不足 论文在损失函数层面已经加入了协方差正交损失 $\mathcal{L}_{orth} = \Vert{}\text{Cov}(\mu_{eff}, \mu_{risk})\Vert{}_F^2$ 和基于知识图谱适应症/禁忌症的语义对齐损失 $\mathcal{L}_{align}$。但损失函数只是一种“事后算账”的软约束，优化难度较高；互斥块相当于在模型前向计算图里直接修了一条“特征净化通道”，把解耦的归纳偏置（inductive bias）直接写进了网络结构里。</p>
+</li>
+<li><p>反向传播中的梯度协同分工</p>
+<p>训练时，损失函数会沿着两条路径倒逼互斥块学出精准的减法规则：</p>
+<ul>
+<li>$\mathcal{L}_{align}$ 要求最终的 $z_{eff}$ 必须准确对齐知识图谱中的“适应症（Indication）”概念。如果门控把有用的疗效信息误删了，对齐损失就会飙升，梯度会立刻把对应维度的门控值拉回 $0$。</li>
+<li>$\mathcal{L}_{orth}$ 要求最终的 $\mu_{eff}$ 与 $\mu_{risk}$ 协方差趋近于 $0$（彼此独立）。如果 $h_{eff}$ 里残留了与风险相关的共有信息，正交损失就会产生惩罚，梯度会推动 $W_g$、$\text{MLP}$ 和 $\alpha$ 精准识别出这部分共享冗余并将其从 $h_{eff}$ 中减去。</li>
+</ul>
+</li>
+</ol>
+<p><strong>$\odot \text{MLP}(\mathbf{h_{risk} })$为什么要使用MLP进行语义对齐,他们不都是512维的向量吗，什么是跨分支特征空间对齐，他们语义不是向量不是相互独立的吗</strong></p>
+<blockquote>
+<p>(1)维度相同（都是 512 维）不等于坐标系相同，直接做逐元素减法会把风马牛不相及的物理量混在一起减；</p>
+<p>(2)这里的“对齐”更准确地说是“坐标空间翻译（坐标轴对齐）”，而不是把“风险”变成“疗效”；</p>
+<p>(3)相互独立是经过互斥块之后想达到的“目标结果”，而不是进入互斥块之前的“已知现状”——此时两者恰恰还缠在一起，对齐正是为了把混在里面的串扰精准抵消掉。</p>
+</blockquote>
+<p>一、为什么都是 512 维，却不能直接做 $h_{eff} - h_{risk}$？</p>
+<p>​    在神经网络中，“向量长度相同”和“处在同一个语义坐标系里”是两件完全不同的事。</p>
+<p>​    回顾前一步的公式：$h_{eff} = f_{eff}(h)$ 和 $h_{risk} = f_{risk}(h)$ 是由两组参数完全独立的线性层/MLP 算出来的。在没有显式约束的情况    下，两个独立网络会各自学出一套旋转角度、维度排列和数值尺度完全不同的 512 维坐标基底——也就是说，$h_{eff}$ 的第 7 维和 $h_{risk}$     的第 7 维，表达的根本不是同一件事。</p>
+<p>二.为什么MLP可以做到跨分支特征空间对齐</p>
+<p>​    $\text{MLP}(h_{risk})$ 本质上是一个可学习的坐标变换器（旋转、置换与缩放），它回答的是这样一个问题：</p>
+<blockquote>
+<p>“$h_{risk}$ 里记录的那些风险与共享信息，如果换算到 $h_{eff}$ 这套 512 维坐标系里，分别应该落在哪几个维度上、对应多大的数值？”</p>
+</blockquote>
+<iframe class="widget-meb" src="/widgets/meb-demo.html" style="width:100%;height:600px;border:none;border-radius:18px;overflow:hidden;display:block;margin:1.5rem 0;" loading="lazy"></iframe>
+
+<p>有图可见,以effect与risk方向作为坐标轴,将512维向量简化为2维,药物的两个向量($h_{eff},h_{risk}$)的坐标系并不相同,首先需要将它们转换到同一坐标系中,无法直接相减</p>
+<hr>
+<h4 id="变分投影"><a href="#变分投影" class="headerlink" title="变分投影"></a>变分投影</h4><p>所谓的变分投影其实是变分自动编码器(VAE)概率编码部分的变分投影 / 变分信息瓶颈（VIB）部分</p>
+<p>既然互斥块（MEB）已经把 $h_{eff}$ 和 $h_{risk}$ 切分开了，直接接一个普通的确定性线性层 <code>Linear(512, 128)</code> 降维不就行了吗？为什么非要大费周章套一层高斯采样和 KL 散度？</p>
+<blockquote>
+<p>答案在于：互斥块解决的是“两个分支互相串扰”的问题，但它解决不了“单分支内部残留噪音”“小样本空间碎片化”以及“正交损失被作弊绕过”这三个问题一、用信息论拆解：互斥块切不掉“各自内部的废料”</p>
+<p><strong>一、用信息论拆解：互斥块切不掉“各自内部的废料”</strong></p>
+<p>把最初从 LLM 提取的药物嵌入 $e_m$ 所包含的全部信息，分成四个互不相交的区域：</p>
+<ol>
+<li>纯疗效信息（A）：能治什么病；</li>
+<li>纯风险信息（B）：对什么病有禁忌；</li>
+<li>跨分支共享机制（C）：既决定疗效又引发副作用的底层耦合信息；</li>
+<li>临床无关噪音（D）：药名拼写特征、通用语料共现习惯、与适应症/禁忌症无关的杂项文本特征。</li>
+</ol>
+<p>走完共享编码器、适配器和互斥块之后：</p>
+<ul>
+<li>互斥块（MEB）+ 正交损失（$\mathcal{L}_{orth}$）只负责切除区域 C——它只管让 $h’_{eff}$ 和 $h’_{risk}$ 之间不再有重叠。</li>
+<li>但它管不着区域 D：只要某条无关噪音 D 只留在疗效分支里、没出现在风险分支里，互斥块就不会减去它，正交损失也不会惩罚它。在训练样本很少的情况下，神经网络反而很喜欢利用这些噪音 D 去“死记硬背”每款药的标签。</li>
+</ul>
+<p>变分投影配合 $\mathcal{L}_{KL}$ 充当信息瓶颈，作用就是强行压低 $I(Z_k; e_m)$，把残留在两个分支各自内部的无关废料 D 也一起挤出去，只留住预测适应症和禁忌症所需的最小充分信息。</p>
+<p><strong>二、如果去掉变分投影，只用确定性线性层，会出哪三个实质问题？</strong></p>
+<p>假设我们把变分投影删掉，直接用 <code>Linear(512, 128)</code> 输出确定性向量 $\mu_{eff}, \mu_{risk}$，然后用 $\mathcal{L}_{align} + \lambda_{orth}\mathcal{L}_{orth}$ 训练，在数学和工程上会有出三个问题：</p>
+<ol>
+<li>堵死优化器“缩小模长来骗过正交损失”的作弊捷径</li>
+</ol>
+<p>这是最隐蔽、也最硬核的一个数学原因。对比 4.2.1 节里的两个核心损失：</p>
+<ul>
+<li>语义对齐损失 $\mathcal{L}_{align}$ 用的是余弦相似度 $s(z_k, t)$，它具有尺度不变性——把向量 $\mu_{eff}$ 整体缩小 $1000$ 倍，余弦相似度丝毫不变。</li>
+<li>正交损失 $\mathcal{L}_{orth} = \Vert{}\text{Cov}(\mu_{eff}, \mu_{risk})\Vert{}_F^2$ 是尺度敏感的——把 $\mu_{eff}$ 和 $\mu_{risk}$ 同时缩小 $1000$ 倍，交叉协方差矩阵会缩小 $10^6$ 倍，平方范数直接缩小 $10^{12}$ 倍，瞬间趋近于 $0$！</li>
+</ul>
+<p>如果是确定性投影，神经网络完全不需要真的把疗效和风险解耦，它只需要偷懒把所有向量的模长拼命往 $0$ 压缩，就能让 $\mathcal{L}_{orth} \to 0$，同时 $\mathcal{L}_{align}$ 纹丝不动——解耦直接失效。</p>
+<p>加上变分投影（$z_k = \mu_k + \epsilon \odot \sigma_k$）和 $\mathcal{L}_{KL}$ 后，变分投影𝐷KL 𝑞𝜙 (z𝑘 | e𝑚) ∥ N (0, I))将$z_k$与标准高斯分布的散度计入损失函数</p>
+<ul>
+<li><p>$\mathcal{L}_{KL}$ 中的 $-\ln(\sigma^2)$ 项强迫噪声幅度 $\sigma_k$ 维持在 $1$ 附近（绝不能坍缩为 $0$）；</p>
+</li>
+<li><p>此时如果网络通过将 $\Vert{}\mu_k\Vert{}$ 往 $0$ 缩小来降低$L_{orth}$，信噪比 $\Vert{}\mu_k\Vert{}/\sigma_k$ 就会减小，随机噪声 $\epsilon \odot \sigma_k$ 会彻底掩盖$$\mu_k$，导致 $\mathcal{L}_{align}$ 低损失急剧反弹、卡死在“随机盲猜”甚至“反向误判”的高惩罚平台上；</p>
+<p>————为什么会有这种情况?</p>
+<script type="math/tex; mode=display">\mathcal{L}_{align}^{(k)} = -\sum_{t \in T_k^+} \log \sigma\big(s(z_k, t)\big) - \sum_{t' \in T_k^-} \log\Big(1 - \sigma\big(s(z_k, t')\big)\Big)</script><p>其中 $s(z_k, t) = \frac{z_k \cdot t}{\Vert{}z_k\Vert{}\,\Vert{}t\Vert{} }$ 是余弦相似度，它只关心向量 $z_k$ 的方向，不关心它的长度。</p>
+<ul>
+<li><p>如果没有噪声（确定性投影 $z_k = \mu_k$）：把 $\mu_k$ 整体缩小 $1000$ 倍变成 $0.001\mu_k$，分子分母的 $0.001$ 直接约掉，方向一丝不变：</p>
+<script type="math/tex; mode=display">s(0.001\mu_k,\, t) = s(\mu_k,\, t)</script><p>所以网络可以“零代价”把 $\Vert{}\mu_k\Vert{}$ 压成 $0$ 来作弊骗过正交损失 $\mathcal{L}_{orth}$。</p>
+</li>
+<li><p>如果加上变分采样噪声（$z_k = \mu_k + \mathbf{n}$，其中 $\mathbf{n} = \epsilon \odot \sigma_k$）：因为 $\mathcal{L}_{KL}$ 里的 $-\ln(\sigma^2)$ 死死顶着 $\sigma_k$ 不让它归零，噪声向量 $\mathbf{n}$ 的模长始终维持在固定量级（在 $128$ 维下 $\Vert{}\mathbf{n}\Vert{} \approx \sqrt{128}\cdot\sigma \approx 11.3$）。此时如果你把 $\mu_k$ 缩小 $1000$ 倍：</p>
+<script type="math/tex; mode=display">z_k = \underbrace{0.001\mu_k}_{\text{微弱信号}} + \underbrace{\mathbf{n}}_{\text{巨大随机噪声}} \approx \mathbf{n}</script><p>有效信号 $\mu_k$ 在加法里被噪声 $\mathbf{n}$ 完全淹没了，$z_k$ 最终指向哪里完全由随机抽出来的 $\epsilon$ 决定，根本不再指向目标概念 $t$。</p>
+<p>情况 A：正常尺度（高信噪比，设 $\mu_{eff} = [5.0,\; 0.0]$）</p>
+<ul>
+<li><p>采样结果：$z_{eff} = [5.0, 0.0] + [-0.5, 1.0] = [4.5,\; 1.0]$</p>
+</li>
+<li><p>与目标 $t^+ = [1, 0]$ 的余弦相似度：</p>
+<script type="math/tex; mode=display">s(z_{eff}, t^+) = \frac{4.5}{\sqrt{4.5^2 + 1.0^2}} = \frac{4.5}{4.61} \approx \mathbf{+0.98}</script></li>
+<li><p>结果：虽然有随机扰动，但 $\mu_{eff}$ 足够强，牢牢主导了合向量的方向，$z_{eff}$ 依然精准对准 $t^+$。</p>
+</li>
+</ul>
+<p>情况 B：偷懒缩小（信噪比崩盘，设 $\mu_{eff} = [0.01,\; 0.0]$）</p>
+<ul>
+<li><p>采样结果：$z_{eff} = [0.01, 0.0] + [-0.5, 1.0] = [-0.49,\; 1.0]$</p>
+</li>
+<li><p>与目标 $t^+ = [1, 0]$ 的余弦相似度：</p>
+<script type="math/tex; mode=display">s(z_{eff}, t^+) = \frac{-0.49}{\sqrt{(-0.49)^2 + 1.0^2}} = \frac{-0.49}{1.11} \approx \mathbf{-0.44}</script></li>
+<li><p>结果：明明 $\mu_{eff}$ 的方向是 100% 正确的，但因为长度缩水到了 $0.01$，加完噪声后 $z_{eff}$ 的方向直接被拽偏到了左上方——连正负号都彻底反转了。</p>
+</li>
+</ul>
+<p>所以当采用变分投影时,模型通过缩小向量模长来减小$L_{orth}$时,$L^{(k)}_{align}$会不稳定.</p>
+</li>
+</ul>
+</li>
+<li><p>反过来，如果 $\Vert{}\mu_k\Vert{}$ 想无限增大去压倒噪声，$\mathcal{L}_{KL}$ 中的 $+\frac{1}{2}\Vert{}\mu_k\Vert{}^2$ 又会把它拉回来。$\mathcal{L}_{VAL}$ 的散度与$L_{RES-MR}$的散度相同,$L_{KL}$=$\frac{1}{2}\sum_j(\mu_j^2 + \sigma_j^2 - \ln\sigma_j^2 - 1)$,当$\mu_j$增大时,散度会成指数增大</p>
+</li>
+</ul>
+<p>变分投影相当于在潜空间里装了一套自动信噪比锚定器，把特征模长死死锁在合理区间内，逼着网络只能老老实实通过旋转特征方向（真正解耦）去降低 $\mathcal{L}_{orth}$。</p>
+</blockquote>
+<script type="math/tex; mode=display">\mathcal{L}_{\text{VAE}} = \underbrace{\mathcal{L}_{\text{recon}}(x, \hat{x})}_{\text{输入重建损失（需要解码器）}} + \beta \underbrace{\mathcal{L}_{KL}}_{\text{完全相同}}</script><script type="math/tex; mode=display">\mathcal{L}_{\text{RES-MR}} = \underbrace{\mathcal{L}_{\text{align}}(z, \text{KG}) + \lambda_{\text{orth}}\mathcal{L}_{\text{orth}}}_{\text{图谱语义对齐 + 跨因子正交（无解码器）}} + \beta_{KL} \underbrace{\mathcal{L}_{KL}}_{\text{完全相同}}</script><p>将h$_k$,{k$\epsilon$(eff,risk)}转换为($\mu_k$,$\sigma_k$)并进行重参数化技巧，令$z_k = \mu_k + \epsilon \odot \sigma_k$, 迹 既将输入映射到隐空间z,其中<script type="math/tex">\varepsilon \sim \mathcal{N}(0, I).\varepsilon是随机噪声</script>,</p>
+<hr>
+<h4 id="语义对齐"><a href="#语义对齐" class="headerlink" title="语义对齐"></a>语义对齐</h4><p>然后利用知识图谱知识将两个向量在临床语义上对齐,</p>
+<script type="math/tex; mode=display">
+\mathcal{L}_{\text{align}}^{(k)} = -\sum_{t \in T_k^+} \log \sigma(s(\mathbf{z}_k, t)) - \sum_{t' \in T_k^-} \log(1 - \sigma(s(\mathbf{z}_k, t'))), \tag{3}</script><p>其中.s(.,.)表示余弦相似度,利用$T_kg$构建相关概念($T^+_K)$和无关概念($T_k^-)$,若k表示eff,则($T^+_K)$表示与节点相连的的适应症,若k表示risk,($T^+_K)$表示与节点相连的禁忌症.($T_k^-$)表示无关概念.$\mathcal{L}_{\text{align} }^{(k)}$的作用是将$z_k$拉近($T^+_K)$疏远($T_k^-)$.</p>
+<p>对于为什么要进行重参数化,参考VAE文档.align损失函数是如何实现对齐的</p>
+<blockquote>
+<ul>
+<li><p>第一步：按 KG 关系构造正样本概念集 $T_k^+$ 和负样本概念集 $T_k^-$</p>
+<ul>
+<li>对于疗效因子（$k = eff$）：在知识图谱中找出与当前药物 $m$ 通过 Indication（适应症） 关系相连的所有临床概念，组成正集合 $T_{eff}^+$。</li>
+<li>对于风险因子（$k = risk$）：找出与药物 $m$ 通过 Contraindication（禁忌症） 关系相连的所有临床概念，组成正集合 $T_{risk}^+$。</li>
+<li>负集合 $T_k^-$：从知识图谱的其他无关临床概念中随机采样得到。</li>
+</ul>
+</li>
+<li><p>第二步：用余弦相似度执行“拉近正样本、推远负样本”</p>
+<p>论文对每个因子 $k \in {eff, risk}$ 定义对齐损失（公式 3）：</p>
+<script type="math/tex; mode=display">\mathcal{L}_{align}^{(k)} = -\sum_{t \in T_k^+} \log \sigma\big(s(z_k, t)\big) - \sum_{t' \in T_k^-} \log\Big(1 - \sigma\big(s(z_k, t')\big)\Big)</script><p>其中 $s(\cdot, \cdot)$ 表示余弦相似度，$\sigma(\cdot)$ 为 Sigmoid 函数，总对齐损失为两分支之和 $\mathcal{L}_{align} = \mathcal{L}_{align}^{(eff)} + \mathcal{L}_{align}^{(risk)}$。   </p>
+</li>
+</ul>
+<p>从公式的两项可以直观看到梯度是如何“拨动”向量方向的：</p>
+<ul>
+<li>第一项（拉近正样本）：要让 $-\log \sigma(s(z_k, t))$ 尽可能小，就必须让 $\sigma(s(z_k, t))$ 趋近于 $1$，即最大化 $z_k$ 与正概念向量 $t$ 之间的余弦相似度——在几何空间里把 $z_k$ 拉向该药物真实的适应症（或禁忌症）概念。</li>
+<li>第二项（推远负样本）：要让 $-\log(1 - \sigma(s(z_k, t’)))$ 尽可能小，就必须让 $\sigma(s(z_k, t’))$ 趋近于 $0$，即压低 $z_k$ 与无关概念向量 $t’$ 之间的余弦相似度——防止所有向量都挤在一起失去区分度。</li>
+</ul>
+</blockquote>
+<p>$\mathcal{L}_{\text{align} } = \mathcal{L}_{\text{align} }^{(eff)}+\mathcal{L}_{\text{align} }^{(risk)}.$</p>
+<p>总align损失函数等于eff与risk损失函数之和</p>
+<hr>
+<h4 id="向量正交"><a href="#向量正交" class="headerlink" title="向量正交"></a>向量正交</h4><p>完成语义对齐后,risk向量和eff向量可能存在语义重叠,为了提高独立性和鲁棒性,需要在数学层面通过正交性限制（$\mathcal{L}_{orth}$）与 KL 正则化项（$\mathcal{L}_{KL}$）进行正交化</p>
+<p><strong>正交性限制（Orthogonality Constraint, $\mathcal{L}_{orth}$）</strong>,论文给出的公式（4）定义为疗效均值 $\mu_{eff}$ 与风险均值 $\mu_{risk}$ 之间交叉协方差矩阵的弗罗贝尼乌斯范数平方（Squared Frobenius Norm）：</p>
+<p>在双因子解耦预训练中，隐变量维度为 $d=128$。假设当前一个小批次（mini-batch）包含 $B$ 种药物，编码器输出的均值矩阵分别为 $U_{eff} \in \mathbb{R}^{B \times d}$ 和 $U_{risk} \in \mathbb{R}^{B \times d}$，计算 $\mathcal{L}_{orth}$ 分为 3 步：   </p>
+<ol>
+<li><p><strong>按列去中心化（Zero-Centering）</strong>：分别沿批次维度算出每个特征维度的均值向量 $\bar{u}_{eff}, \bar{u}_{risk} \in \mathbb{R}^{1 \times d}$，并从原矩阵中减去：</p>
+<script type="math/tex; mode=display">\tilde{U}_{eff} = U_{eff} - \bar{u}_{eff}, \qquad \tilde{U}_{risk} = U_{risk} - \bar{u}_{risk}</script></li>
+<li><p>计算 $d \times d$ 交叉协方差矩阵 $C$：通过一次矩阵乘法求得任意疗效维度 $i$ 与任意风险维度 $j$ 之间的协方差（实际实现常除以 $B-1$ 或 $B$）：</p>
+<script type="math/tex; mode=display">C = \text{Cov}(\mu_{eff}, \mu_{risk}) = \frac{1}{B-1} \tilde{U}_{eff}^T \tilde{U}_{risk} \in \mathbb{R}^{128 \times 128}</script><p>矩阵第 $(i, j)$ 个元素 $C_{ij}$ 衡量的是：在整个药物批次里，疗效向量的第 $i$ 维增大时，风险向量的第 $j$ 维是否跟着一起变大或变小。</p>
+</li>
+<li><p>求弗罗贝尼乌斯范数平方：把 $128 \times 128 = 16,384$ 个协方差元素全部平方求和，得到标量损失：</p>
+<script type="math/tex; mode=display">\mathcal{L}_{orth} = \Vert{}C\Vert{}_F^2 = \sum_{i=1}^{128}\sum_{j=1}^{128} C_{ij}^2</script><blockquote>
+<p>如果在单颗药上只做向量内积惩罚（$\mu_{eff}^T \mu_{risk} = 0$），模型只需把疗效放在前 64 维、风险放在后 64 维，就能让点积轻松归零，但“疗效的第 1 维”依然可以和“风险的第 65 维”完全绑定。而协方差矩阵 $C \in \mathbb{R}^{128 \times 128}$ 覆盖了所有维度对 $(i, j)$ 的两两组合，强制 $C \to \mathbf{0}$ 意味着：知道某药物疗效因子的任意维度取值，都无法线性预测其风险因子的任何维度取值。</p>
+<p>严格来说，交叉协方差矩阵为零在概率论中直接等价于消除线性相关性（Uncorrelated）；对于高维非线性特征，单纯零协方差还不足以保证完全统计独立。但 RES-MR 在前向结构里叠加了非线性的互斥块（Mutual Exclusion Block），又用下面的 KL 正则把分布拉向高斯分布（而多元高斯分布中“零协方差”即等价于“严格统计独立”），三者合力才将两个因子真正推向统计独立</p>
+</blockquote>
+</li>
+</ol>
+<p><strong>二、KL 正则化项（KL Regularizer, $\mathcal{L}_{KL}$）</strong></p>
+<p>论文公式（5）将疗效与风险两个分支的变分后验分布 $q_\phi(z_k \mid e_m) = \mathcal{N}\big(\mu_k, \text{diag}(\sigma_k^2)\big)$ 同时拉向各向同性的标准正态先验 $\mathcal{N}(0, I)$：   </p>
+<script type="math/tex; mode=display">\mathcal{L}_{KL} = \sum_{k \in \{eff, risk\}} D_{KL}\Big(q_\phi(z_k \mid e_m) \,\Big\Vert{}\, \mathcal{N}(0, I)\Big)</script><p><strong>1. 闭式计算公式（闭式，指的是一个数学表达式只由有限次常见初等运算组合而成）</strong></p>
+<p>因为变分后验 $q_\phi$ 与先验 $\mathcal{N}(0, I)$ 均为对角协方差高斯分布，它们的 KL 散度存在极其简洁的精确闭式解。对单个分支 $k$（维度 $d=128$）而言：</p>
+<script type="math/tex; mode=display">D_{KL}\Big(\mathcal{N}\big(\mu_k, \text{diag}(\sigma_k^2)\big) \,\Big\Vert{}\, \mathcal{N}(0, I)\Big) = -\frac{1}{2}\sum_{j=1}^{128}\Big(1 + \ln(\sigma_{k,j}^2) - \mu_{k,j}^2 - \sigma_{k,j}^2\Big)</script><p>工程实现时，变分投影头通常直接输出对数方差 $v_{k,j} = \ln(\sigma_{k,j}^2)$（即 <code>logvar</code>，保证数值恒正且稳定），再代入 $-\frac{1}{2}\sum_j (1 + v_{k,j} - \mu_{k,j}^2 - e^{v_{k,j} })$，最后将疗效与风险两个分支的 KL 值相加即得 $\mathcal{L}_{KL}$。   </p>
+<p>最终这个模块的总损失函数为各部分损失函数的加和<script type="math/tex">\mathcal{L}_{\text{total}} = \mathcal{L}_{\text{align}} + \lambda_{\text{orth}} \mathcal{L}_{\text{orth}} + \beta_{\text{KL}} \mathcal{L}_{\text{KL}}</script></p>
+<h2 id="4-2-2原型构建"><a href="#4-2-2原型构建" class="headerlink" title="4.2.2原型构建"></a>4.2.2原型构建</h2><p>模型利用患者的最近一次的诊断来构建患者原型作为参考指标供RAPO奖励计算，利用提前训练的解耦因素和检索的知识上下文$G_{ret}$,设计这些原型来捕捉需要的治疗特征和应该避免的风险特征.尤其基于知识图谱的药物关系,将$G_{ret}$的药物元素分类为适应药物集$M_{pos}$和$M_{neg}$.为了确保原型的机构有效,对于每个患者这两个集合不能为空.随后,利用冻结编码器,模型汇集每个集合的相关药物的解耦因素，积极原型$V_{pos}$通过汇集适应症药物的有效因素描述了需要的治疗方向</p>
+<script type="math/tex; mode=display">
+v_{\text{pos}} = \frac{1}{|M_{\text{pos}}|} \sum_{m \in M_{\text{pos}}} \mu_{\text{eff}}(m).</script><p>相反的,消极原型$V_{neg}$捕捉了必须严格避免的的高风险</p>
+<script type="math/tex; mode=display">
+v_{\text{neg}} = \frac{1}{|M_{\text{neg}}|} \sum_{m \in M_{\text{neg}}} \mu_{\text{risk}}(m).</script><h2 id="4-2-3奖励构建"><a href="#4-2-3奖励构建" class="headerlink" title="4.2.3奖励构建"></a>4.2.3奖励构建</h2><p>为了指导模型最优化治疗功效和个性化安全之间的边界。模型设计一个综合的奖励函数，在保证安全风险在具体患者的风险边界之下，对有效性进行奖励。在量化安全成本之前，模型首先计算对于一个病人能承担的最大风险边界B。使用该患者在历史诊断记录中暴露的风险作为经验</p>
+<script type="math/tex; mode=display">
+B = \inf \left\{ b \in \mathbb{R} \ \middle| \ \frac{1}{|M_{\text{hist}}|} \sum_{m \in M_{\text{hist}}} \mathbb{I}(s(\mu_{\text{risk}}(m), v_{\text{neg}}) \leq b) \geq \delta \right\},</script><blockquote>
+<p>1.s(.,.)表示余弦相似度，𝛿 ∈ [0, 1] 表示控制的严格程度</p>
+<p>2.B越大表示约束越松</p>
+<p>假设某位患者在历次就诊中共用过 10 种历史药物（$\vert{}M_{\text{hist} }\vert{} = 10$）。先把它们各自的风险相似度 $r_m = s(\mu_{\text{risk} }(m), v_{\text{neg} })$ 算出来，并从小到大排好队：</p>
+<script type="math/tex; mode=display">[0.12,\; 0.18,\; 0.25,\; 0.30,\; 0.36,\; 0.41,\; 0.48,\; 0.55,\; \mathbf{0.62},\; 0.89]</script><p>设论文超参数 $\delta = 0.9$（至少覆盖 $10 \times 0.9 = 9$ 种药）。现在拿不同的候选值 $b$ 逐一代入大括号里的条件测试：</p>
+<ul>
+<li>试探 $b = 0.55$：得分 $\le 0.55$ 的药有 8 种，覆盖率 $= \frac{8}{10} = 0.8 &lt; 0.9$ $\longrightarrow$ 不满足条件（太严了，把太多常规药挡在了外面）；</li>
+<li>试探 $b = 0.62$：得分 $\le 0.62$ 的药有 9 种，覆盖率 $= \frac{9}{10} = 0.9 \ge 0.9$ $\longrightarrow$ 满足条件；</li>
+<li>试探 $b = 0.75$、$b = 0.95$ 甚至 $b = 100$：覆盖率分别是 $0.9$、$1.0$、$1.0$，统统 $\ge 0.9$ $\longrightarrow$ 全部满足条件。</li>
+</ul>
+<p>因此，大括号里面收集到的合法集合其实是一条向右无限延伸的射线：$b \in [0.62, +\infty)$。</p>
+<p>最后，最外层的 $\inf$（下确界） 发挥作用，从 $[0.62, +\infty)$ 里掐出最左端的紧致下限，直接锁死：</p>
+<script type="math/tex; mode=display">B = \mathbf{0.62}</script><p>注意看那个异常高值 <code>0.89</code>——它被 $\delta = 0.9$ 自动挡在了边界之外，没有把整个安全防线拉垮。</p>
+</blockquote>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th><strong>符号</strong></th>
+<th><strong>名称</strong></th>
+<th><strong>具体含义</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>$s(\mu_{\text{risk} }(m), v_{\text{neg} })$</strong></td>
+<td>单药风险得分</td>
+<td>某款历史用药 $m$ 的风险因子 $\mu_{\text{risk} }(m)$ 与患者当前负原型 $v_{\text{neg} }$（禁忌症中心）之间的余弦相似度。值越大，说明这款药越靠近当前病情的高危禁忌区</td>
+</tr>
+<tr>
+<td>$b \in \mathbb{R}$</td>
+<td>候选阈值（试探红线）</td>
+<td>一个遍历全体实数的占位变量，用来假设：“如果我把风险红线画在数值 $b$ 这里，能框住多少历史用药？”</td>
+</tr>
+<tr>
+<td>$\mathbb{I}(\cdot)$</td>
+<td>示性函数（0-1 开关）</td>
+<td>括号里条件成立（即该药风险得分 $\le b$）时输出 $1$，否则输出 $0$</td>
+</tr>
+<tr>
+<td>$\frac{1}{\vert{}M_{\text{hist} }\vert{} }\sum \mathbb{I}(\cdot)$</td>
+<td>经验覆盖率</td>
+<td>在所有历史用药中，风险得分不超过候选线 $b$ 的药物所占的比例（范围在 $0$ 到 $1$ 之间）</td>
+</tr>
+<tr>
+<td>$\delta$</td>
+<td>目标覆盖率（分位数超参）</td>
+<td>我们要求红线 $b$ 至少框住的历史用药比例（如 $\delta = 0.9$ 表示要求至少 90% 的历史用药落在安全线以内）</td>
+</tr>
+<tr>
+<td>$\inf { \dots }$</td>
+<td>下确界（取最小值）</td>
+<td>在所有满足“覆盖率 $\ge \delta$”的候选红线 $b$ 中，挑出最紧、最小的那一个数值，作为最终的风险边界 $B$</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>最终的奖励的分R有安全开销和有效奖励供通过组成</p>
+<script type="math/tex; mode=display">
+R = (1 - \rho_t)R_e - \rho_tR_s. \tag{9}</script><p>对于有效奖励$R_e$将真实的药物处方与模型预测的药物之间的Jaccard相似性,根据积极原型$v_{pos}$算出的有效奖励连接</p>
+<script type="math/tex; mode=display">
+R_e = \lambda_j \frac{|\hat{m} \cap m^*|}{|\hat{m} \cup m^*|} + \lambda_e \frac{1}{|\hat{m}|} \sum_{d \in \hat{m}} \max \left(0, s(\mu_{\text{eff}}(d), v_{\text{pos}})\right).</script><blockquote>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th><strong>符号 / 参数</strong></th>
+<th><strong>数学类型</strong></th>
+<th><strong>具体含义</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>$R_e$</strong></td>
+<td>标量</td>
+<td>当前候选处方 $\hat{m}$ 获得的总疗效奖励（Efficacy Reward），随后会与风险安全项一起合成最终 RL 奖励</td>
+</tr>
+<tr>
+<td>$\hat{m}$</td>
+<td>药物集合</td>
+<td>大语言模型策略 $\pi_\theta$ 当前采样生成的预测处方药单（集合大小记为 $\vert{}\hat{m}\vert{}$）</td>
+</tr>
+<tr>
+<td>$m^*$</td>
+<td>药物集合</td>
+<td>真实病历中医生开具的标准处方（Ground Truth）</td>
+</tr>
+<tr>
+<td>$\frac{\vert{}\hat{m} \cap m^*\vert{} }{\vert{}\hat{m} \cup m^*\vert{} }$</td>
+<td>标量 $\in [0, 1]$</td>
+<td>$\hat{m}$ 与 $m^*$ 的 Jaccard 相似系数（交并比），衡量预测药单和真实处方的字面精准重合程度</td>
+</tr>
+<tr>
+<td>$d$</td>
+<td>单个药物</td>
+<td>遍历预测药单 $\hat{m}$ 中的每一种具体药物</td>
+</tr>
+<tr>
+<td>$\mu_{\text{eff} }(d)$</td>
+<td>128 维向量</td>
+<td>药物 $d$ 经 4.2.1 节冻结后的双因子编码器提取出的确定性疗效均值向量</td>
+</tr>
+<tr>
+<td>$v_{\text{pos} }$</td>
+<td>128 维向量</td>
+<td>4.2.2 节根据知识图谱适应症药构建的当前患者正原型（疗效靶心）</td>
+</tr>
+<tr>
+<td>$s(\cdot, \cdot)$</td>
+<td>标量 $\in [-1, 1]$</td>
+<td>余弦相似度函数，衡量药物 $d$ 的疗效方向与患者治疗靶心 $v_{\text{pos} }$ 的贴合程度</td>
+</tr>
+<tr>
+<td>$\max(0, \cdot)$</td>
+<td>非负截断</td>
+<td>类似 ReLU 的零下界裁剪，将负余弦相似度直接截断为 $0$，保证单项得分严格落在 $[0, 1]$ 区间内</td>
+</tr>
+<tr>
+<td>$\frac{1}{\vert{}\hat{m}\vert{} }\sum_{d \in \hat{m} }$</td>
+<td>算术平均</td>
+<td>对模型开出的所有 $\vert{}\hat{m}\vert{}$ 种药的语义疗效分求平均（若 $\hat{m}$ 为空集则直接记为 $0$）</td>
+</tr>
+<tr>
+<td>$\lambda_j,\; \lambda_e$</td>
+<td>正超参数权重</td>
+<td>分别控制“严格照搬历史处方（Jaccard）”与“临床语义等效替代（原型对齐）”两项奖励的相对比重</td>
+</tr>
+</tbody>
+</table>
+</div>
+</blockquote>
+<p>第二项惩罚项只计算药物的风险与患者的风险原型的相似度.如果预测的药物集合中有格式错误的药物表示,则直接将错误的药物赋予一个固定值(R=-100),并将其当作为无效样本,绕过$R_e$和$R_s$的计算,最终为了防止过早地你和,引入了依据Jaccard表现自动变化的自适应阈值的系数$p_t$</p>
+<script type="math/tex; mode=display">
+\rho_t = \sigma(\bar{J}_t - \tau_t),</script><blockquote>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th><strong>符号</strong></th>
+<th><strong>含义</strong></th>
+<th><strong>设计用意</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>$\rho_t \in (0, 1)$</strong></td>
+<td>第 $t$ 步的自适应门控系数</td>
+<td>充当安全约束的“油门/阀门”：$\rho_t$ 越小，安全惩罚越轻，优先保疗效；$\rho_t$ 越大，安全惩罚越重，严格卡红线。</td>
+</tr>
+<tr>
+<td>$\bar{J}_t$</td>
+<td>到第 $t$ 步为止的 Jaccard 滑动平均值（Moving Average）</td>
+<td>衡量模型当前的真实临床准确率水平。之所以不用当前单步的瞬时 Jaccard $J_t$，是因为 RL 单批次采样方差极大（遇到难病历骤降、遇到简单病历暴涨）；用滑动平均（如指数移动平均 EMA）可以滤除抖动，稳定反映模型的真实能力。</td>
+</tr>
+<tr>
+<td>$\tau_t$</td>
+<td>第 $t$ 步的动态准确率阈值（随训练线性递增）</td>
+<td>充当对模型疗效的阶段性考核及格线（例如从训练初期的 $\tau_{\text{start} }$ 线性涨到后期的 $\tau_{\text{end} }$）。</td>
+</tr>
+<tr>
+<td>$\sigma(\cdot)$</td>
+<td>Sigmoid 函数 $\frac{1}{1 + e^{-x} }$</td>
+<td>把准确率与及格线的差值 $(\bar{J}_t - \tau_t)$ 平滑映射到 $(0, 1)$ 区间，避免像阶跃函数那样在阈值处突变引发 RL 奖励震荡。</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>训练初期（疗效为主阶段）</p>
+<ul>
+<li>刚从 SFT 切入 RL 探索时，模型的滑动平均准确率 $\bar{J}_t$ 尚处于较低水平（低于初始目标线 $\tau_t$），差值 $\bar{J}_t - \tau_t &lt; 0$，此时门控 $\rho_t$ 处于低位。</li>
+<li>效果：安全惩罚被压低，模型可以放开手脚去探索高疗效药物组合，先把临床推理的准确率拉起来，不会一上来就被安全罚分吓成保守派。</li>
+</ul>
+<p>训练中后期（安全接管阶段）</p>
+<ul>
+<li>随着策略优化生效，模型的推理准确率 $\bar{J}_t$ 快速爬升并跑赢考核线 $\tau_t$（$\bar{J}_t - \tau_t &gt; 0$），门控 $\rho_t$ 随之抬高。</li>
+<li>效果：系统确认“你现在已经会治病了”，于是逐步拧紧安全阀门，要求模型在保持高疗效的基础上，剔除越过个性化风险边界 $B$ 的高危药物、寻找安全等效替代药。</li>
+</ul>
+<p>动态安全阀（$\tau_t$ 线性递增的核心意义）</p>
+<ul>
+<li>如果 $\tau$ 是一个很低的固定常数（比如固定死在 $0.15$），那么只要模型准确率稍微过线，安全阀门就会永久锁死在高位，哪怕中后期安全惩罚太狠把准确率从 $0.28$ 又压回 $0.20$，门控依然不会松手。</li>
+<li>让 $\tau_t$ 随训练进度线性抬高，相当于给模型设定了一条水涨船高的疗效底线：<ul>
+<li>只要你的准确率 $\bar{J}_t$ 能持续跑在日益严苛的 $\tau_t$ 前面，安全约束就会稳稳介入；</li>
+<li>一旦中后期安全惩罚下手过重，导致模型又开始畏手畏脚、准确率 $\bar{J}_t$ 掉队跌破当前的 $\tau_t$，差值立刻转负，$\rho_t$ 自动回落松绑，给模型腾出空间把疗效重新拉回正轨。</li>
+</ul>
+</li>
+</ul>
+</blockquote>
+<h2 id="4-2-4奖励裁剪和政策更新"><a href="#4-2-4奖励裁剪和政策更新" class="headerlink" title="4.2.4奖励裁剪和政策更新"></a>4.2.4奖励裁剪和政策更新</h2><p>在上一阶段已经建立了奖励机制，但是还存在一个严重的问题，很高的有效性奖励会有可能掩盖安全代价，这会导致鼓励模型用安全性换高效。为了解决这个问题，模型使用了奖励削减策略来抑制高得分但是不安全的情况，同时给安全行为更高的上界，从而分别鼓励安全探索和保守更新。具体而言，模型计算个性化风险边界 𝐵 与生成药物之间的最大风险相似度之间的差，并以此自适应地裁剪原始奖励 𝑅</p>
+<script type="math/tex; mode=display">
+\Delta_t = B - \max_{d \in \hat{m}} s(\mu_{\text{risk}}(d), v_{\text{neg}}).</script><p>对于积极的t表示药物集合在安全范围，，而消极的t表示已经超过了安全界限。</p>
+<script type="math/tex; mode=display">
+R_{\text{total}} = 
+\begin{cases} 
+\text{clip}(R, \mu_R - \sigma_R, \mu_R + 2\sigma_R) & \text{if } \Delta_t > 0 \\ 
+\text{clip}(R, \mu_R - 2\sigma_R, \mu_R + \sigma_R) & \text{if } \Delta_t \leq 0 
+\end{cases}
+\tag{14}</script><p>通过完全相同的输入得到一组输出，计算每组的平均值和一般标准差求得削减边界，clip(𝑥, 𝑎, 𝑏) = min(max(𝑥, 𝑎), 𝑏)，将奖励截断为[𝑎, 𝑏]，防止极端奖励值主导策略更新并稳定优化过程。</p>
+<blockquote>
+<p>同一患者并行采样 $G$ 份不同处方：在训练的每一步，面对同一位患者的病历，大模型策略 $\pi_\theta$ 会按温度采样生成一组（Group）共 $G$ 个候选回答 ${o_1, o_2, \dots, o_G}$，在强化学习训练的某一步，输入给大模型的数据只有单个患者在当前这一次就诊 $t$ 的状态（包含当前诊断、临床笔记、历史用药以及检索出的知识图谱上下文 $G_{\text{ret} }$）。假设当前训练步抽到了患者的第 3 次就诊（确诊：高血压 + 哮喘）。系统把张三这一次就诊的提示词同时复制 4 份（设 $G=4$）送入大模型并行采样，得到 4 份不同的候选回答：</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th>候选序号</th>
+<th>大模型并行生成的推理与药单 oi</th>
+<th>临床质量评估</th>
+<th>原始奖励标量 Ri</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>o_1</strong></td>
+<td>推理：避开 \beta 阻滞剂防哮喘发作，选 ARB 降压 \to 药单：<code>[氯沙坦, 沙丁胺醇]</code></td>
+<td>既对症又安全，且高度贴合医生原处方</td>
+<td><strong>0.65</strong></td>
+</tr>
+<tr>
+<td><strong>o_2</strong></td>
+<td>推理：选用同类安全的等效降压药替代 \to 药单：<code>[缬沙坦, 沙丁胺醇]</code></td>
+<td>药理等效且安全，但字面 Jaccard 略低</td>
+<td><strong>0.55</strong></td>
+</tr>
+<tr>
+<td><strong>o_3</strong></td>
+<td>推理：漏看哮喘禁忌，直接按常规高血压开药 \to 药单：<code>[普萘洛尔, 沙丁胺醇]</code></td>
+<td>触发哮喘禁忌越界，遭到安全项 R_s 扣分</td>
+<td><strong>0.20</strong></td>
+</tr>
+<tr>
+<td><strong>o_4</strong></td>
+<td>推理：只处理了高血压，漏开平喘药 \to 药单：<code>[氯沙坦]</code></td>
+<td>安全但疗效覆盖不全</td>
+<td><strong>0.40</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>组内均值 $\mu_R$</strong>：$\frac{0.65 + 0.55 + 0.20 + 0.40}{4} = \mathbf{0.45}$（代表大模型当前在张三这份病历上的平均发挥水平）</p>
+<p><strong>组内标准差 $\sigma_R$</strong>：$\sqrt{\frac{(0.65-0.45)^2 + (0.55-0.45)^2 + (0.20-0.45)^2 + (0.40-0.45)^2}{4} } \approx \mathbf{0.17}$</p>
+</blockquote>
+<p>最终为了确保模型能在动态约束下稳定收敛,模型采用了群组策略序列优化方法(GSPO)</p>
+<script type="math/tex; mode=display">
+\mathcal{L}_{\text{GSPO}}(\theta) = -\frac{1}{G}\sum_{i=1}^{G} \min\Big(s_i(\theta)\hat{A}_i,\; \text{clip}\big(s_i(\theta), 1-\varepsilon, 1+\varepsilon\big)\hat{A}_i\Big)</script><p>其中</p>
+<script type="math/tex; mode=display">
+\hat{A}_i = \frac{R_{\text{total}, i} - \text{mean}(R_{\text{total}})}{\text{std}(R_{\text{total}})}</script><p>这一步在代码里会做 <code>.detach()</code>（断开计算图），所以 $\hat{A}_i$ 只是一个<strong>带正负号的死常数</strong>：</p>
+<ul>
+<li>$R_{\text{total}, i}$ 越高 $\implies \hat{A}_i &gt; 0$ 且数值越大（这份处方开得极好）；</li>
+<li>$R_{\text{total}, i}$ 越低 $\implies \hat{A}_i &lt; 0$ 且绝对值越大（这份处方越界或出幻觉了）。</li>
+</ul>
+<h2 id="代码解析（“药物双因子解耦模型”训练过程）"><a href="#代码解析（“药物双因子解耦模型”训练过程）" class="headerlink" title="代码解析（“药物双因子解耦模型”训练过程）"></a>代码解析（“药物双因子解耦模型”训练过程）</h2><p>二部分“药物双因子解耦模型”（DFD / VIB，代码在 <code>src/DFD/</code>）完全不用医院病历（MIMIC/eICU）训练，也暂时不用分子结构图（SMILES），而是纯用 PrimeKG 知识图谱里的“药物—疾病”文本关系来做对比学习与解耦训练。</p>
+<p>在 build_embeddings.py 中，程序并不把英文单词直接输进解耦网络，而是先把每个药物和疾病名称加上角色前缀，送进基座大模型（如 <code>Llama-3.1-Aloe-Beta-8B</code>）的输入词嵌入层（<code>embed_tokens</code>）做均值池化，转成固定的 <code>4096</code> 维初始向量：</p>
+<ol>
+<li>药物输入：<code>&quot;Drug: &#123;药物名&#125;&quot;</code> $\xrightarrow{\text{LLM词嵌入均值池化} }$ <code>[4096]</code> 向量（<code>drug_embeddings.pt</code>）</li>
+<li>疗效标签输入：<code>&quot;Indication or disease: &#123;疾病名&#125;&quot;</code> $\xrightarrow{\text{LLM词嵌入均值池化} }$ <code>[4096]</code> 向量（<code>eff_label_embeddings.pt</code>）</li>
+<li>风险标签输入：<code>&quot;Side effect or risk: &#123;疾病名&#125;&quot;</code> $\xrightarrow{\text{LLM词嵌入均值池化} }$ <code>[4096]</code> 向量（<code>risk_label_embeddings.pt</code>）</li>
+</ol>
+<p>以warfarin为例</p>
+<blockquote>
+<p><strong>药物名</strong>：<code>Warfarin</code></p>
+<p><strong>疗效正标签池（4 个）</strong>：    </p>
+<ul>
+<li><code>pulmonary embolism (disease)</code>（肺栓塞）</li>
+<li><code>intracranial embolism</code>（颅内栓塞）</li>
+<li><code>thrombotic disease</code>（血栓性疾病）</li>
+<li><code>thrombophilia</code>（易栓症）</li>
+</ul>
+<p><strong>风险正标签池（12 个，节选前 5 个）</strong>：    </p>
+<ul>
+<li><code>schizophreniform disorder</code>、<code>vasculitis</code>（血管炎）、<code>familial nephrotic syndrome</code>、<code>chronic diarrheal disease</code>、<code>congestive heart failure</code>（充血性心力衰竭）…</li>
+</ul>
+</blockquote>
+<p>在 VIB_data.py 的 <code>DrugEffRiskDataset.__getitem__()</code> 里，每次读取 1 个药物（例如 <code>Warfarin</code>），会随机采样构造出下面 5 个张量 组成一条完整输入</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th>字段名</th>
+<th>张量形状</th>
+<th>对应 <code>Warfarin</code> 的具体内容（由下面文本编码成的 <code>4096</code> 维向量）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>drug_emb</code></strong></td>
+<td><code>[4096]</code></td>
+<td>1 个输入药物： <code>&quot;Drug: Warfarin&quot;</code></td>
+</tr>
+<tr>
+<td><strong><code>eff_pos</code></strong></td>
+<td><code>[2, 4096]</code></td>
+<td>从 Warfarin 的 4 个真适应症里随机抽 2 个（<code>num_eff_pos=2</code>）： 1. <code>&quot;Indication or disease: pulmonary embolism (disease)&quot;</code> 2. <code>&quot;Indication or disease: thrombotic disease&quot;</code></td>
+</tr>
+<tr>
+<td><code>eff_neg</code></td>
+<td><code>[16, 4096]</code></td>
+<td>从全库 <code>1309</code> 个疗效疾病里剔除 Warfarin 真适应症后随机抽 16 个（<code>num_eff_neg=16</code>）： 如 <code>&quot;Indication or disease: type 2 diabetes mellitus&quot;</code> 等 16 个无关疾病</td>
+</tr>
+<tr>
+<td><code>risk_pos</code></td>
+<td><code>[2, 4096]</code></td>
+<td>从 Warfarin 的 12 个真禁忌症里随机抽 2 个（<code>num_risk_pos=2</code>）： 1. <code>&quot;Side effect or risk: vasculitis&quot;</code> 2. <code>&quot;Side effect or risk: congestive heart failure&quot;</code></td>
+</tr>
+<tr>
+<td><code>risk_neg</code></td>
+<td><code>[16, 4096]</code></td>
+<td>从全库 <code>616</code> 个风险疾病里剔除 Warfarin 真禁忌症后抽 16 个（<code>num_risk_neg=16</code>）： - 其中 8 个随机抽取； - 另外 8 个（<code>risk_hard_ratio=0.5</code>）是 KNN 困难负样本：先在 <code>risk_emb</code> 中找与真禁忌症余弦最相似的 Top-100 邻居，挑出“语义很像但实际不是 Warfarin 禁忌症的病”</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>四、模型在训练时怎么用这 5 个张量？</p>
+<p>在 VIB_train.py 和 VIB_model.py 中（<code>train.sh</code> 默认 <code>batch_size=256</code>，<code>epochs=100</code>）：</p>
+<ol>
+<li>前向拆分药物向量：<br>  <code>drug_emb [256, 4096]</code> $\to$ <code>DualFactorEncoder</code>（共享 MLP + 双向门控互斥减法块 <code>DisentangleBlock</code>）$\to$ 拆成 <code>z_eff [256, 128]</code> 和 <code>z_risk [256, 128]</code>。</li>
+<li>疾病概念投影：<br>  <code>eff_pos / eff_neg</code> 经过 <code>proj_eff</code> 投影到 128 维；<code>risk_pos / risk_neg</code> 经过 <code>proj_risk</code> 投影到 128 维（前 <code>3</code> 个 epoch 冻结投影器，之后联合微调）。</li>
+<li>5 项联合损失驱动解耦：    <ul>
+<li><code>loss_cls</code>（主监督）：让 <code>Warfarin</code> 的 <code>z_eff</code> 与 <code>eff_pos</code>（肺栓塞等）余弦相似度尽量高、与 <code>eff_neg</code> 尽量低；让 <code>z_risk</code> 与 <code>risk_pos</code>（血管炎等）尽量高、与 <code>risk_neg</code> 尽量低（正样本加权 <code>pos_weight=3.0</code>）。</li>
+<li><code>loss_orth</code>（正交解耦）：惩罚 Batch 内 <code>mu_eff</code> 和 <code>mu_risk</code> 的跨特征协方差矩阵，强制两个 128 维空间线性独立。</li>
+<li><code>loss_leak</code>（交叉防泄漏）：拿 <code>z_eff</code> 去匹配 <code>risk_pos</code>、<code>z_risk</code> 去匹配 <code>eff_pos</code>，强行把它们的匹配标签都压成 <code>0</code>，不准疗效向量偷记禁忌症（反之亦然）。</li>
+<li><code>loss_var_risk</code>（防塌缩）：要求 <code>mu_risk</code> 每个维度在 Batch 上的标准差 $\ge 0.5$，防止风险分支输出全部趋同的常向量。</li>
+<li><code>loss_ib</code>（KL 正则）：若开启 <code>--stochastic</code>，额外约束潜变量分布接近标准正态分布 $\mathcal{N}(0, I)$。</li>
+</ul>
+</li>
+</ol>
+<p>训练结束后，只保留编码器 <code>DualFactorEncoder</code>（<code>best_model.pt</code>）并冻结权重：之后输入任何药物的 4096 维词嵌入，就能直接拆出纯净的 128 维疗效表示 <code>mu_eff</code> 和 128 维风险表示 <code>mu_risk</code>。</p>
+<h1 id="5-准确率计算"><a href="#5-准确率计算" class="headerlink" title="5.准确率计算"></a>5.准确率计算</h1><h2 id="1-Jaccard-相似系数"><a href="#1-Jaccard-相似系数" class="headerlink" title="1.Jaccard 相似系数"></a>1.Jaccard 相似系数</h2><script type="math/tex; mode=display">
+\text{Jaccard} = \frac{1}{\vert{}U\vert{}} \sum_{i=1}^{\vert{}U\vert{}} \frac{\vert{}\hat{\mathbf{m}}_i \cap \mathbf{m}_i^*\vert{}}{\vert{}\hat{\mathbf{m}}_i \cup \mathbf{m}_i^*\vert{}}</script><blockquote>
+<p>$\vert{}U\vert{}$：测试集中的总就诊样本数（每次就诊独立评估后取宏平均）。</p>
+<p>$\hat{\mathbf{m} }_i$：模型针对第 $i$ 次就诊预测出的药物集合。</p>
+<p>$\mathbf{m}_i^*$：医生在第 $i$ 次就诊实际开具的真实药物集合（Ground Truth）。</p>
+<p>$\vert{}\hat{\mathbf{m} }_i \cap \mathbf{m}_i^*\vert{}$：交集大小，即开对的药的数量（True Positive, TP）。</p>
+<p>$\vert{}\hat{\mathbf{m} }_i \cup \mathbf{m}_i^*\vert{}$：并集大小，即“预测药 + 真实药”去重后的总数（$\text{TP} + \text{FP} + \text{FN}$）。</p>
+</blockquote>
+<p>就诊 1：交集 ${A, B}$（大小 $2$），并集 ${A, B, C, D}$（大小 $4$）$\implies \text{Jaccard}_1 = \frac{2}{4} = 0.5000$</p>
+<p>就诊 2：交集 ${B, C, E}$（大小 $3$），并集 ${B, C, E, F}$（大小 $4$）$\implies \text{Jaccard}_2 = \frac{3}{4} = 0.7500$</p>
+<p>测试集最终得分：</p>
+<script type="math/tex; mode=display">\text{Jaccard} = \frac{0.5000 + 0.7500}{2} = \mathbf{0.6250}</script><h2 id="2-F1-score"><a href="#2-F1-score" class="headerlink" title="2.F1-score"></a>2.F1-score</h2><script type="math/tex; mode=display">
+\text{Precision}_i = \frac{\vert{}\hat{\mathbf{m}}_i \cap \mathbf{m}_i^*\vert{}}{\vert{}\hat{\mathbf{m}}_i\vert{}}, \qquad \text{Recall}_i = \frac{\vert{}\hat{\mathbf{m}}_i \cap \mathbf{m}_i^*\vert{}}{\vert{}\mathbf{m}_i^*\vert{}}\\\text{F1} = \frac{1}{\vert{}U\vert{}} \sum_{i=1}^{\vert{}U\vert{}} \frac{2 \cdot \text{Precision}_i \cdot \text{Recall}_i}{\text{Precision}_i + \text{Recall}_i} = \frac{1}{\vert{}U\vert{}} \sum_{i=1}^{\vert{}U\vert{}} \frac{2\vert{}\hat{\mathbf{m}}_i \cap \mathbf{m}_i^*\vert{}}{\vert{}\hat{\mathbf{m}}_i\vert{} + \vert{}\mathbf{m}_i^*\vert{}}</script><p><strong>参数含义：</strong></p>
+<ul>
+<li>$\text{Precision}_i$（精确率）：模型开出的所有药里，有多少比例是医生真的开了的（衡量有没有乱开多余药）。</li>
+<li>$\text{Recall}_i$（召回率）：医生真实开的药里，模型成功找出了多少比例（衡量有没有漏开关键药）。</li>
+<li>$\vert{}\hat{\mathbf{m} }_i\vert{}$ 与 $\vert{}\mathbf{m}_i^*\vert{}$：分别为预测药单与真实药单包含的药物数量。</li>
+</ul>
+<p><strong>结合例子计算：</strong></p>
+<ul>
+<li><p>就诊 1：$\text{Precision}_1 = \frac{2}{3} \approx 0.6667$，$\text{Recall}_1 = \frac{2}{3} \approx 0.6667 \implies \text{F1}_1 = \frac{2 \times 2}{3 + 3} = \frac{4}{6} \approx 0.6667$</p>
+</li>
+<li><p>就诊 2：$\text{Precision}_2 = \frac{3}{3} = 1.0000$（没多开错药），$\text{Recall}_2 = \frac{3}{4} = 0.7500$（漏开了 $F$）$\implies \text{F1}_2 = \frac{2 \times 1.0 \times 0.75}{1.0 + 0.75} = \frac{6}{7} \approx 0.8571$</p>
+</li>
+<li><p>测试集最终得分：</p>
+<script type="math/tex; mode=display">\text{F1} = \frac{0.6667 + 0.8571}{2} \approx \mathbf{0.7619}</script></li>
+</ul>
+<p><em>(直观对比：相同预测下 F1 总是高于 Jaccard，因为 Jaccard 分母是 $\text{TP} + \text{FP} + \text{FN}$，而 F1 分子分母把 TP 算了两次，即 $\frac{2\text{TP} }{2\text{TP} + \text{FP} + \text{FN} }$，对漏开/多开的惩罚略温和于 Jaccard。)</em></p>
+<h2 id="3-DDI-Rate（药物不良相互作用率"><a href="#3-DDI-Rate（药物不良相互作用率" class="headerlink" title="3.DDI Rate（药物不良相互作用率)"></a>3.DDI Rate（药物不良相互作用率)</h2><script type="math/tex; mode=display">
+\text{DDI} = \frac{1}{\vert{}U\vert{}} \sum_{i=1}^{\vert{}U\vert{}} \frac{\sum_{j=1}^{\vert{}\hat{\mathbf{m}}_i\vert{}} \sum_{k=j+1}^{\vert{}\hat{\mathbf{m}}_i\vert{}} \mathbb{I}\big(A^{\text{ddi}}_{d_j, d_k} = 1\big)}{\binom{\vert{}\hat{\mathbf{m}}_i\vert{}}{2}} = \frac{1}{\vert{}U\vert{}} \sum_{i=1}^{\vert{}U\vert{}} \frac{\sum_{d_j, d_k \in \hat{\mathbf{m}}_i,\; j < k} A^{\text{ddi}}_{d_j, d_k}}{\frac{\vert{}\hat{\mathbf{m}}_i\vert{}(\vert{}\hat{\mathbf{m}}_i\vert{} - 1)}{2}}</script><p><strong>参数含义：</strong></p>
+<ul>
+<li>$d_j, d_k \in \hat{\mathbf{m} }_i$：模型在第 $i$ 次就诊预测出的药单中的任意两种不同药物（$j &lt; k$ 避免同一对药重复计数）。</li>
+<li>$A^{\text{ddi} }$：由外部药学知识库（如 DrugBank / TWOSIDES）构建的对称二值 DDI 邻接矩阵；若药 $d_j$ 与 $d_k$ 存在冲突相互作用，则 $A^{\text{ddi} }_{d_j, d_k} = 1$，否则为 $0$。</li>
+<li>$\binom{\vert{}\hat{\mathbf{m} }_i\vert{} }{2} = \frac{\vert{}\hat{\mathbf{m} }_i\vert{}(\vert{}\hat{\mathbf{m} }_i\vert{}-1)}{2}$：预测药单中所有可能的无序药物两两组合总数。</li>
+</ul>
+<p><strong>结合例子计算：</strong></p>
+<ul>
+<li><p>就诊 1（$\hat{\mathbf{m} }_1 = {A, B, D}$，共 $\binom{3}{2} = 3$ 个药对：$(A,B), (A,D), (B,D)$）：</p>
+<ul>
+<li>查表仅 $(A, D)$ 存在 DDI（$1$ 对冲突）$\implies \text{DDI}_1 = \frac{1}{3} \approx 0.3333$</li>
+</ul>
+</li>
+<li><p>就诊 2（$\hat{\mathbf{m} }_2 = {B, C, E}$，共 $\binom{3}{2} = 3$ 个药对：$(B,C), (B,E), (C,E)$）：</p>
+<ul>
+<li>查表全为 $0$（$0$ 对冲突）$\implies \text{DDI}_2 = \frac{0}{3} = 0.0000$</li>
+</ul>
+</li>
+<li><p>测试集最终得分：</p>
+<script type="math/tex; mode=display">\text{DDI} = \frac{0.3333 + 0.0000}{2} \approx \mathbf{0.1667}</script></li>
+</ul>
+<h2 id="4-RIS（Risk-Intrusion-Score，风险侵入度"><a href="#4-RIS（Risk-Intrusion-Score，风险侵入度" class="headerlink" title="4.RIS（Risk Intrusion Score，风险侵入度)"></a>4.RIS（Risk Intrusion Score，风险侵入度)</h2><script type="math/tex; mode=display">
+\text{RIS} = \frac{1}{\vert{}U\vert{}} \sum_{i=1}^{\vert{}U\vert{}} \frac{1}{\vert{}\hat{\mathbf{m}}_i\vert{}} \sum_{d \in \hat{\mathbf{m}}_i} \max\Big(0,\; s\big(\boldsymbol{\mu}_{\text{risk}}(d),\, \mathbf{v}_{\text{neg}, i}\big) - B_i\Big)</script><p><strong>参数含义：</strong></p>
+<ul>
+<li>$\boldsymbol{\mu}_{\text{risk} }(d)$：药物 $d$ 经 4.2.1 节冻结双因子编码器提取出的确定性风险均值向量。</li>
+<li>$\mathbf{v}_{\text{neg}, i}$：第 $i$ 位患者由禁忌药聚合得到的风险负原型。</li>
+<li>$s(\boldsymbol{\mu}_{\text{risk} }(d), \mathbf{v}_{\text{neg}, i})$：药物 $d$ 与患者 $i$ 风险雷区的余弦相似度。</li>
+<li>$B_i$：第 $i$ 位患者基于个人历史用药 $\delta$-分位数校准出的个性化风险红线。</li>
+<li>$\max(0, \cdot)$：只惩罚越过红线的风险增量；只要药物风险落在安全区（$s \le B_i$），侵入度就是 $0$。</li>
+</ul>
+<p><strong>结合例子计算：</strong></p>
+<ul>
+<li><p><strong>就诊 1</strong>（红线 $B_1 = 0.40$）：</p>
+<ul>
+<li>药 $A$：$\max(0,\; 0.25 - 0.40) = 0$（安全）</li>
+<li>药 $B$：$\max(0,\; 0.35 - 0.40) = 0$（安全）</li>
+<li>药 $D$：$\max(0,\; 0.55 - 0.40) = 0.15$（越界 $0.15$）</li>
+<li>$\text{RIS}_1 = \frac{0 + 0 + 0.15}{3} = 0.0500$</li>
+</ul>
+</li>
+<li><p><strong>就诊 2</strong>（红线 $B_2 = 0.50$）：</p>
+<ul>
+<li>药 $B, C, E$ 的风险分 $0.30, 0.45, 0.48$ 全部不超过 $0.50$，超限全为 $0$</li>
+<li>$\text{RIS}_2 = \frac{0 + 0 + 0}{3} = 0.0000$</li>
+</ul>
+</li>
+<li><p><strong>测试集最终得分</strong>：</p>
+<script type="math/tex; mode=display">\text{RIS} = \frac{0.0500 + 0.0000}{2} = \mathbf{0.0250}</script></li>
+</ul>
 
 		</div>
 
@@ -1615,6 +2801,178 @@
 
 
 		
+		<div class="comment-container px-2 sm:px-6 md:px-8 pb-8">
+			<div class="comments-container mt-10 w-full ">
+    <div id="comment-anchor" class="w-full h-2.5"></div>
+    <div class="comment-area-title w-full my-1.5 md:my-2.5 text-xl md:text-3xl font-bold">
+        Comments
+    </div>
+    
+
+        
+            
+    <div id="waline"></div>
+    <script type="module" data-swup-reload-script>
+      import { init } from '/js/libs/waline.js';
+
+      (function() {
+        const startPath = location.pathname;
+        const startTime = Date.now();
+        const retryDelay = 200;
+        const retryLimit = 5000;
+        const defaultAvatarUrl = '/images/comment-avatar.svg';
+
+        const applyCommentAvatar = (root) => {
+          if (!root) return;
+          root.querySelectorAll('.wl-user img, .wl-user-avatar img, img.wl-avatar').forEach((img) => {
+            const src = img.getAttribute('src') || '';
+            if (!src || src.includes('gravatar') || src.includes('libravatar') || src.includes('sdn.geekzu.org') || src.includes('cravatar')) {
+              img.setAttribute('src', defaultAvatarUrl);
+            }
+            if (!img.dataset.avatarFallbackBound) {
+              img.dataset.avatarFallbackBound = '1';
+              img.addEventListener('error', () => {
+                if (img.getAttribute('src') !== defaultAvatarUrl) {
+                  img.setAttribute('src', defaultAvatarUrl);
+                }
+              });
+            }
+          });
+        };
+
+        const protectPangu = () => {
+          const pg = window.pangu;
+          if (!pg || pg.__walineProtected) return;
+          pg.__walineProtected = true;
+          const inWaline = (node) => {
+            let cur = node;
+            while (cur) {
+              if (cur.id === 'waline' || (cur.hasAttribute && cur.hasAttribute('data-waline'))) return true;
+              cur = cur.parentNode;
+            }
+            return false;
+          };
+          if (typeof pg.canIgnoreNode === 'function') {
+            const origIgnore = pg.canIgnoreNode.bind(pg);
+            pg.canIgnoreNode = function(node) {
+              return inWaline(node) || origIgnore(node);
+            };
+          }
+          if (typeof pg.spacingNode === 'function') {
+            const origSpacing = pg.spacingNode.bind(pg);
+            pg.spacingNode = function(node) {
+              if (inWaline(node)) return;
+              return origSpacing(node);
+            };
+          }
+        };
+
+        const runWaline = () => {
+          if (location.pathname !== startPath) {
+            return;
+          }
+
+          const container = document.getElementById('waline');
+          if (!container) {
+            if (Date.now() - startTime < retryLimit) {
+              setTimeout(runWaline, retryDelay);
+            }
+            return;
+          }
+
+          if (window.redefineWalineInstance?.destroy) {
+            window.redefineWalineInstance.destroy();
+          }
+
+          container.innerHTML = '';
+          window.redefineWalineInstance = init({
+            el: '#waline',
+            serverURL: 'https://comment-three-taupe.vercel.app',
+            path: location.pathname,
+            dark: 'body[class~="dark-mode"]',
+            reaction: false,
+            requiredMeta: ['nick', 'mail'],
+            emoji: [],
+                      lang: 'zh-CN',
+          login: 'disable',
+          meta: ['nick', 'mail'],
+          });
+
+          if (container.__avatarObserver) {
+            container.__avatarObserver.disconnect();
+          }
+          container.__avatarObserver = new MutationObserver(() => applyCommentAvatar(container));
+          container.__avatarObserver.observe(container, { childList: true, subtree: true });
+          applyCommentAvatar(container);
+        };
+
+        protectPangu();
+        document.addEventListener('DOMContentLoaded', protectPangu);
+        window.addEventListener('load', protectPangu);
+
+        let recoverCount = 0;
+        const scheduleRecover = () => {
+          [400, 1100].forEach((delay) => {
+            setTimeout(() => {
+              if (location.pathname !== startPath || recoverCount >= 2) return;
+              const c = document.getElementById('waline');
+              if (!c) return;
+              const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+              const cards = c.querySelectorAll('.wl-card-item').length;
+              const stuck = Boolean(c.querySelector('.wl-empty') || c.querySelector('.wl-loading'));
+              if (num > 0 && cards === 0 && stuck) {
+                recoverCount += 1;
+                protectPangu();
+                runWaline();
+              }
+            }, delay);
+          });
+        };
+
+        window.__redefineRunWaline = runWaline;
+
+        // Recover if Waline v3.6.0 hits Vue insertBefore bug on 0 -> 1 first comment or initial load
+        if (!window.__redefineWalineEmptyFix) {
+          window.__redefineWalineEmptyFix = true;
+          document.addEventListener('click', (ev) => {
+            const btn = ev.target?.closest?.('#waline button.wl-btn.primary');
+            if (!btn) return;
+            [500, 1200].forEach((delay) => {
+              setTimeout(() => {
+                const c = document.getElementById('waline');
+                if (!c) return;
+                const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+                const cards = c.querySelectorAll('.wl-card-item').length;
+                if (num > 0 && cards === 0 && (c.querySelector('.wl-empty') || c.querySelector('.wl-loading'))) {
+                  protectPangu();
+                  window.__redefineRunWaline?.();
+                }
+              }, delay);
+            });
+          });
+        }
+
+        const startAfterReady = () => {
+          protectPangu();
+          runWaline();
+          scheduleRecover();
+        };
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', () => setTimeout(startAfterReady, 60), { once: true });
+        } else {
+          setTimeout(startAfterReady, 60);
+        }
+      })();
+    </script>
+
+
+
+        
+    
+</div>
+
+		</div>
+		
 	</div>
 
 	
@@ -1623,7 +2981,7 @@
 	<div class="post-toc">
 		<div class="toc-title">On this page</div>
 		<div class="page-title">RES-MR: Risk-Aware Reasoning for Explainable and Safe Medication Recommendation</div>
-		<ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link"><span class="nav-text">此文章尚未上传，敬请期待</span></a></li></ol>
+		<ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#RES-MR-Risk-Aware-Reasoning-for-Explainable-and-Safe-Medication-Recommendation"><span class="nav-text">RES-MR: Risk-Aware Reasoning for Explainable and Safe Medication Recommendation</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#1-%E6%91%98%E8%A6%81"><span class="nav-text">1.摘要</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#1-%E5%BC%95%E8%A8%80"><span class="nav-text">1.引言</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E4%B9%8B%E5%89%8D%E6%A8%A1%E5%9E%8B%E5%AD%98%E5%9C%A8%E7%9A%84%E9%97%AE%E9%A2%98%EF%BC%9A"><span class="nav-text">1.之前模型存在的问题：</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-RES-MR%E7%BB%99%E5%87%BA%E7%9A%84%E8%A7%A3%E5%86%B3%E5%8A%9E%E6%B3%95"><span class="nav-text">2.RES-MR给出的解决办法</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-RES-MR%E7%9A%84%E4%B8%BB%E8%A6%81%E8%B4%A1%E7%8C%AE"><span class="nav-text">3.RES-MR的主要贡献</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#2-%E7%9B%B8%E5%85%B3%E5%B7%A5%E4%BD%9C"><span class="nav-text">2.相关工作</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E8%8D%AF%E7%89%A9%E6%8E%A8%E8%8D%90"><span class="nav-text">1.药物推荐</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-%E5%AE%89%E5%85%A8%E8%8D%AF%E7%89%A9%E6%8E%A8%E8%8D%90"><span class="nav-text">2.安全药物推荐</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-%E6%9C%80%E8%BF%91%E7%9A%84%E5%A4%A7%E6%A8%A1%E5%9E%8B%E7%A0%94%E7%A9%B6"><span class="nav-text">3.最近的大模型研究</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#3-%E9%97%AE%E9%A2%98%E7%9A%84%E8%A1%A8%E7%A4%BA"><span class="nav-text">3.问题的表示</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#4-%E6%A8%A1%E5%9E%8B"><span class="nav-text">4.模型</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%A8%A1%E5%9E%8B%E6%95%B4%E4%BD%93%E6%9E%B6%E6%9E%84"><span class="nav-text">模型整体架构</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E8%8D%AF%E7%89%A9%E6%8E%A8%E8%8D%90%E7%9A%84%E4%B8%BB%E4%BD%93%E6%A8%A1%E5%9E%8B"><span class="nav-text">药物推荐的主体模型</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%A8%A1%E5%9E%8B%E6%98%AF%E6%80%8E%E4%B9%88%E4%BD%9C%E7%94%A8%E5%A4%A7%E6%A8%A1%E5%9E%8B%E7%9A%84"><span class="nav-text">模型是怎么作用大模型的</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E9%A1%B9%E7%9B%AE%E7%9A%84%E7%BB%84%E6%88%90%E7%BB%93%E6%9E%84"><span class="nav-text">项目的组成结构</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-1%E5%8F%AF%E8%A7%A3%E9%87%8A%E7%9A%84%E4%B8%B4%E5%BA%8A%E6%8E%A8%E7%90%86%E8%92%B8%E9%A6%8F%EF%BC%88Explainable-Clinical-Reasoning-Distillation%EF%BC%89"><span class="nav-text">4.1可解释的临床推理蒸馏（Explainable Clinical Reasoning Distillation）</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E2%80%94-gt-%E4%B8%BB%E8%A6%81%E6%AD%A5%E9%AA%A4"><span class="nav-text">—&gt;主要步骤</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-1-1%E7%9F%A5%E8%AF%86%E5%9B%BE%E8%B0%B1%E6%A3%80%E7%B4%A2-Knowledge-Graph-Retrieval"><span class="nav-text">4.1.1知识图谱检索(Knowledge Graph Retrieval)</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E2%80%94-gt-%E4%B8%BB%E8%A6%81%E6%AD%A5%E9%AA%A4-1"><span class="nav-text">—&gt;主要步骤</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%AE%9E%E4%BE%8B%E6%BC%94%E7%A4%BA%E7%9F%A5%E8%AF%86%E5%9B%BE%E8%B0%B1%E6%A3%80%E7%B4%A2%E8%BF%87%E7%A8%8B"><span class="nav-text">实例演示知识图谱检索过程</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E2%80%94-gt-%E8%AE%BA%E6%96%87%E8%A1%A8%E8%BF%B0"><span class="nav-text">—&gt;论文表述</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-1-2%E7%9B%91%E7%9D%A3%E5%BE%AE%E8%B0%83-Supervised-Fine-tuning"><span class="nav-text">4.1.2监督微调(Supervised Fine-tuning)</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E2%80%94-gt-%E4%B8%BB%E8%A6%81%E6%AD%A5%E9%AA%A4-2"><span class="nav-text">—&gt;主要步骤</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#Low-Rank-Adaptation%E5%90%AB%E4%B9%89"><span class="nav-text">Low-Rank Adaptation含义</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E2%80%94-gt-%E8%AE%BA%E6%96%87%E8%A1%A8%E8%BF%B0-1"><span class="nav-text">—&gt;论文表述</span></a></li></ol></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-2Risk-Aware-Policy-Optimization%EF%BC%88%E9%A3%8E%E9%99%A9%E6%84%8F%E8%AF%86%E6%9C%80%E4%BD%B3%E4%BC%98%E5%8C%96%EF%BC%89"><span class="nav-text">4.2Risk-Aware Policy Optimization（风险意识最佳优化）</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#4-2-1%E5%8F%8C%E5%9B%A0%E7%B4%A0%E8%A7%A3%E8%80%A6"><span class="nav-text">4.2.1双因素解耦</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%85%B1%E4%BA%AB%E7%BC%96%E7%A0%81%E5%99%A8"><span class="nav-text">共享编码器</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E4%BA%92%E6%96%A5%E5%9D%97"><span class="nav-text">互斥块</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%8F%98%E5%88%86%E6%8A%95%E5%BD%B1"><span class="nav-text">变分投影</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E8%AF%AD%E4%B9%89%E5%AF%B9%E9%BD%90"><span class="nav-text">语义对齐</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%90%91%E9%87%8F%E6%AD%A3%E4%BA%A4"><span class="nav-text">向量正交</span></a></li></ol></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-2-2%E5%8E%9F%E5%9E%8B%E6%9E%84%E5%BB%BA"><span class="nav-text">4.2.2原型构建</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-2-3%E5%A5%96%E5%8A%B1%E6%9E%84%E5%BB%BA"><span class="nav-text">4.2.3奖励构建</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-2-4%E5%A5%96%E5%8A%B1%E8%A3%81%E5%89%AA%E5%92%8C%E6%94%BF%E7%AD%96%E6%9B%B4%E6%96%B0"><span class="nav-text">4.2.4奖励裁剪和政策更新</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BB%A3%E7%A0%81%E8%A7%A3%E6%9E%90%EF%BC%88%E2%80%9C%E8%8D%AF%E7%89%A9%E5%8F%8C%E5%9B%A0%E5%AD%90%E8%A7%A3%E8%80%A6%E6%A8%A1%E5%9E%8B%E2%80%9D%E8%AE%AD%E7%BB%83%E8%BF%87%E7%A8%8B%EF%BC%89"><span class="nav-text">代码解析（“药物双因子解耦模型”训练过程）</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#5-%E5%87%86%E7%A1%AE%E7%8E%87%E8%AE%A1%E7%AE%97"><span class="nav-text">5.准确率计算</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-Jaccard-%E7%9B%B8%E4%BC%BC%E7%B3%BB%E6%95%B0"><span class="nav-text">1.Jaccard 相似系数</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-F1-score"><span class="nav-text">2.F1-score</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-DDI-Rate%EF%BC%88%E8%8D%AF%E7%89%A9%E4%B8%8D%E8%89%AF%E7%9B%B8%E4%BA%92%E4%BD%9C%E7%94%A8%E7%8E%87"><span class="nav-text">3.DDI Rate（药物不良相互作用率)</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-RIS%EF%BC%88Risk-Intrusion-Score%EF%BC%8C%E9%A3%8E%E9%99%A9%E4%BE%B5%E5%85%A5%E5%BA%A6"><span class="nav-text">4.RIS（Risk Intrusion Score，风险侵入度)</span></a></li></ol></li></ol>
 
 	</div>
 </div>
@@ -1735,6 +3093,10 @@
 		
 
 		<!-- go comment -->
+		
+		<li class="go-comment">
+			<i class="fa-regular fa-comments"></i>
+		</li>
 		
 	</ul>
 </div>

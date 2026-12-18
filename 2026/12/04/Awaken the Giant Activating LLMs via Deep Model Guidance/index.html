@@ -94,7 +94,7 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://zzy515257.github.io/images/redefine-og.webp">
 <meta property="article:published_time" content="2026-12-04T12:44:47.000Z">
-<meta property="article:modified_time" content="2026-12-18T03:13:12.326Z">
+<meta property="article:modified_time" content="2026-12-04T12:44:47.246Z">
 <meta property="article:author" content="Zoe Raina">
 <meta property="article:tag" content="论文研读">
 <meta name="twitter:card" content="summary">
@@ -1473,8 +1473,8 @@
     
         <span class="article-date article-meta-item">
             <i class="fa-regular fa-wrench"></i>&nbsp;
-            <span class="desktop">2026-12-18 11:13:12</span>
-            <span class="mobile">2026-12-18 11:13:12</span>
+            <span class="desktop">2026-12-04 20:44:47</span>
+            <span class="mobile">2026-12-04 20:44:47</span>
             <span class="hover-info">Updated</span>
         </span>
     
@@ -1528,12 +1528,116 @@
 
 
 		<div class="article-content markdown-body px-2 sm:px-6 md:px-8 pb-8">
-			<div class="locked-post-notice" style="margin: 2.5rem auto; padding: 2.5rem 1.5rem; max-width: 560px; text-align: center; border: 1px dashed rgba(163, 31, 52, 0.35); border-radius: 14px; background: rgba(163, 31, 52, 0.04);">
-  <div style="font-size: 2.4rem; margin-bottom: 0.75rem;">🔒</div>
-  <h2 style="margin: 0 0 0.75rem 0; font-size: 1.35rem; font-weight: 600;">此文章尚未上传，敬请期待</h2>
-  <p style="margin: 0 0 1.4rem 0; opacity: 0.78; font-size: 0.95rem;">该笔记正在整理或暂未对当前站点开放，你可以先浏览其他已开放的文章。</p>
-  <a href="/" style="display: inline-block; padding: 0.55rem 1.4rem; border-radius: 8px; background: #A31F34; color: #fff; text-decoration: none; font-size: 0.92rem;">返回首页</a>
-</div>
+			<h1 id="Awaken-the-Giant-Activating-LLMs-via-Deep-Model-Guidance"><a href="#Awaken-the-Giant-Activating-LLMs-via-Deep-Model-Guidance" class="headerlink" title="Awaken the Giant: Activating LLMs via Deep Model Guidance"></a>Awaken the Giant: Activating LLMs via Deep Model Guidance</h1><h1 id="for-Boundary-aware-Medication-Recommendation"><a href="#for-Boundary-aware-Medication-Recommendation" class="headerlink" title="for Boundary-aware Medication Recommendation"></a>for Boundary-aware Medication Recommendation</h1><h1 id="摘要"><a href="#摘要" class="headerlink" title="摘要"></a>摘要</h1><p>传统的大模型倾向于做粗糙的二值预测，经常忽略药物在决策边界的处方。相反深度模型有很好的细颗粒度的可能性输出，但是缺少处理复杂边界案例的上下文推理能力。因此，本文提出了使用深度学习识别到的药物边界，指导大模型聚焦于临床上模糊但是有信息的案例。</p>
+<h1 id="1-介绍"><a href="#1-介绍" class="headerlink" title="1.介绍"></a>1.介绍</h1><p>论文的主要贡献：</p>
+<p>1.提出了边界感知的药物推荐方法，在边界范围内激活具有推理能力的大模型。通过关注模糊的但是有临床信息的案例，模型缓解率了大模型粗糙的二分类的行为，是他能够安全的细颗粒度的实现更安全的推荐</p>
+<p>2.模型提出了一个混合框架GiantMed，该框架指导LLMs使用深度模型预测来识别边界药物。并且通过检索EHRs和整合的DDI限制进一步限制通过边界意识的提示，有效地整合了深度模型和LLMs的优势用于药物推荐。</p>
+<h1 id="2-相关工作"><a href="#2-相关工作" class="headerlink" title="2.相关工作"></a>2.相关工作</h1><p>1.RETAIN ：使用具有反向时间注意力机制的双层循环神经网络来识别对当前病情有重大影响的先前就诊和关键临床特征。</p>
+<p>2.VITA ：通过选择性地删除不相关的历史访问，并使用目标感知的注意力来精确量化它们与当前临床上下文的相关性，从而改进患者状态建模。</p>
+<p>3.LAMO ：使用结构化的数据和非结构化的临床记录来调整LLMs，使其能够通过增强的语义理解来更好地捕获患者病情。</p>
+<p>3.FLAME ：利用混合患者表示整合多源医学知识在LLMs上的通过组相对策略优化逐个生成药物处方</p>
+<p><strong>大模型相关研究</strong></p>
+<p>1.CPLLM：利用历史诊断记录来预测未来的疾病诊断和再入院</p>
+<p>2.HealthLLM：通过将大规模特征提取与医学知识相结合来分析患者健康报告，以提供个性化建议。</p>
+<p>3.LLM-DG通过大模型提升机制对患者，疾病出院记录在语义上进行丰富，通过融合医学知识捕捉相似的疾病轨迹从而提升诊断准确度</p>
+<p><strong>边界意识的技术实现</strong></p>
+<p>V表示患者的输入，y∈「0,1」表示药物是否应该被推荐，通过实值函数f预测药物推荐的概率$V-&gt;R$,对于一个具体的输入v,输出的预测标签为$\hat{y} = \mathbb{I}[f(v) &gt; \delta]$,f(v)是预测得分,$\delta$表示决策边界,I[·]表示指示函数,如果推荐就返回1,若不推荐返回0</p>
+<p>对于预测边缘的定义为:</p>
+<p>$\gamma(v, y) = (2y - 1) \cdot f(v)$</p>
+<p>其中v是患者输入向量,y表示真实标签,$$\gamma(v, y)$越大表示越高的置信度推荐,越小表示越高置信度认为不推荐,越接近0越犹豫</p>
+<p>为了分析这样的得分函数的泛化能力,令得分函数为带范数约束的(例如线性分类器或者常规的神经网络)实值函数类F</p>
+<blockquote>
+<p>一、什么是“实值函数”（Real-valued Function）？</p>
+<p>在数学里，一个函数能不能叫“实值函数”，只看它的输出（值域）是不是实数，不限制它的输入是什么。用数学符号写就是：</p>
+<script type="math/tex; mode=display">f: \mathcal{V} \to \mathbb{R}</script><ul>
+<li>输入 $\mathcal{V}$ 可以很复杂：在这篇论文里，输入 $v$ 是患者的一次就诊记录（包含几千维的诊断和手术多热向量）。   </li>
+<li>输出必须是实数 $\mathbb{R}$：只要函数最终吐出来的是一个连续的实数（比如 $3.14$、$-0.85$、$0.42$、$0.92$），它就是实值函数。</li>
+</ul>
+<p>二.”范式约束”</p>
+<p>范数就是用来衡量一个向量或矩阵“有多大/多长”的尺子。 在神经网络或线性模型里，模型的参数（权重）可以排成一个向量 $w = [w_1, w_2, \dots, w_m]$，最常见的就是 $L_2$ 范数（其实就是中学学过的欧几里得长度）：</p>
+<script type="math/tex; mode=display">\Vert{}w\Vert{}_2 = \sqrt{w_1^2 + w_2^2 + \dots + w_m^2}</script><p>举个数字例子：</p>
+<ul>
+<li>如果模型权重是 $w = [3, 4]$，它的 $L_2$ 范数就是 $\Vert{}w\Vert{}_2 = \sqrt{3^2 + 4^2} = 5$。</li>
+<li>如果权重膨胀成 $w’ = [300, 400]$，它的 $L_2$ 范数就暴涨到了 $500$。</li>
+</ul>
+<ol>
+<li>什么是范数约束（有界范数）？</li>
+</ol>
+<p>就是给模型参数的“大小”设一个天花板 $B$，硬性规定：</p>
+<script type="math/tex; mode=display">\Vert{}w\Vert{}_2 \le B</script><p>也就是说，不允许模型的权重参数无限变大。</p>
+<p>在代码和深度学习训练中，这个数学概念对应的就是你非常熟悉的正则化（Regularization）或 Weight Decay（权重衰减）——在损失函数里加上 $\lambda \Vert{}w\Vert{}_2^2$ 惩罚项，逼着权重保持在有限范围内。这正是论文括号里专门举的例子：<code>linear classifiers or regularized neural networks</code>（线性分类器或带正则化的神经网络）。   </p>
+</blockquote>
+<p><strong>(Margin-based Generalization Bound)</strong>基于间隔的泛化误差上界</p>
+<script type="math/tex; mode=display">
+R(f) \leq \hat{R}_Y(f) + O \left( \frac{1}{Y} \cdot \sqrt{\frac{C(F)}{n}} \right),</script><p>其中</p>
+<p>$R(f)$（泛化误差）：模型面对未来新患者时的真实预测出错率，也就是我们最想压低的指标。</p>
+<p>$\hat{R}_{\gamma}(f)$（经验间隔违背率）：现有数据中预测间隔 $\gamma(v, y) \le \gamma$ 的样本比例</p>
+<p>$O\left(\frac{1}{\gamma} \cdot \sqrt{\frac{C(\mathcal{F})}{n} }\right)$（复杂度惩罚项）：其中 $C(\mathcal{F})$ 是模型本身的复杂程度，$n$ 是训练样本量，$\gamma$ 是要求的“安全间隔宽度”。数据量 $n$ 越大、模型复杂度越可控、安全间隔 $\gamma$ 越宽，这一项就越小。   </p>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">什么是基于间隔</span><br><span class="line">在传统机器学习理论（如经典的 0-1 损失与 VC 维理论）中，估算泛化误差时只看“训练集错误率”——答对算 0 错，答错算 1 错。但这会忽略一个致命差异。</span><br><span class="line"></span><br><span class="line">打个比方，有两位医学生做同一套模拟考卷，两人在模拟考上都拿了满分（训练错误率都是 0%）：</span><br><span class="line"></span><br><span class="line">学生 A（小间隔）：很多关键题都是靠蒙的，选项之间犹豫不决，勉强踩线选对。</span><br><span class="line"></span><br><span class="line">学生 B（大间隔）：每道题都思路清晰、远超及格线，非常有把握地选出正确答案。</span><br><span class="line"></span><br><span class="line">如果只看“训练错误率”，两人的表现一模一样；但一上真实考场（遇到没见过的新病例），学生 B 的出错上限一定远低于学生 A。</span><br><span class="line"></span><br><span class="line">Margin-based Generalization Bound 就是把这种直觉写成了严谨的数学定理（最早著名于解释支持向量机 SVM 和 Boosting 为什么不容易过拟合）：决定一个模型能不能泛化好的关键，不只是把训练样本分对，而是要让尽量多的样本以“足够大的间隔”远离决策边界。 </span><br></pre></td></tr></table></figure></div>
+<h1 id="4-模型实现"><a href="#4-模型实现" class="headerlink" title="4.模型实现:"></a>4.模型实现:</h1><p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/202612032139566.png"
+                      alt="image-20261203213905315"
+                ></p>
+<h2 id="4-1模型总览"><a href="#4-1模型总览" class="headerlink" title="4.1模型总览"></a>4.1模型总览</h2><p>模型由三个主要部件组成</p>
+<p>1.<strong>通过深度模型对药物集合进行边界划分</strong>：文章利用了一个训练好的深度模型（safe drug）去预测预测患者就诊的细粒度用药概率，将所有用药划分为边界子集和置信子集</p>
+<p><strong>2.在EHRs检索以及DDI限制下的边界药物增强</strong>：模型检索了EHRs数据集中与患者本次诊断在医学上最相似的记录并且d提取边界用药集上的 DDI 约束，从而扩充上下文知识，以支持大型语言模型的后续优化</p>
+<p><strong>3.通过LLM实现边界意识的药物推荐：</strong>模型能够提供了一个合成的边界意识的提示词来激活大模型的语义推理能力，使他能够重新给予编辑而药物的可能性，并生成最终的推荐。</p>
+<h2 id="4-2通过深度模型指导的边界药物集的识别"><a href="#4-2通过深度模型指导的边界药物集的识别" class="headerlink" title="4.2通过深度模型指导的边界药物集的识别"></a>4.2通过深度模型指导的边界药物集的识别</h2><h3 id="4-2-1药物可能性预测"><a href="#4-2-1药物可能性预测" class="headerlink" title="4.2.1药物可能性预测"></a>4.2.1药物可能性预测</h3><p>一个深度药物推荐模型的核心可以被视为一个训练的多标签分类器f，</p>
+<script type="math/tex; mode=display">
+y = f(v) = f([d, p]) = [y_1, y_2, \dots, y_{|M|}]</script><p>当y$_i\geq\ \delta$会直接被推荐,$\delta$设为0.5</p>
+<h3 id="4-2-2边界和信任药物集合提取"><a href="#4-2-2边界和信任药物集合提取" class="headerlink" title="4.2.2边界和信任药物集合提取"></a>4.2.2边界和信任药物集合提取</h3><p>尽管大模型有很强的语义理解能力,但是受限于粗颗粒度决策和过度开药的限制,是的推荐的准确性和推理能力受限.但是深度模型基于细颗粒度的预测去捕捉处于边界的药物,让深度模型指导大语言模型识别最值得优化的药物集合</p>
+<p>具体来说,首先定义了边界区域在推荐边界中心周围,$[\delta - \epsilon, \delta + \epsilon]$.$\epsilon$表示边界区域的宽度.其次,模型将所有的药物集合M根据深度模型的预测结果分为两个不相交的子集</p>
+<p>边界药物集合$\mathcal{M}_{bound} = { m_i \mid y_i \in [\delta - \epsilon, \delta + \epsilon] }$</p>
+<p>信任药物集合$M_{confid} = {m_j \mid y_i \in [0, \delta - \epsilon) \cup (\delta + \epsilon,1]}$</p>
+<p>可见,药物落入边界药物集合表示深度模型受限于上下文理解能力有限无法做出明确地判断,最终将边界区域的药物和通过提示获得预测概率文本化作为LLM的输入</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/202612041032896.png"
+                      alt="image-20261204103202752"
+                ></p>
+<h2 id="4-3基于EHRs检索和DDI限制的边界药物增强"><a href="#4-3基于EHRs检索和DDI限制的边界药物增强" class="headerlink" title="4.3基于EHRs检索和DDI限制的边界药物增强"></a>4.3基于EHRs检索和DDI限制的边界药物增强</h2><p>边界药物通常含义模糊,缺乏充足的上下文支持,无法获取边界药物的上下文解释和对于这些边界案例的推理,LLM很难降低推荐的准确率.</p>
+<p>为了解决这个问题,模型设计了双视角知识增强策略来丰富上下文信息并限制不安全预测.尤其模型检索临床相关的EHRs来补充病人诊断的上下文信息.除此模型还融合了边界药物的DDI知识来限制不安全处方.</p>
+<h3 id="4-3-1相似EHR检索进行临床增强"><a href="#4-3-1相似EHR检索进行临床增强" class="headerlink" title="4.3.1相似EHR检索进行临床增强"></a>4.3.1相似EHR检索进行临床增强</h3><p>为了提供相关的临床知识,模型检索EHRs中最相似的k个患者诊断.通过这些来丰富上下文信息交给大模型.提供更多的指导给大模型做边界药物推荐.</p>
+<p>模型通过计算患者本次就诊的症状与EHRs中所有诊断的Jaccard相似性,来量化患者此次诊断与EHRs的诊断的相似性,模型取前k个最相似的诊断。</p>
+<script type="math/tex; mode=display">
+s_{diag}(v, h) = \frac{|D_v \cap D_h|}{|D_v \cup D_h|},</script><p>特别的，模型仅纳入与患者就诊信息重叠的内容（即共享的诊断、操作及边界用药），以突出相关的背景知识，同时保持提示的简洁性。</p>
+<blockquote>
+<p>重叠诊断（Shared diagnoses）：直接拿当前就诊 $v$ 的诊断集合 $D_v$ 和检索到的历史就诊 $h$ 的诊断集合 $D_h$ 取交集：</p>
+<script type="math/tex; mode=display">D_{\text{shared} } = D_v \cap D_h</script><p>历史病例 $h$ 中独有的、当前患者没得的病，会被直接删掉不写进 Prompt。</p>
+<p>重叠手术/操作（Shared procedures）：完全同理，拿两者的手术操作集合取交集 $P_{\text{shared} } = P_v \cap P_h$。</p>
+<p>对验证集当前就诊 <code>(pid, vid)</code>，先从深度模型预测文件筛出边界药物集合 <code>boundary</code>（<code>0.3 &lt;= p &lt;= 0.7</code>），再取边界药物与相似历史病例处方的交集 </p>
+</blockquote>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/202612041146174.png"
+                      alt="image-20261204114634927"
+                ></p>
+<h3 id="4-3-2基于边界药物的DDI约束构建"><a href="#4-3-2基于边界药物的DDI约束构建" class="headerlink" title="4.3.2基于边界药物的DDI约束构建"></a>4.3.2基于边界药物的DDI约束构建</h3><p>为了确保药物推荐的安全性，构建DDI邻接矩阵，提取边界药物集合里的所有药物反应集合，使用提示将反映集合文本化</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/202612041205584.png"
+                      alt="image-20261204120525348"
+                ></p>
+<h2 id="4-4通过LLMs实现边界意识的药物推荐"><a href="#4-4通过LLMs实现边界意识的药物推荐" class="headerlink" title="4.4通过LLMs实现边界意识的药物推荐"></a>4.4通过LLMs实现边界意识的药物推荐</h2><p>通过EHRs和DDI限制对边界药物集合进行语义增强，模型融合了患者诊断信息为大语言模型构造边界感知提示。随后LLM重新给边界药物的可能性赋值，并将它们与deeplearn生成的可信预测药物组合作为最终预测</p>
+<p>GiantMed框架通过细粒度控制激活大型语言模型（LLM）的潜在推理能力，引导其关注边界区域内的药物。这种优化效果可有效提升大型语言模型的决策行为，在缓解过度处方的同时提高推荐准确性与安全性。值得注意的是，该设计无需任何特定任务的微调，即可灵活且高效地整合不同大型语言模型及各类深度模型的指导</p>
+<h3 id="4-4-1边界药物可能性重新定义"><a href="#4-4-1边界药物可能性重新定义" class="headerlink" title="4.4.1边界药物可能性重新定义"></a>4.4.1边界药物可能性重新定义</h3><p>模型通过以下简化的模板合成针对患者就诊记录v的边界药物调整提示T$_v$：</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://cdn.jsdelivr.net/gh/zzy515257/bolgimage/img/202612041503822.png"
+                      alt="image-20261204150339709"
+                ></p>
+<p>随后，大型语言模型处理提示信息，并输出如下精细化的边界药物概率：</p>
+<script type="math/tex; mode=display">
+\hat{y}_{bound} = LLM(\mathcal{T}_v).</script><p>输出结果会由大型语言模型（LLM）根据患者的健康状况和相关临床知识进行重新评估，以确保所提供的修改内容具有针对性且易于理解。</p>
+<h3 id="4-4-2LLM-based-Medication-Recommendation基于大模型的药物推荐"><a href="#4-4-2LLM-based-Medication-Recommendation基于大模型的药物推荐" class="headerlink" title="4.4.2LLM-based Medication Recommendation基于大模型的药物推荐"></a>4.4.2LLM-based Medication Recommendation基于大模型的药物推荐</h3><p>模型整合了大模型重新定义的的药物可能性$\widehat{Y}_{Bound}$和深度模型输出的可信药物的可能性$y_{confid}$.生成最终的药物推荐</p>
+<script type="math/tex; mode=display">
+\widehat{\mathcal{M} } = \{m_i \mid y_i \in [\delta, 1]\},</script><p>$\delta$指的是推荐边界.</p>
 
 		</div>
 
@@ -1548,7 +1652,7 @@
         
             <li>
                 <strong>Updated at
-                    :</strong> 2026-12-18 11:13:12
+                    :</strong> 2026-12-04 20:44:47
             </li>
         
         <li>
@@ -1615,6 +1719,178 @@
 
 
 		
+		<div class="comment-container px-2 sm:px-6 md:px-8 pb-8">
+			<div class="comments-container mt-10 w-full ">
+    <div id="comment-anchor" class="w-full h-2.5"></div>
+    <div class="comment-area-title w-full my-1.5 md:my-2.5 text-xl md:text-3xl font-bold">
+        Comments
+    </div>
+    
+
+        
+            
+    <div id="waline"></div>
+    <script type="module" data-swup-reload-script>
+      import { init } from '/js/libs/waline.js';
+
+      (function() {
+        const startPath = location.pathname;
+        const startTime = Date.now();
+        const retryDelay = 200;
+        const retryLimit = 5000;
+        const defaultAvatarUrl = '/images/comment-avatar.svg';
+
+        const applyCommentAvatar = (root) => {
+          if (!root) return;
+          root.querySelectorAll('.wl-user img, .wl-user-avatar img, img.wl-avatar').forEach((img) => {
+            const src = img.getAttribute('src') || '';
+            if (!src || src.includes('gravatar') || src.includes('libravatar') || src.includes('sdn.geekzu.org') || src.includes('cravatar')) {
+              img.setAttribute('src', defaultAvatarUrl);
+            }
+            if (!img.dataset.avatarFallbackBound) {
+              img.dataset.avatarFallbackBound = '1';
+              img.addEventListener('error', () => {
+                if (img.getAttribute('src') !== defaultAvatarUrl) {
+                  img.setAttribute('src', defaultAvatarUrl);
+                }
+              });
+            }
+          });
+        };
+
+        const protectPangu = () => {
+          const pg = window.pangu;
+          if (!pg || pg.__walineProtected) return;
+          pg.__walineProtected = true;
+          const inWaline = (node) => {
+            let cur = node;
+            while (cur) {
+              if (cur.id === 'waline' || (cur.hasAttribute && cur.hasAttribute('data-waline'))) return true;
+              cur = cur.parentNode;
+            }
+            return false;
+          };
+          if (typeof pg.canIgnoreNode === 'function') {
+            const origIgnore = pg.canIgnoreNode.bind(pg);
+            pg.canIgnoreNode = function(node) {
+              return inWaline(node) || origIgnore(node);
+            };
+          }
+          if (typeof pg.spacingNode === 'function') {
+            const origSpacing = pg.spacingNode.bind(pg);
+            pg.spacingNode = function(node) {
+              if (inWaline(node)) return;
+              return origSpacing(node);
+            };
+          }
+        };
+
+        const runWaline = () => {
+          if (location.pathname !== startPath) {
+            return;
+          }
+
+          const container = document.getElementById('waline');
+          if (!container) {
+            if (Date.now() - startTime < retryLimit) {
+              setTimeout(runWaline, retryDelay);
+            }
+            return;
+          }
+
+          if (window.redefineWalineInstance?.destroy) {
+            window.redefineWalineInstance.destroy();
+          }
+
+          container.innerHTML = '';
+          window.redefineWalineInstance = init({
+            el: '#waline',
+            serverURL: 'https://comment-three-taupe.vercel.app',
+            path: location.pathname,
+            dark: 'body[class~="dark-mode"]',
+            reaction: false,
+            requiredMeta: ['nick', 'mail'],
+            emoji: [],
+                      lang: 'zh-CN',
+          login: 'disable',
+          meta: ['nick', 'mail'],
+          });
+
+          if (container.__avatarObserver) {
+            container.__avatarObserver.disconnect();
+          }
+          container.__avatarObserver = new MutationObserver(() => applyCommentAvatar(container));
+          container.__avatarObserver.observe(container, { childList: true, subtree: true });
+          applyCommentAvatar(container);
+        };
+
+        protectPangu();
+        document.addEventListener('DOMContentLoaded', protectPangu);
+        window.addEventListener('load', protectPangu);
+
+        let recoverCount = 0;
+        const scheduleRecover = () => {
+          [400, 1100].forEach((delay) => {
+            setTimeout(() => {
+              if (location.pathname !== startPath || recoverCount >= 2) return;
+              const c = document.getElementById('waline');
+              if (!c) return;
+              const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+              const cards = c.querySelectorAll('.wl-card-item').length;
+              const stuck = Boolean(c.querySelector('.wl-empty') || c.querySelector('.wl-loading'));
+              if (num > 0 && cards === 0 && stuck) {
+                recoverCount += 1;
+                protectPangu();
+                runWaline();
+              }
+            }, delay);
+          });
+        };
+
+        window.__redefineRunWaline = runWaline;
+
+        // Recover if Waline v3.6.0 hits Vue insertBefore bug on 0 -> 1 first comment or initial load
+        if (!window.__redefineWalineEmptyFix) {
+          window.__redefineWalineEmptyFix = true;
+          document.addEventListener('click', (ev) => {
+            const btn = ev.target?.closest?.('#waline button.wl-btn.primary');
+            if (!btn) return;
+            [500, 1200].forEach((delay) => {
+              setTimeout(() => {
+                const c = document.getElementById('waline');
+                if (!c) return;
+                const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+                const cards = c.querySelectorAll('.wl-card-item').length;
+                if (num > 0 && cards === 0 && (c.querySelector('.wl-empty') || c.querySelector('.wl-loading'))) {
+                  protectPangu();
+                  window.__redefineRunWaline?.();
+                }
+              }, delay);
+            });
+          });
+        }
+
+        const startAfterReady = () => {
+          protectPangu();
+          runWaline();
+          scheduleRecover();
+        };
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', () => setTimeout(startAfterReady, 60), { once: true });
+        } else {
+          setTimeout(startAfterReady, 60);
+        }
+      })();
+    </script>
+
+
+
+        
+    
+</div>
+
+		</div>
+		
 	</div>
 
 	
@@ -1623,7 +1899,7 @@
 	<div class="post-toc">
 		<div class="toc-title">On this page</div>
 		<div class="page-title">Awaken the Giant: Activating LLMs via Deep Model Guidance</div>
-		<ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link"><span class="nav-text">此文章尚未上传，敬请期待</span></a></li></ol>
+		<ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#Awaken-the-Giant-Activating-LLMs-via-Deep-Model-Guidance"><span class="nav-text">Awaken the Giant: Activating LLMs via Deep Model Guidance</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#for-Boundary-aware-Medication-Recommendation"><span class="nav-text">for Boundary-aware Medication Recommendation</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E6%91%98%E8%A6%81"><span class="nav-text">摘要</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#1-%E4%BB%8B%E7%BB%8D"><span class="nav-text">1.介绍</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#2-%E7%9B%B8%E5%85%B3%E5%B7%A5%E4%BD%9C"><span class="nav-text">2.相关工作</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#4-%E6%A8%A1%E5%9E%8B%E5%AE%9E%E7%8E%B0"><span class="nav-text">4.模型实现:</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#4-1%E6%A8%A1%E5%9E%8B%E6%80%BB%E8%A7%88"><span class="nav-text">4.1模型总览</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-2%E9%80%9A%E8%BF%87%E6%B7%B1%E5%BA%A6%E6%A8%A1%E5%9E%8B%E6%8C%87%E5%AF%BC%E7%9A%84%E8%BE%B9%E7%95%8C%E8%8D%AF%E7%89%A9%E9%9B%86%E7%9A%84%E8%AF%86%E5%88%AB"><span class="nav-text">4.2通过深度模型指导的边界药物集的识别</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#4-2-1%E8%8D%AF%E7%89%A9%E5%8F%AF%E8%83%BD%E6%80%A7%E9%A2%84%E6%B5%8B"><span class="nav-text">4.2.1药物可能性预测</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-2-2%E8%BE%B9%E7%95%8C%E5%92%8C%E4%BF%A1%E4%BB%BB%E8%8D%AF%E7%89%A9%E9%9B%86%E5%90%88%E6%8F%90%E5%8F%96"><span class="nav-text">4.2.2边界和信任药物集合提取</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-3%E5%9F%BA%E4%BA%8EEHRs%E6%A3%80%E7%B4%A2%E5%92%8CDDI%E9%99%90%E5%88%B6%E7%9A%84%E8%BE%B9%E7%95%8C%E8%8D%AF%E7%89%A9%E5%A2%9E%E5%BC%BA"><span class="nav-text">4.3基于EHRs检索和DDI限制的边界药物增强</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#4-3-1%E7%9B%B8%E4%BC%BCEHR%E6%A3%80%E7%B4%A2%E8%BF%9B%E8%A1%8C%E4%B8%B4%E5%BA%8A%E5%A2%9E%E5%BC%BA"><span class="nav-text">4.3.1相似EHR检索进行临床增强</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-3-2%E5%9F%BA%E4%BA%8E%E8%BE%B9%E7%95%8C%E8%8D%AF%E7%89%A9%E7%9A%84DDI%E7%BA%A6%E6%9D%9F%E6%9E%84%E5%BB%BA"><span class="nav-text">4.3.2基于边界药物的DDI约束构建</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-4%E9%80%9A%E8%BF%87LLMs%E5%AE%9E%E7%8E%B0%E8%BE%B9%E7%95%8C%E6%84%8F%E8%AF%86%E7%9A%84%E8%8D%AF%E7%89%A9%E6%8E%A8%E8%8D%90"><span class="nav-text">4.4通过LLMs实现边界意识的药物推荐</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#4-4-1%E8%BE%B9%E7%95%8C%E8%8D%AF%E7%89%A9%E5%8F%AF%E8%83%BD%E6%80%A7%E9%87%8D%E6%96%B0%E5%AE%9A%E4%B9%89"><span class="nav-text">4.4.1边界药物可能性重新定义</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-4-2LLM-based-Medication-Recommendation%E5%9F%BA%E4%BA%8E%E5%A4%A7%E6%A8%A1%E5%9E%8B%E7%9A%84%E8%8D%AF%E7%89%A9%E6%8E%A8%E8%8D%90"><span class="nav-text">4.4.2LLM-based Medication Recommendation基于大模型的药物推荐</span></a></li></ol></li></ol></li></ol>
 
 	</div>
 </div>
@@ -1735,6 +2011,10 @@
 		
 
 		<!-- go comment -->
+		
+		<li class="go-comment">
+			<i class="fa-regular fa-comments"></i>
+		</li>
 		
 	</ul>
 </div>

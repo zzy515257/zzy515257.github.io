@@ -94,7 +94,7 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://zzy515257.github.io/images/redefine-og.webp">
 <meta property="article:published_time" content="2026-11-26T08:39:25.000Z">
-<meta property="article:modified_time" content="2026-12-18T03:13:12.334Z">
+<meta property="article:modified_time" content="2026-11-26T08:39:25.403Z">
 <meta property="article:author" content="Zoe Raina">
 <meta property="article:tag" content="Model Learn">
 <meta name="twitter:card" content="summary">
@@ -1473,8 +1473,8 @@
     
         <span class="article-date article-meta-item">
             <i class="fa-regular fa-wrench"></i>&nbsp;
-            <span class="desktop">2026-12-18 11:13:12</span>
-            <span class="mobile">2026-12-18 11:13:12</span>
+            <span class="desktop">2026-11-26 16:39:25</span>
+            <span class="mobile">2026-11-26 16:39:25</span>
             <span class="hover-info">Updated</span>
         </span>
     
@@ -1528,12 +1528,126 @@
 
 
 		<div class="article-content markdown-body px-2 sm:px-6 md:px-8 pb-8">
-			<div class="locked-post-notice" style="margin: 2.5rem auto; padding: 2.5rem 1.5rem; max-width: 560px; text-align: center; border: 1px dashed rgba(163, 31, 52, 0.35); border-radius: 14px; background: rgba(163, 31, 52, 0.04);">
-  <div style="font-size: 2.4rem; margin-bottom: 0.75rem;">🔒</div>
-  <h2 style="margin: 0 0 0.75rem 0; font-size: 1.35rem; font-weight: 600;">此文章尚未上传，敬请期待</h2>
-  <p style="margin: 0 0 1.4rem 0; opacity: 0.78; font-size: 0.95rem;">该笔记正在整理或暂未对当前站点开放，你可以先浏览其他已开放的文章。</p>
-  <a href="/" style="display: inline-block; padding: 0.55rem 1.4rem; border-radius: 8px; background: #A31F34; color: #fff; text-decoration: none; font-size: 0.92rem;">返回首页</a>
+			<h1 id="匹配算法-子串匹配算法与余弦相似度算法"><a href="#匹配算法-子串匹配算法与余弦相似度算法" class="headerlink" title="匹配算法:子串匹配算法与余弦相似度算法"></a>匹配算法:子串匹配算法与余弦相似度算法</h1><p>在进行实体匹配时,通常需要选择匹配算法,实现实体之间的对应.以RES-MR论文中,MIMIC使用的是 ICD-9 编码，而 PrimeKG 的疾病节点主键是 MONDO/UMLS ID 且包含临床名称。所以需要进行匹配;同时对于非结构记录$n_t$来说,信息高度压缩——医生往往只在自由文本笔记 $n_t$ 里记录“患者对青霉素过敏”“近两周反复干咳”“入院前一直在吃阿司匹林”“存在活动性出血倾向”等关键隐含信息，这些细节既没有对应的 ICD-9 代码，也可能无法通过字面名称直接命中 PrimeKG 的节点名。  所以也需要匹配算法进行匹配</p>
+<h2 id="子串匹配算法"><a href="#子串匹配算法" class="headerlink" title="子串匹配算法"></a>子串匹配算法</h2><p>RES-MR 公开脚本的匹配条件可以简化成这一行：</p>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">toLower(n.name) CONTAINS toLower($name)</span><br></pre></td></tr></table></figure></div>
+<p><code>n.name</code> 是图谱节点名，<code>$name</code> 是输入的诊断名。先把两边转成小写，再检查<strong>输入字符串能否在节点名中连续找到</strong>。</p>
+<p>假设输入为 <code>AUTISM</code>，某个节点名为 <code>Infantile autism</code>。这两个名字只用来演示字符串匹配。</p>
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="code"><pre><span class="line">输入转小写  autism</span><br><span class="line">节点转小写  infantile autism</span><br><span class="line">                     ^^^^^^</span><br></pre></td></tr></table></figure></div>
+<p>从节点名左边开始找，遇到 <code>a</code> 就尝试对齐后面的字符。<code>infantile</code> 中的 <code>a</code> 后面是 <code>n</code>，与 <code>autism</code> 的第二个字符 <code>u</code> 对不上。到第二个单词开头，<code>a-u-t-i-s-m</code> 六个字符连续对上，所以返回 <code>true</code>。</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th>输入诊断名</th>
+<th>图谱节点名</th>
+<th>匹配结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AUTISM</code></td>
+<td><code>Infantile autism</code></td>
+<td>命中，转小写后包含连续的 <code>autism</code></td>
+</tr>
+<tr>
+<td><code>Infantile autism</code></td>
+<td><code>Autism</code></td>
+<td>未命中，节点名里找不到完整的 <code>infantile autism</code></td>
+</tr>
+<tr>
+<td><code>ASD</code></td>
+<td><code>Autism spectrum disorder</code></td>
+<td>未命中，三个首字母在节点名里并不连续</td>
+</tr>
+<tr>
+<td><code>seizures</code></td>
+<td><code>Epilepsy</code></td>
+<td>未命中，<code>epilepsy</code> 里找不到 <code>seizures</code></td>
+</tr>
+</tbody>
+</table>
 </div>
+<p>这个条件的方向是节点名包含输入，所以把两个字符串交换，结果可能变化。脚本先用这个条件找到节点 ID，再沿节点的一跳边查证据。这里的匹配结果是 <code>true</code> 或 <code>false</code>，没有“相似度 0.8”这样的分数。</p>
+<h2 id="余弦相似度匹配"><a href="#余弦相似度匹配" class="headerlink" title="余弦相似度匹配"></a>余弦相似度匹配</h2><p>笔记分支先用嵌入模型把整段笔记查询转成一个向量,在RES-MR中,使用的是BGE模型，也把图谱中的实体名称转成向量。余弦相似度比较这两个向量的方向有多接近。公式是</p>
+<script type="math/tex; mode=display">
+\operatorname{cos}(q,e) =\frac{q\cdot e}{\|q\|\,\|e\|} =\frac{\sum_i q_i e_i} {\sqrt{\sum_i q_i^2}\;\sqrt{\sum_i e_i^2} }.</script><p>其中 $q$ 是笔记向量，$e$ 是某个图谱实体的向量。分子是对应位置相乘再相加，分母是两个向量的长度相乘。</p>
+<p>用三个维度手算。下面的向量是为了演示而设定的，实际分数要用模型生成的向量计算。</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th>文本</th>
+<th>假设向量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>笔记 <code>Past history of recurrent unprovoked seizures</code></td>
+<td>$q=(2,1,0)$</td>
+</tr>
+<tr>
+<td>图谱实体 <code>Epilepsy</code></td>
+<td>$e_1=(2,2,0)$</td>
+</tr>
+<tr>
+<td>图谱实体 <code>Migraine</code></td>
+<td>$e_2=(1,0,2)$</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>先算笔记和 <code>Epilepsy</code>。</strong></p>
+<ol>
+<li>点积为 $2\times2+1\times2+0\times0=6$。</li>
+<li>笔记向量长度为 $\sqrt{2^2+1^2+0^2}=\sqrt5$，实体向量长度为 $\sqrt{2^2+2^2+0^2}=\sqrt8$。</li>
+<li>余弦相似度为 $\dfrac{6}{\sqrt5\sqrt8}=\dfrac{6}{\sqrt{40} }\approx \mathbf{0.949}$。</li>
+</ol>
+<p><strong>再算笔记和 <code>Migraine</code>。</strong></p>
+<script type="math/tex; mode=display">
+\operatorname{cos}(q,e_2) =\frac{2\times1+1\times0+0\times2} {\sqrt5\sqrt{1^2+0^2+2^2} } =\frac{2}{\sqrt5\sqrt5} =\mathbf{0.400}.</script><p>所以这两个候选里，<code>Epilepsy</code> 排在 <code>Migraine</code> 前面。如果本次检索的阈值是 <code>0.5</code>，并且两者都在初选 Top-5 里，<code>Epilepsy</code> 会留下，<code>Migraine</code> 会被过滤。<code>0.949</code> 衡量的是向量方向的接近程度，不能读成“患者有 94.9% 的概率患癫痫”。</p>
+<p>接回第 4.1 节，<code>Autism</code> 可以靠诊断名称的字符匹配定位节点。笔记里即使没出现 <code>Epilepsy</code> 这个词，向量检索仍有机会把它召回。两路选出的节点再各自查一跳。余弦分数决定先查哪些实体，三元组里的关系类型由图上的边决定。</p>
+<h3 id="语句的向量化"><a href="#语句的向量化" class="headerlink" title="语句的向量化"></a>语句的向量化</h3><p>每一行都由已经训练好的 BGE 编码器对一个 PrimeKG 实体名称做前向计算得到。可学习的参数在 <strong>BGE 编码器内部</strong>。公开检索脚本加载编码器、生成向量并建立索引，RES-MR 后续训练语言模型时，梯度不会回传到这份索引。</p>
+<p>余弦能用于排序，是因为 BGE 在更早的训练阶段已经学过怎样排列文本向量。 对比学习给它一条查询、一个相关文本和若干不相关文本。如果编码后相关文本的分数偏低，训练损失就会通过反向传播更新编码器参数，使相关文本的分数相对更高。后来用这个训练好的编码器处理新文本，输出向量也在同一个空间里。余弦公式本身只量两个向量的方向，方向可以反映相关性，靠的是训练学出来的编码方式。</p>
+<p><strong>两边的向量什么时候算？样本里没出现的节点为什么也能匹配？</strong></p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th>时间</th>
+<th>实际发生的事</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>检索器初始化时</strong></td>
+<td>从 PrimeKG 取出入选的实体名称。比如把 <code>Epilepsy</code> 输入训练好的 BGE，算出它的向量并放进索引，后续病例可以复用。</td>
+</tr>
+<tr>
+<td><strong>处理当前病例时</strong></td>
+<td>把当前笔记查询输入同一个 BGE，现场算出一个查询向量，再和索引里的实体名称向量做余弦匹配。</td>
+</tr>
+<tr>
+<td><strong>匹配到实体后</strong></td>
+<td>拿命中的名称回 Neo4j 查一跳，读取已有的关系和邻居。这个步骤无需给一跳邻居计算向量。</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>也就是说，提前训练好的是编码器，提前算好的是入选实体的名称向量，现场计算的是当前笔记的向量。 先做向量匹配，才查一跳。</p>
+<p>沿用上一轮的例子，当前笔记只写了 <code>recurrent unprovoked seizures</code>，没有写 <code>Epilepsy</code>。但 <code>Epilepsy</code> 的名称来自外部图谱索引，因此它可以参与比较。假设编码后，笔记与 <code>Epilepsy</code> 的余弦是 <code>0.949</code>，与 <code>Migraine</code> 的余弦是 <code>0.400</code>，检索器就把前者排得更高。这两个分数是手算示例。它们表示编码器认为哪个名称与笔记更相关，患者是否患有癫痫是另一个判断。假如 <code>Epilepsy</code> 连索引里也没有，这条语义分支就无法直接召回它。</p>
+<hr>
+<p><strong>BGE是怎么训练的</strong></p>
+<p><strong>1. BGE 是怎么对句子向量化的？</strong></p>
+<p>以 <code>The patient had repeated seizures.</code>（患者曾反复发作）为例。 </p>
+<ol>
+<li><strong>分词并查表。</strong> 分词器把句子拆成 token，转成整数 ID，并在开头加一个特殊标记 <code>[CLS]</code>。BGE 根据 ID 从训练好的词元嵌入矩阵中取出每个 token 的初始向量，再加入位置信息。此时 <code>[CLS]</code> 的初始向量对每句话都一样。 </li>
+<li><strong>让各位置结合上下文。</strong> Transformer 的自注意力让每个位置从其他位置读取信息。例如，<code>[CLS]</code> 可以吸收来自 <code>patient</code>、<code>repeated</code> 和 <code>seizures</code> 的信息。经过多层计算后，<code>[CLS]</code> 的输出随整句内容变化。 </li>
+<li><strong>取最后一层的 <code>[CLS]</code> 向量。</strong> 如果分词后有 $L$ 个 token，最后一层就有一个 $L\times1024$ 的输出。BGE 取对应 <code>[CLS]</code> 的第一行，作为整句话的 1024 维向量</li>
+</ol>
+<p>词元嵌入矩阵负责提供起始向量，Transformer 负责根据当前句子算出最终向量。 即使整句话从未见过，模型也能用已有参数完成这次计算。</p>
+<p><strong>2. 为什么两个单独算出来的向量能比较语义？</strong></p>
+<p>因为 BGE 训练时就用向量相似度给编码器反馈。举个训练原理的例子，假设给模型一条查询 <code>repeated seizures</code>，一个相关文本 <code>recurring episodes of convulsions</code>，再给一个无关文本 <code>the patient has a wrist fracture</code>。如果相关文本的分数比无关文本还低，训练损失就会推动编码器调整参数，让前者相对排得更高。经过大量这样的训练，同一个编码器生成的向量就有了可用于检索的语义结构。余弦只负责测方向，训练负责让方向反映相关性。</p>
 
 		</div>
 
@@ -1548,7 +1662,7 @@
         
             <li>
                 <strong>Updated at
-                    :</strong> 2026-12-18 11:13:12
+                    :</strong> 2026-11-26 16:39:25
             </li>
         
         <li>
@@ -1615,6 +1729,178 @@
 
 
 		
+		<div class="comment-container px-2 sm:px-6 md:px-8 pb-8">
+			<div class="comments-container mt-10 w-full ">
+    <div id="comment-anchor" class="w-full h-2.5"></div>
+    <div class="comment-area-title w-full my-1.5 md:my-2.5 text-xl md:text-3xl font-bold">
+        Comments
+    </div>
+    
+
+        
+            
+    <div id="waline"></div>
+    <script type="module" data-swup-reload-script>
+      import { init } from '/js/libs/waline.js';
+
+      (function() {
+        const startPath = location.pathname;
+        const startTime = Date.now();
+        const retryDelay = 200;
+        const retryLimit = 5000;
+        const defaultAvatarUrl = '/images/comment-avatar.svg';
+
+        const applyCommentAvatar = (root) => {
+          if (!root) return;
+          root.querySelectorAll('.wl-user img, .wl-user-avatar img, img.wl-avatar').forEach((img) => {
+            const src = img.getAttribute('src') || '';
+            if (!src || src.includes('gravatar') || src.includes('libravatar') || src.includes('sdn.geekzu.org') || src.includes('cravatar')) {
+              img.setAttribute('src', defaultAvatarUrl);
+            }
+            if (!img.dataset.avatarFallbackBound) {
+              img.dataset.avatarFallbackBound = '1';
+              img.addEventListener('error', () => {
+                if (img.getAttribute('src') !== defaultAvatarUrl) {
+                  img.setAttribute('src', defaultAvatarUrl);
+                }
+              });
+            }
+          });
+        };
+
+        const protectPangu = () => {
+          const pg = window.pangu;
+          if (!pg || pg.__walineProtected) return;
+          pg.__walineProtected = true;
+          const inWaline = (node) => {
+            let cur = node;
+            while (cur) {
+              if (cur.id === 'waline' || (cur.hasAttribute && cur.hasAttribute('data-waline'))) return true;
+              cur = cur.parentNode;
+            }
+            return false;
+          };
+          if (typeof pg.canIgnoreNode === 'function') {
+            const origIgnore = pg.canIgnoreNode.bind(pg);
+            pg.canIgnoreNode = function(node) {
+              return inWaline(node) || origIgnore(node);
+            };
+          }
+          if (typeof pg.spacingNode === 'function') {
+            const origSpacing = pg.spacingNode.bind(pg);
+            pg.spacingNode = function(node) {
+              if (inWaline(node)) return;
+              return origSpacing(node);
+            };
+          }
+        };
+
+        const runWaline = () => {
+          if (location.pathname !== startPath) {
+            return;
+          }
+
+          const container = document.getElementById('waline');
+          if (!container) {
+            if (Date.now() - startTime < retryLimit) {
+              setTimeout(runWaline, retryDelay);
+            }
+            return;
+          }
+
+          if (window.redefineWalineInstance?.destroy) {
+            window.redefineWalineInstance.destroy();
+          }
+
+          container.innerHTML = '';
+          window.redefineWalineInstance = init({
+            el: '#waline',
+            serverURL: 'https://comment-three-taupe.vercel.app',
+            path: location.pathname,
+            dark: 'body[class~="dark-mode"]',
+            reaction: false,
+            requiredMeta: ['nick', 'mail'],
+            emoji: [],
+                      lang: 'zh-CN',
+          login: 'disable',
+          meta: ['nick', 'mail'],
+          });
+
+          if (container.__avatarObserver) {
+            container.__avatarObserver.disconnect();
+          }
+          container.__avatarObserver = new MutationObserver(() => applyCommentAvatar(container));
+          container.__avatarObserver.observe(container, { childList: true, subtree: true });
+          applyCommentAvatar(container);
+        };
+
+        protectPangu();
+        document.addEventListener('DOMContentLoaded', protectPangu);
+        window.addEventListener('load', protectPangu);
+
+        let recoverCount = 0;
+        const scheduleRecover = () => {
+          [400, 1100].forEach((delay) => {
+            setTimeout(() => {
+              if (location.pathname !== startPath || recoverCount >= 2) return;
+              const c = document.getElementById('waline');
+              if (!c) return;
+              const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+              const cards = c.querySelectorAll('.wl-card-item').length;
+              const stuck = Boolean(c.querySelector('.wl-empty') || c.querySelector('.wl-loading'));
+              if (num > 0 && cards === 0 && stuck) {
+                recoverCount += 1;
+                protectPangu();
+                runWaline();
+              }
+            }, delay);
+          });
+        };
+
+        window.__redefineRunWaline = runWaline;
+
+        // Recover if Waline v3.6.0 hits Vue insertBefore bug on 0 -> 1 first comment or initial load
+        if (!window.__redefineWalineEmptyFix) {
+          window.__redefineWalineEmptyFix = true;
+          document.addEventListener('click', (ev) => {
+            const btn = ev.target?.closest?.('#waline button.wl-btn.primary');
+            if (!btn) return;
+            [500, 1200].forEach((delay) => {
+              setTimeout(() => {
+                const c = document.getElementById('waline');
+                if (!c) return;
+                const num = parseInt((c.querySelector('.wl-num')?.textContent || '0').trim(), 10) || 0;
+                const cards = c.querySelectorAll('.wl-card-item').length;
+                if (num > 0 && cards === 0 && (c.querySelector('.wl-empty') || c.querySelector('.wl-loading'))) {
+                  protectPangu();
+                  window.__redefineRunWaline?.();
+                }
+              }, delay);
+            });
+          });
+        }
+
+        const startAfterReady = () => {
+          protectPangu();
+          runWaline();
+          scheduleRecover();
+        };
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', () => setTimeout(startAfterReady, 60), { once: true });
+        } else {
+          setTimeout(startAfterReady, 60);
+        }
+      })();
+    </script>
+
+
+
+        
+    
+</div>
+
+		</div>
+		
 	</div>
 
 	
@@ -1623,7 +1909,7 @@
 	<div class="post-toc">
 		<div class="toc-title">On this page</div>
 		<div class="page-title">匹配算法:子串匹配算法与余弦相似度算法</div>
-		<ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link"><span class="nav-text">此文章尚未上传，敬请期待</span></a></li></ol>
+		<ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#%E5%8C%B9%E9%85%8D%E7%AE%97%E6%B3%95-%E5%AD%90%E4%B8%B2%E5%8C%B9%E9%85%8D%E7%AE%97%E6%B3%95%E4%B8%8E%E4%BD%99%E5%BC%A6%E7%9B%B8%E4%BC%BC%E5%BA%A6%E7%AE%97%E6%B3%95"><span class="nav-text">匹配算法:子串匹配算法与余弦相似度算法</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%AD%90%E4%B8%B2%E5%8C%B9%E9%85%8D%E7%AE%97%E6%B3%95"><span class="nav-text">子串匹配算法</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BD%99%E5%BC%A6%E7%9B%B8%E4%BC%BC%E5%BA%A6%E5%8C%B9%E9%85%8D"><span class="nav-text">余弦相似度匹配</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%AF%AD%E5%8F%A5%E7%9A%84%E5%90%91%E9%87%8F%E5%8C%96"><span class="nav-text">语句的向量化</span></a></li></ol></li></ol></li></ol>
 
 	</div>
 </div>
@@ -1735,6 +2021,10 @@
 		
 
 		<!-- go comment -->
+		
+		<li class="go-comment">
+			<i class="fa-regular fa-comments"></i>
+		</li>
 		
 	</ul>
 </div>
